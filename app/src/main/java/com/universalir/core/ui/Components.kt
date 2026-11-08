@@ -222,6 +222,8 @@ fun categoryName(c: DeviceCategory): Int = when (c) {
     DeviceCategory.PROJECTOR -> R.string.cat_projector
     DeviceCategory.FAN -> R.string.cat_fan
     DeviceCategory.LIGHT -> R.string.cat_light
+    DeviceCategory.MEDIA_PLAYER -> R.string.cat_media
+    DeviceCategory.HEATER -> R.string.cat_heater
     DeviceCategory.OTHER -> R.string.cat_other
 }
 

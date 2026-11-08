@@ -55,7 +55,7 @@ object WidgetIcons {
     private val deviceIcons = mapOf(
         "ac" to R.drawable.widget_ic_ac, "tv" to R.drawable.widget_ic_tv, "tvbox" to R.drawable.widget_ic_tvbox,
         "speaker" to R.drawable.widget_ic_speaker, "projector" to R.drawable.widget_ic_projector, "fan" to R.drawable.widget_ic_fan,
-        "heater" to R.drawable.widget_ic_heater, "light" to R.drawable.widget_ic_bulb, "console" to R.drawable.widget_ic_console,
+        "heater" to R.drawable.widget_ic_heater, "light" to R.drawable.widget_ic_bulb, "console" to R.drawable.widget_ic_console, "disc" to R.drawable.widget_ic_disc,
         "remote" to R.drawable.widget_ic_remote,
     )
     private val gradients = listOf(

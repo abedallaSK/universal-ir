@@ -3,7 +3,7 @@ package com.universalir.ir.protocol
 import com.universalir.ir.core.IrTransmission
 
 enum class DeviceCategory {
-    AIR_CONDITIONER, TELEVISION, TV_BOX, AUDIO, PROJECTOR, FAN, LIGHT, OTHER,
+    AIR_CONDITIONER, TELEVISION, TV_BOX, AUDIO, PROJECTOR, FAN, LIGHT, MEDIA_PLAYER, HEATER, OTHER,
 }
 
 /**

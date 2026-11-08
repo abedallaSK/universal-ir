@@ -57,6 +57,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.universalir.R
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.IconButton
@@ -158,7 +164,10 @@ class BrandSelectionViewModel @Inject constructor(
 }
 
 @Composable
-fun BrandSelectionScreen(onBrand: (category: String, brandId: String) -> Unit, onBack: () -> Unit, vm: BrandSelectionViewModel = hiltViewModel()) {
+fun BrandSelectionScreen(
+    onBrand: (category: String, brandId: String) -> Unit, onBack: () -> Unit, onAutoSearch: ((String) -> Unit)? = null,
+    vm: BrandSelectionViewModel = hiltViewModel(),
+) {
     val brands by vm.brands.collectAsStateWithLifecycle()
     val recent by vm.recent.collectAsStateWithLifecycle()
     val query by vm.query.collectAsStateWithLifecycle()
@@ -171,6 +180,9 @@ fun BrandSelectionScreen(onBrand: (category: String, brandId: String) -> Unit, o
                     query, { vm.query.value = it }, Modifier.fillMaxWidth().padding(16.dp), singleLine = true,
                     placeholder = { Text(stringResource(R.string.brand_search_hint)) },
                 )
+            }
+            if (query.isBlank() && onAutoSearch != null && vm.category != DeviceCategory.AIR_CONDITIONER) item {
+                AutoSearchCard(Modifier.padding(horizontal = 16.dp)) { onAutoSearch(vm.category.name) }
             }
             if (query.isBlank()) {
                 val popular = brands.orEmpty().filter { it.popular }
@@ -333,6 +345,7 @@ data class TrialState(
 fun ModelSelectionScreen(
     onSaved: (Long) -> Unit,
     onWizard: (category: String, brandId: String, modelId: String?) -> Unit,
+    onAutoSearch: ((String) -> Unit)? = null,
     onCodeSet: (String) -> Unit,
     onBack: () -> Unit,
     vm: ModelSelectionViewModel = hiltViewModel(),
@@ -351,30 +364,25 @@ fun ModelSelectionScreen(
     val title = if (vm.brandId == ANY_BRAND) stringResource(R.string.model_title_any) else stringResource(R.string.model_title, brandName)
     AppScaffold(title, onBack = onBack) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(bottom = 32.dp)) {
-            item {
+            val manyModels = (models?.size ?: 0) > 1
+            if (manyModels || query.isNotBlank() || (codeSets?.size ?: 0) > 5) item {
                 OutlinedTextField(
-                    query, { vm.query.value = it; vm.selectedModel.value = null }, Modifier.fillMaxWidth().padding(16.dp), singleLine = true,
-                    placeholder = { Text(stringResource(R.string.model_search_hint)) },
+                    query, { vm.query.value = it; vm.selectedModel.value = null }, Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp),
+                    singleLine = true, shape = MaterialTheme.shapes.extraLarge, leadingIcon = { Icon(Icons.Filled.Search, null) },
+                    placeholder = { Text(stringResource(R.string.model_search_hint), maxLines = 1) },
                 )
             }
             item {
-                Surface(onClick = { onWizard(vm.category.name, vm.brandId, selected) }, shape = MaterialTheme.shapes.medium,
-                    color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.padding(horizontal = 16.dp)) {
-                    Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Filled.AutoFixHigh, null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(stringResource(R.string.wizard_cta_title), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                            Text(stringResource(R.string.wizard_cta_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                        }
-                    }
-                }
+                HelpChoices(
+                    onWizard = { onWizard(vm.category.name, vm.brandId, selected) },
+                    onAutoSearch = if (onAutoSearch != null && vm.category != DeviceCategory.AIR_CONDITIONER) ({ onAutoSearch(vm.category.name) }) else null,
+                )
             }
-            item { SectionHeader(stringResource(R.string.model_models)) }
-            item {
+            if (manyModels) item { SectionHeader(stringResource(R.string.model_models)) }
+            if (manyModels) item {
                 LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     item { FilterChip(selected == null, { vm.selectedModel.value = null }, label = { Text(stringResource(R.string.model_all)) }) }
-                    items(models.orEmpty(), key = { it.modelId }) { m ->
+                    items(models.orEmpty().take(24), key = { it.modelId }) { m ->
                         FilterChip(selected == m.modelId, { vm.selectedModel.value = if (selected == m.modelId) null else m.modelId },
                             label = { LtrText(if (vm.brandId == ANY_BRAND) "${m.brandName} ${m.modelNumber}" else m.modelNumber, maxLines = 1) })
                     }
@@ -390,15 +398,26 @@ fun ModelSelectionScreen(
                     }
                 }
             }
-            item { SectionHeader(stringResource(R.string.model_code_sets)) }
             val sets = codeSets
+            val recommended = sets.orEmpty().filter { it.codeSetId.startsWith("fullremote-") }
+            val others = sets.orEmpty().filterNot { it.codeSetId.startsWith("fullremote-") }
+            if (recommended.isNotEmpty()) {
+                item { SectionHeader(stringResource(R.string.codes_recommended)) }
+                items(recommended, key = { "r" + it.codeSetId + it.modelId }) { s ->
+                    CodeSetCard(s, onClick = { pending = s; warned = false }, onInfo = { onCodeSet(s.codeSetId) }, onTest = { vm.startTrial(s) },
+                        showBrand = vm.brandId == ANY_BRAND, recommended = true)
+                }
+            }
+            if (others.isNotEmpty()) item {
+                SectionHeader(if (recommended.isEmpty()) stringResource(R.string.model_code_sets) else stringResource(R.string.codes_more, others.size))
+            }
             if (sets != null && sets.isEmpty()) {
                 item {
                     StatusPanel(Icons.Filled.SearchOff, stringResource(R.string.state_no_codes_title), stringResource(R.string.state_no_codes_body),
                         actionLabel = stringResource(R.string.add_import), onAction = onBack)
                 }
             }
-            itemsIndexed(sets.orEmpty(), key = { _, it -> it.codeSetId + it.modelId }) { i, s ->
+            itemsIndexed(others, key = { _, it -> it.codeSetId + it.modelId }) { i, s ->
                 CodeSetCard(s, onClick = { pending = s; warned = false }, onInfo = { onCodeSet(s.codeSetId) }, onTest = { vm.startTrial(s) },
                     index = i + 1, showBrand = vm.brandId == ANY_BRAND)
             }
@@ -428,6 +447,7 @@ fun ModelSelectionScreen(
             UnverifiedWarning(s, onContinue = { warned = true }, onDismiss = { pending = null })
         } else {
             SaveDeviceDialog(
+                category = vm.category,
                 defaultName = listOf(s.brandName, stringResource(categoryName(vm.category))).joinToString(" "),
                 rooms = rooms,
                 onSave = { name, room -> vm.save(s, name, room, onSaved); pending = null },
@@ -438,30 +458,62 @@ fun ModelSelectionScreen(
 }
 
 @Composable
-fun CodeSetCard(s: CodeSetSummary, onClick: () -> Unit, onInfo: () -> Unit, onTest: (() -> Unit)? = null, index: Int? = null, showBrand: Boolean = false) {
+fun CodeSetCard(
+    s: CodeSetSummary, onClick: () -> Unit, onInfo: () -> Unit, onTest: (() -> Unit)? = null, index: Int? = null, showBrand: Boolean = false,
+    recommended: Boolean = false,
+) {
     // With a Test action, tapping the card tests it (the common first step); "Use" saves it.
-    Surface(onClick = onTest ?: onClick, shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerLow,
+    Surface(onClick = onTest ?: onClick, shape = RoundedCornerShape(20.dp),
+        color = if (recommended) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f) else MaterialTheme.colorScheme.surfaceContainerLow,
+        border = if (recommended) androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)) else null,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp)) {
-        Row(Modifier.padding(start = 14.dp, end = 8.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.secondaryContainer), contentAlignment = Alignment.Center) {
-                if (index != null) Text("$index", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSecondaryContainer)
-                else Icon(com.universalir.core.ui.AppIcons.Remote, null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
-            }
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                val model = s.remoteModel?.takeIf { it.isNotBlank() } ?: s.modelNumber
-                LtrText(if (showBrand) "${s.brandName} $model" else model, style = MaterialTheme.typography.titleMedium, maxLines = 2)
-                val details = listOfNotNull(
-                    s.commandCount.takeIf { it > 0 }?.let { stringResource(R.string.codeset_keys, it) },
-                    s.protocolId.takeIf { it.isNotBlank() && it != "raw" && it != "smartir_table" },
-                ).joinToString(" · ")
-                if (details.isNotEmpty()) LtrText(details, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-            }
-            IconButton(onClick = onInfo) { Icon(Icons.Outlined.Info, stringResource(R.string.action_details), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
-            if (onTest != null) {
-                FilledTonalIconButton(onClick = onTest) { Icon(com.universalir.core.ui.AppIcons.Power, stringResource(R.string.trial_test), Modifier.size(20.dp)) }
-                Spacer(Modifier.width(4.dp))
-                Button(onClick = onClick, contentPadding = PaddingValues(horizontal = 16.dp)) { Text(stringResource(R.string.trial_use)) }
+        BoxWithConstraints {
+            val inline = maxWidth >= 340.dp && onTest != null
+            val model = s.remoteModel?.takeIf { it.isNotBlank() } ?: s.modelNumber
+            val details = listOfNotNull(
+                if (recommended) stringResource(R.string.codes_recommended) else null,
+                s.commandCount.takeIf { it > 0 }?.let { stringResource(R.string.codeset_keys, it) },
+                s.protocolId.takeIf { it.isNotBlank() && it != "raw" && it != "smartir_table" && it != "mixed" },
+            ).joinToString(" · ")
+            Column(Modifier.padding(start = 12.dp, end = 10.dp, top = 10.dp, bottom = 10.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    // The badge doubles as the details button (the "i" took room from the name).
+                    Box(Modifier.size(36.dp).clip(RoundedCornerShape(11.dp)).background(MaterialTheme.colorScheme.secondaryContainer)
+                        .clickable(onClickLabel = stringResource(R.string.action_details), onClick = onInfo), contentAlignment = Alignment.Center) {
+                        if (recommended) Icon(com.universalir.core.ui.AppIcons.Star, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
+                        else if (index != null) Text("$index", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                        else Icon(com.universalir.core.ui.AppIcons.Remote, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
+                    }
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(if (showBrand) "${s.brandName} $model" else model, style = MaterialTheme.typography.titleMedium, maxLines = 2,
+                            overflow = TextOverflow.Ellipsis)
+                        if (details.isNotEmpty()) Text(details, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            color = if (recommended) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    if (inline) {
+                        Spacer(Modifier.width(6.dp))
+                        FilledTonalIconButton(onClick = onTest!!, Modifier.size(40.dp)) {
+                            Icon(com.universalir.core.ui.AppIcons.Power, stringResource(R.string.trial_test), Modifier.size(18.dp))
+                        }
+                        Spacer(Modifier.width(6.dp))
+                        Button(onClick = onClick, contentPadding = PaddingValues(horizontal = 14.dp), modifier = Modifier.height(40.dp)) {
+                            Text(stringResource(R.string.trial_use_short), maxLines = 1)
+                        }
+                    } else if (onTest == null) {
+                        IconButton(onClick = onInfo) { Icon(Icons.Outlined.Info, stringResource(R.string.action_details), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    }
+                }
+                if (!inline && onTest != null) {
+                    Spacer(Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = onTest, Modifier.weight(1f).height(40.dp)) {
+                            Icon(com.universalir.core.ui.AppIcons.Power, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
+                            Text(stringResource(R.string.trial_test), maxLines = 1)
+                        }
+                        Button(onClick = onClick, Modifier.weight(1f).height(40.dp)) { Text(stringResource(R.string.trial_use), maxLines = 1) }
+                    }
+                }
             }
         }
     }
@@ -526,27 +578,78 @@ fun UnverifiedWarning(s: CodeSetSummary, onContinue: () -> Unit, onDismiss: () -
     )
 }
 
+/** Last step of adding a device: name it, pick a room (one tap), save. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-fun SaveDeviceDialog(defaultName: String, rooms: List<RoomEntity>, onSave: (String, Long?) -> Unit, onDismiss: () -> Unit) {
+fun SaveDeviceDialog(
+    defaultName: String, rooms: List<RoomEntity>, onSave: (String, Long?) -> Unit, onDismiss: () -> Unit,
+    category: DeviceCategory? = null,
+) {
     var name by rememberSaveable { mutableStateOf(defaultName) }
     var room by rememberSaveable { mutableStateOf<Long?>(null) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.save_device_title)) },
-        text = {
-            Column {
-                OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.field_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                if (rooms.isNotEmpty()) {
-                    Spacer(Modifier.height(12.dp))
-                    Text(stringResource(R.string.field_room), style = MaterialTheme.typography.labelLarge)
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        item { FilterChip(room == null, { room = null }, label = { Text(stringResource(R.string.rooms_none)) }) }
-                        items(rooms, key = { it.id }) { r -> FilterChip(room == r.id, { room = r.id }, label = { Text(r.name) }) }
-                    }
+    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismiss,
+        sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        Column(Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(horizontal = 24.dp).padding(bottom = 20.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                category?.let { com.universalir.core.ui.DeviceAvatar(com.universalir.core.ui.lookOf(it, null), size = 52.dp); Spacer(Modifier.width(14.dp)) }
+                Column {
+                    Text(stringResource(R.string.save_device_title), style = MaterialTheme.typography.titleLarge)
+                    category?.let { Text(stringResource(categoryName(it)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 }
             }
-        },
-        confirmButton = { Button(onClick = { onSave(name, room) }, enabled = name.isNotBlank()) { Text(stringResource(R.string.action_save)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
-    )
+            Spacer(Modifier.height(18.dp))
+            OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.field_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            if (rooms.isNotEmpty()) {
+                Spacer(Modifier.height(16.dp))
+                Text(stringResource(R.string.field_room), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.height(6.dp))
+                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(room == null, { room = null }, label = { Text(stringResource(R.string.rooms_none)) })
+                    rooms.forEach { r -> FilterChip(room == r.id, { room = r.id }, label = { Text(r.name) }) }
+                }
+            }
+            Spacer(Modifier.height(20.dp))
+            Button(onClick = { onSave(name.trim(), room) }, enabled = name.isNotBlank(), modifier = Modifier.fillMaxWidth().height(54.dp)) {
+                Icon(com.universalir.core.ui.AppIcons.Ok, null, Modifier.size(20.dp)); Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.action_save), style = MaterialTheme.typography.titleMedium)
+            }
+        }
+    }
+}
+
+/** "Don't know which code? Auto search": sends Power with every code of the category until the device reacts. */
+@Composable
+private fun AutoSearchCard(modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Surface(onClick = onClick, shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.secondaryContainer, modifier = modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(com.universalir.core.ui.AppIcons.Power, null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.auto_cta_title), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                Text(stringResource(R.string.auto_cta_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
+            }
+        }
+    }
+}
+
+/** "Not sure which code?" with the two ways to find it, side by side, in one compact card. */
+@Composable
+private fun HelpChoices(onWizard: () -> Unit, onAutoSearch: (() -> Unit)?) {
+    Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.secondaryContainer,
+        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp)) {
+        Column(Modifier.padding(14.dp)) {
+            Text(stringResource(R.string.codes_not_sure), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
+            Spacer(Modifier.height(10.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilledTonalButton(onClick = onWizard, Modifier.weight(1f).height(44.dp),
+                    colors = androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                    Icon(Icons.Filled.AutoFixHigh, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.codes_wizard), maxLines = 1)
+                }
+                if (onAutoSearch != null) FilledTonalButton(onClick = onAutoSearch, Modifier.weight(1f).height(44.dp),
+                    colors = androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                    Icon(com.universalir.core.ui.AppIcons.Power, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.auto_title), maxLines = 1)
+                }
+            }
+        }
+    }
 }

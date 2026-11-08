@@ -51,6 +51,11 @@ class MainActivity : AppCompatActivity() {
                 applyNightMode(settings.theme)
                 val bars = if (dark) SystemBarStyle.dark(Color.TRANSPARENT) else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
                 enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
+                // No grey "contrast" strip behind the system navigation bar: the app's own background shows there.
+                if (android.os.Build.VERSION.SDK_INT >= 29) {
+                    window.isNavigationBarContrastEnforced = false
+                    window.isStatusBarContrastEnforced = false
+                }
                 onDispose {}
             }
             CompositionLocalProvider(LocalAppSettings provides settings) {

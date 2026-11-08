@@ -514,7 +514,7 @@ fun RemoteGrid(
     modifier: Modifier = Modifier, style: RemoteStyle = RemoteStyle.CLASSIC, touchpad: Boolean = false,
     highlight: Set<String> = emptySet(), onHighlightRowPx: ((Float) -> Unit)? = null,
 ) {
-    val placed = remember(buttons, columns) { packLayout(buttons, columns) }
+    val placed = remember(buttons, columns) { closeEmptyRows(packLayout(buttons, columns)) }
     val volLabel = androidx.compose.ui.res.stringResource(com.universalir.R.string.btn_volume)
     val chLabel = androidx.compose.ui.res.stringResource(com.universalir.R.string.btn_channel)
     val rockers = remember(placed, volLabel, chLabel) { findRockers(placed, volLabel, chLabel) }
@@ -810,4 +810,12 @@ private fun PulseRing(modifier: Modifier) {
         0.2f, 1f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(600),
             androidx.compose.animation.core.RepeatMode.Reverse), label = "pulse")
     Box(modifier.graphicsLayer { alpha = pulse.value }.border(3.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(26.dp)))
+}
+
+/** Drops rows no key covers (gaps left after moving keys), so the remote has no empty bands. Spans are kept. */
+fun closeEmptyRows(buttons: List<CustomButton>): List<CustomButton> {
+    val used = buttons.flatMap { b -> b.row until b.row + b.h }.toSortedSet()
+    if (used.isEmpty() || used.last() + 1 == used.size) return buttons
+    val index = used.withIndex().associate { (i, r) -> r to i }
+    return buttons.map { it.copy(row = index.getValue(it.row)) }
 }

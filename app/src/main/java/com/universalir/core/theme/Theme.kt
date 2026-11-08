@@ -193,8 +193,26 @@ fun appColorScheme(dark: Boolean, accent: AccentTheme, pureBlack: Boolean, custo
         val (lp, lc, dp, dc) = accentColors(accent, custom)
         // Text on the primary colour must stay readable for any custom colour.
         fun on(c: Color) = if (c.luminance() > 0.5f) Color(0xFF101418) else Color.White
-        if (dark) DarkColors.copy(primary = dp, onPrimary = on(dp), primaryContainer = dc, onPrimaryContainer = Color.White, surfaceTint = dp, inversePrimary = lp)
-        else LightColors.copy(primary = lp, onPrimary = on(lp), primaryContainer = lc, onPrimaryContainer = Color(0xFF101418), surfaceTint = lp, inversePrimary = dp)
+        // Neutrals carry a hint of the accent, so backgrounds, cards, chips and the system bars share the theme's colour.
+        fun tint(c: Color, accentColor: Color, amount: Float) = androidx.compose.ui.graphics.lerp(c, accentColor, amount)
+        if (dark) DarkColors.copy(
+            primary = dp, onPrimary = on(dp), primaryContainer = dc, onPrimaryContainer = Color.White, surfaceTint = dp, inversePrimary = lp,
+            background = tint(Color(0xFF0C0F14), dp, 0.04f), surface = tint(Palette.Graphite, dp, 0.05f),
+            surfaceDim = tint(Color(0xFF0C0F14), dp, 0.04f), surfaceBright = tint(Palette.SlateHigh, dp, 0.08f),
+            surfaceContainerLowest = tint(Color(0xFF090B0F), dp, 0.03f), surfaceContainerLow = tint(Color(0xFF13171D), dp, 0.05f),
+            surfaceContainer = tint(Palette.Graphite, dp, 0.06f), surfaceContainerHigh = tint(Palette.Slate, dp, 0.07f),
+            surfaceContainerHighest = tint(Palette.SlateHigh, dp, 0.08f), surfaceVariant = tint(Palette.Slate, dp, 0.07f),
+            secondaryContainer = tint(Palette.SlateHigh, dp, 0.22f), onSecondaryContainer = Color(0xFFEDF0F6),
+            outline = tint(Color(0xFF3C4452), dp, 0.12f), outlineVariant = tint(Color(0xFF2A303B), dp, 0.10f),
+            onSurfaceVariant = Color(0xFFB3BCCB),
+        )
+        else LightColors.copy(
+            primary = lp, onPrimary = on(lp), primaryContainer = lc, onPrimaryContainer = Color(0xFF101418), surfaceTint = lp, inversePrimary = dp,
+            background = tint(Palette.Mist, lp, 0.03f), surfaceContainerLow = tint(Color(0xFFFAFBFC), lp, 0.02f),
+            surfaceContainerHigh = tint(Color(0xFFF0F2F5), lp, 0.04f), surfaceContainerHighest = tint(Palette.Fog, lp, 0.05f),
+            surfaceVariant = tint(Palette.Fog, lp, 0.05f), secondaryContainer = tint(Palette.Fog, lp, 0.14f),
+            outlineVariant = tint(Color(0xFFE1E5EB), lp, 0.06f),
+        )
     }
     if (!dark || !pureBlack) return base
     // AMOLED: true black backgrounds, slightly lifted cards so surfaces stay distinguishable.

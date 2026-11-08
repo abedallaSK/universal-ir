@@ -31,7 +31,7 @@ interface ConsumerProtocol : IrProtocol {
 
 private val consumerCategories = setOf(
     DeviceCategory.TELEVISION, DeviceCategory.TV_BOX, DeviceCategory.AUDIO,
-    DeviceCategory.PROJECTOR, DeviceCategory.FAN, DeviceCategory.LIGHT, DeviceCategory.OTHER,
+    DeviceCategory.PROJECTOR, DeviceCategory.FAN, DeviceCategory.LIGHT, DeviceCategory.MEDIA_PLAYER, DeviceCategory.HEATER, DeviceCategory.OTHER,
 )
 
 private val arduinoIrRemote = SourceRef("Arduino-IRremote", "https://github.com/Arduino-IRremote/Arduino-IRremote", "MIT", "Protocol timing reference")

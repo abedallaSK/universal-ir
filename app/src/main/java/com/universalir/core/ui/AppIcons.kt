@@ -146,6 +146,8 @@ object AppIcons {
     val Edit by lazy { icon("edit", "M4 20h4L19 9l-4-4L4 16v4z", "M13.5 6.5l4 4") }
     val Refresh by lazy { icon("refresh", "M20 11a8 8 0 1 0-2.3 5.7", "M20 4v7h-7") }
     val Trash by lazy { icon("trash", "M4 7h16", "M10 11v6", "M14 11v6", "M6 7l1 13h10l1-13", "M9 7V4h6v3") }
+    /** Disc player (DVD / Blu-ray / CD): a disc with its hole and a shine arc. */
+    val Disc by lazy { icon("disc", "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z", "M12 10a2 2 0 1 0 0 4a2 2 0 1 0 0-4z", "M7.5 12a4.5 4.5 0 0 1 4.5-4.5") }
     val Arrange by lazy { icon("arrange", "M4 4h6v6H4z", "M14 14h6v6h-6z", "M14 7h6", "M17 4v6", "M4 17h6") }
 }
 
@@ -154,7 +156,7 @@ val deviceIconChoices: Map<String, ImageVector> by lazy {
     linkedMapOf(
         "ac" to AppIcons.AirConditioner, "tv" to AppIcons.Television, "tvbox" to AppIcons.TvBox, "speaker" to AppIcons.Speaker,
         "projector" to AppIcons.Projector, "fan" to AppIcons.Fan, "heater" to AppIcons.Heater, "light" to AppIcons.Bulb,
-        "console" to AppIcons.Console, "remote" to AppIcons.Remote,
+        "console" to AppIcons.Console, "disc" to AppIcons.Disc, "remote" to AppIcons.Remote,
     )
 }
 
@@ -166,6 +168,8 @@ fun defaultIconKey(c: DeviceCategory): String = when (c) {
     DeviceCategory.PROJECTOR -> "projector"
     DeviceCategory.FAN -> "fan"
     DeviceCategory.LIGHT -> "light"
+    DeviceCategory.MEDIA_PLAYER -> "disc"
+    DeviceCategory.HEATER -> "heater"
     DeviceCategory.OTHER -> "remote"
 }
 
@@ -189,6 +193,8 @@ fun defaultColorIndex(c: DeviceCategory): Int = when (c) {
     DeviceCategory.PROJECTOR -> 4
     DeviceCategory.FAN -> 5
     DeviceCategory.LIGHT -> 4
+    DeviceCategory.MEDIA_PLAYER -> 2
+    DeviceCategory.HEATER -> 6
     DeviceCategory.OTHER -> 7
 }
 

@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.2.7
+
+### New
+- **New device types**: DVD / Blu-ray players (148) and heaters / fireplaces (12); "Other" now holds cameras, robot vacuums, HDMI switches, curtains, consoles, car stereos and more (181). 1336 single-capture remotes from 500+ brands in all.
+- **Choosing a code**: confirmed remotes are shown first under **Recommended**; each code is one compact line (number, name, Test, Use; tap the number for details); one "Not sure which code?" card offers Step by step and Auto search; "Use" opens a quick sheet with the device icon, name, one-tap room chips and a big Save.
+- **Auto search** and **LED / RGBW controllers** from 0.2.6 are included in this release.
+
+### Fixed
+- The remote no longer shows empty rows (e.g. a gap at the top after moving keys).
+- Dark mode colours follow your theme colour (backgrounds, cards and chips carry its tint), and the system navigation bar no longer shows a grey strip.
+
+## 0.2.6
+
+### New
+- **Auto search**: don't know the code (e.g. Fujicom TVs)? On any brand list or model page tap "Don't know which code? Auto search". The app sends Power with every code, one after another; tap **It reacted!** when the device turns off, then pick the right code from the last three and save it.
+- **More remotes**: LED strips and RGB / RGBW controllers (78, with colour dots, brightness and effects), soundbars, AV receivers and speakers (239 audio in total), fans and air purifiers (27). 851 single-capture remotes in all.
+
 ## 0.2.5
 
 ### New

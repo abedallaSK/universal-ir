@@ -35,7 +35,7 @@ import subprocess
 import sys
 
 # Bump when catalogue content changes; CatalogSeeder re-seeds when this (or its own logic) changes.
-CATALOG_VERSION = 11
+CATALOG_VERSION = 13
 
 # Importer / validator limits (ir-core Importers.kt and PatternValidator.kt).
 MAX_FILE_CHARS = 2_000_000
