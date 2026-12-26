@@ -62,11 +62,13 @@ class AppScreensTest {
         val deps = app.widgetDeps()
         runBlocking {
             deps.settings().setOnboardingDone(true)
+            // Each test starts with an empty database, but the settings store outlives it.
+            deps.settings().setCatalogSeedVersion(0)
             deps.settings().setTextScale(textScale)
             deps.settings().setHighContrast(contrast)
         }
         ActivityScenario.launch(MainActivity::class.java).use { s ->
-            await(str(R.string.app_name))
+            await(str(R.string.empty_devices_title))
             runBlocking {
                 deps.devices().addDevice("Samsung Air conditioner", DeviceCategory.AIR_CONDITIONER, "Samsung", null, "smartir-climate-1400", settings = DeviceSettings(tileSize = TileSize.WIDE))
                 deps.devices().addDevice("Samsung Television", DeviceCategory.TELEVISION, "Samsung", null, "smartir-climate-1400")
