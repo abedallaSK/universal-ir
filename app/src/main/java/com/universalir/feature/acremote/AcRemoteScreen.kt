@@ -95,6 +95,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.universalir.R
+import com.universalir.core.ui.VaneControl
 import com.universalir.core.ui.pressBounce
 import com.universalir.core.theme.LocalStatusColors
 import com.universalir.core.ui.AppCard
@@ -403,10 +404,28 @@ private fun AcContent(ui: AcUiState, expanded: Boolean, unit: TemperatureUnit, v
             }
         }
 
+        // Air direction: blade up / down, swing and stop, whatever this unit's codes can do.
+        if (SwingMode.AUTO in caps.verticalSwing || caps.vanePositions.isNotEmpty()) AcSection(stringResource(R.string.ac_vane)) {
+            VaneControl(
+                position = s.vane.takeIf { s.verticalSwing == SwingMode.POSITION }, swinging = s.verticalSwing == SwingMode.AUTO,
+                positions = caps.vanePositions, color = modeColor,
+                onPosition = { p -> vm.update(debounce = true) { it.copy(verticalSwing = SwingMode.POSITION, vane = p) } },
+                onSwing = if (SwingMode.AUTO in caps.verticalSwing) ({ vm.update { it.copy(verticalSwing = SwingMode.AUTO, vane = null) } }) else null,
+                onStop = if (SwingMode.OFF in caps.verticalSwing) ({ vm.update { it.copy(verticalSwing = SwingMode.OFF, vane = null) } }) else null,
+            )
+        }
+        val vaneExtras = caps.extraCommands.filter { it.id in vaneCommands }
+        if (vaneExtras.isNotEmpty()) AcSection(stringResource(R.string.ac_vane)) {
+            TileRow(vaneExtras.size) { i ->
+                val cmd = vaneExtras[i]
+                AcTile(extraLabel(cmd), selected = false, color = modeColor, onClick = { vm.extra(cmd) }) {
+                    Icon(if (cmd.id == "vane_step") AppIcons.Down else AppIcons.Swing, null, Modifier.size(24.dp))
+                }
+            }
+        }
+
         // Features as toggle tiles.
         val features = buildList {
-            if (SwingMode.AUTO in caps.verticalSwing) add(Feature(R.string.ac_swing_v, AppIcons.Swing, s.verticalSwing == SwingMode.AUTO) {
-                vm.update { it.copy(verticalSwing = if (it.verticalSwing == SwingMode.AUTO) SwingMode.OFF else SwingMode.AUTO) } })
             if (SwingMode.AUTO in caps.horizontalSwing) add(Feature(R.string.ac_swing_h, AppIcons.Swing, s.horizontalSwing == SwingMode.AUTO) {
                 vm.update { it.copy(horizontalSwing = if (it.horizontalSwing == SwingMode.AUTO) SwingMode.OFF else SwingMode.AUTO) } })
             if (AcFeature.TURBO in caps.features) add(Feature(R.string.ac_turbo, AppIcons.Wind, s.turbo == true) { vm.update { it.copy(turbo = it.turbo != true) } })
@@ -481,7 +500,7 @@ private fun AcContent(ui: AcUiState, expanded: Boolean, unit: TemperatureUnit, v
 
         AcSection(stringResource(R.string.ac_timer)) { OffTimer(ui.offAt, vm::setTimer) }
 
-        if (expanded) caps.extraCommands.forEach { cmd ->
+        if (expanded) caps.extraCommands.filter { it.id !in vaneCommands }.forEach { cmd ->
             OutlinedButton(onClick = { vm.extra(cmd) }, Modifier.fillMaxWidth().padding(top = 8.dp)) { Text(extraLabel(cmd)) }
         }
         if (caps.powerControl == PowerControl.TOGGLE) {
@@ -495,6 +514,9 @@ private fun AcContent(ui: AcUiState, expanded: Boolean, unit: TemperatureUnit, v
         Spacer(Modifier.height(28.dp))
     }
 }
+
+/** Extra commands that belong to the air-direction section. */
+private val vaneCommands = setOf("swing_toggle", "vane_step")
 
 private data class Feature(val label: Int, val icon: ImageVector, val on: Boolean, val toggle: () -> Unit)
 private data class Preset(val label: Int, val icon: ImageVector, val mode: AcMode, val temp: Int, val sleep: Boolean)
@@ -645,6 +667,7 @@ fun fanName(f: FanSpeed): Int = when (f) {
 private fun extraLabel(cmd: AcExtraCommand): String = when (cmd.id) {
     "power_toggle" -> stringResource(R.string.ac_extra_toggle)
     "swing_toggle" -> stringResource(R.string.ac_extra_swing)
+    "vane_step" -> stringResource(R.string.ac_vane_step)
     else -> cmd.label
 }
 

@@ -1,5 +1,7 @@
 package com.universalir.domain.model
 
+import com.universalir.ir.protocol.ac.SwingMode
+import com.universalir.ir.format.SmartIrClimateImporter
 import com.universalir.ir.format.CanonicalCodeSet
 import com.universalir.ir.protocol.DeviceCategory
 import com.universalir.ir.protocol.VerificationLevel
@@ -111,7 +113,7 @@ sealed interface LoadedCodeSet {
 
     data class AcProtocolSet(override val id: String, override val title: String, val protocol: AcProtocol) : LoadedCodeSet
 
-    /** Captured AC codes keyed by "off" or "mode/fan/temp". */
+    /** Captured AC codes keyed by "off", "mode/fan/temp" or "mode/fan/temp/<blade setting>". */
     data class AcTableSet(override val id: String, override val title: String, val codes: CanonicalCodeSet) : LoadedCodeSet {
         val table = AcTable(codes.commands.map { it.name }.toSet())
     }
@@ -125,6 +127,8 @@ sealed interface LoadedCodeSet {
 class AcTable(keys: Set<String>) {
     private val entries: List<Triple<AcMode, FanSpeed, Int>> = keys.mapNotNull { parse(it) }
     val hasOff: Boolean = "off" in keys
+    /** Blade settings the table has besides the plain key: "auto", "h_auto", "both", or a position ("highest" … "lowest"). */
+    val swings: Set<String> = keys.mapNotNull { k -> k.split('/').takeIf { it.size == 4 && parse(k.substringBeforeLast('/')) != null }?.last() }.toSet()
     val modes: Set<AcMode> = entries.map { it.first }.toSet()
     fun fans(mode: AcMode): Set<FanSpeed> = entries.filter { it.first == mode }.map { it.second }.toSet()
     fun temps(mode: AcMode, fan: FanSpeed): List<Int> = entries.filter { it.first == mode && it.second == fan }.map { it.third }.sorted()
@@ -133,6 +137,21 @@ class AcTable(keys: Set<String>) {
         fun key(state: AcState): String =
             if (!state.power) "off"
             else "${modeName(state.mode)}/${fanName(state.fanSpeed)}/${state.temperatureCelsius}"
+
+        /** Key of the code that also has the state's blade setting; null when the state asks for none. */
+        fun swingKey(state: AcState): String? {
+            if (!state.power) return null
+            val v = state.verticalSwing == SwingMode.AUTO
+            val h = state.horizontalSwing == SwingMode.AUTO
+            val setting = when {
+                state.verticalSwing == SwingMode.POSITION -> state.vane?.name?.lowercase()
+                v && h -> SmartIrClimateImporter.SWING_BOTH
+                v -> SmartIrClimateImporter.SWING_V
+                h -> SmartIrClimateImporter.SWING_H
+                else -> null
+            } ?: return null
+            return key(state) + "/" + setting
+        }
 
         fun modeName(m: AcMode) = when (m) {
             AcMode.AUTO -> "auto"; AcMode.COOL -> "cool"; AcMode.HEAT -> "heat"; AcMode.DRY -> "dry"; AcMode.FAN_ONLY -> "fan_only"

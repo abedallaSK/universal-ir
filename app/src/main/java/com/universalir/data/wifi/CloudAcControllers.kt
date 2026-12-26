@@ -1,5 +1,6 @@
 package com.universalir.data.wifi
 
+import com.universalir.ir.protocol.ac.VanePosition
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
@@ -306,6 +307,12 @@ object SensiboCodec {
 
     private fun toC(v: Double, unit: String?) = if (unit == "F") Math.round((v - 32) * 5 / 9).toInt() else Math.round(v).toInt()
 
+    /** Sensibo's names for fixed blade positions. */
+    private fun vane(swing: String): VanePosition? = when (swing) {
+        "fixedTop" -> VanePosition.HIGHEST; "fixedMiddleTop" -> VanePosition.HIGH; "fixedMiddle" -> VanePosition.MIDDLE
+        "fixedMiddleBottom" -> VanePosition.LOW; "fixedBottom" -> VanePosition.LOWEST; else -> null
+    }
+
     fun state(p: Pod): WifiAcState {
         val a = p.acState
         val m = mode(a.s("mode")) ?: WifiAcMode.COOL
@@ -314,7 +321,8 @@ object SensiboCodec {
             mode = m,
             targetC = a.p("targetTemperature")?.doubleOrNull?.let { toC(it, a.s("temperatureUnit")) } ?: 24,
             fan = fan(a.s("fanLevel")),
-            swing = a.s("swing").let { it != null && it != "stopped" },
+            swing = a.s("swing").let { it != null && it != "stopped" && vane(it) == null },
+            vane = a.s("swing")?.let(::vane),
         )
     }
 
@@ -324,12 +332,14 @@ object SensiboCodec {
         val mc = modeCaps(p.capabilities, modeName(mode))
         val temps = (mc?.o("temperatures")?.o("C")?.get("values") as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.intOrNull }.orEmpty()
         val fans = strings(mc, "fanLevels").map(::fan).distinct()
-        val swing = strings(mc, "swing").any { it != "stopped" }
+        val swings = strings(mc, "swing")
+        val swing = swings.any { it != "stopped" && vane(it) == null }
         return WifiAcCaps(
             modes = modes,
             fans = if (mc == null) WifiFan.entries else WifiFan.entries.filter { it in fans },
             tempRange = if (temps.isEmpty()) 16..30 else temps.min()..temps.max(),
             swing = mc == null || swing,
+            vanes = swings.mapNotNull(::vane).sorted(),
             tempIgnoredIn = if (mc != null && mc.o("temperatures") == null) setOf(mode) else setOf(WifiAcMode.FAN),
         )
     }
@@ -345,8 +355,8 @@ object SensiboCodec {
                 fanLevel(s.fan, strings(mc, "fanLevels"))?.let { put("fanLevel", it) }
                 val swings = strings(mc, "swing")
                 if (mc == null || swings.any { it != "stopped" }) {
-                    val on = swings.firstOrNull { it == "rangeFull" } ?: swings.firstOrNull { it != "stopped" } ?: "rangeFull"
-                    put("swing", if (s.swing) on else "stopped")
+                    val on = swings.firstOrNull { it == "rangeFull" } ?: swings.firstOrNull { it != "stopped" && vane(it) == null } ?: "rangeFull"
+                    put("swing", if (s.swing) on else swings.firstOrNull { s.vane != null && vane(it) == s.vane } ?: "stopped")
                 }
             })
         }.toString()

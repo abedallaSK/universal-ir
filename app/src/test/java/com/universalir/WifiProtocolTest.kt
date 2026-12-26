@@ -60,6 +60,8 @@ class WifiProtocolTest {
         val datagram = """{"t":"pack","pack":"${GreeCrypto.encrypt(dat, key)}"}"""
         val status = GreePackets.parseStatus(GreePackets.openPack(datagram, key)!!)!!
         assertTrue(status.power); assertEquals(4, status.mode); assertEquals(27, status.temperature); assertEquals(3, status.fan); assertTrue(status.swing)
+        val top = GreePackets.parseStatus(kotlinx.serialization.json.Json.parseToJsonElement("""{"t":"dat","cols":["Pow","SwUpDn"],"dat":[1,2]}""") as kotlinx.serialization.json.JsonObject)!!
+        assertFalse(top.swing); assertEquals(com.universalir.ir.protocol.ac.VanePosition.HIGHEST, GreeAcController.fromGree(top).vane)
     }
 
     @Test fun greeCommandEnvelopeDecryptsToCommand() {

@@ -13,6 +13,10 @@ enum class FanSpeed { AUTO, LOW, MEDIUM, HIGH }
 @Serializable
 enum class SwingMode { OFF, AUTO, POSITION }
 
+/** Fixed positions of the horizontal blade that sends the air up or down, from the top one to the bottom one. */
+@Serializable
+enum class VanePosition { HIGHEST, HIGH, MIDDLE, LOW, LOWEST }
+
 enum class AcFeature { TURBO, SLEEP, ECO, QUIET, IFEEL, LIGHT, DISPLAY }
 
 /** How a protocol expresses power. Drives what the UI warns about. */
@@ -39,6 +43,8 @@ data class AcState(
     val fanSpeed: FanSpeed = FanSpeed.AUTO,
     val verticalSwing: SwingMode = SwingMode.OFF,
     val horizontalSwing: SwingMode = SwingMode.OFF,
+    /** Blade position; only used while [verticalSwing] is [SwingMode.POSITION]. */
+    val vane: VanePosition? = null,
     val turbo: Boolean? = null,
     val sleep: Boolean? = null,
     val eco: Boolean? = null,
@@ -64,6 +70,8 @@ data class AcCapabilities(
     val temperatureIgnoredIn: Set<AcMode> = emptySet(),
     val verticalSwing: Set<SwingMode> = setOf(SwingMode.OFF),
     val horizontalSwing: Set<SwingMode> = setOf(SwingMode.OFF),
+    /** Positions offered when [verticalSwing] has [SwingMode.POSITION], top first. */
+    val vanePositions: List<VanePosition> = emptyList(),
     val features: Set<AcFeature> = emptySet(),
     val powerControl: PowerControl,
     val extraCommands: List<AcExtraCommand> = emptyList(),
@@ -115,6 +123,7 @@ fun defaultValidation(caps: AcCapabilities, state: AcState): List<String> {
         issues += "Fan speed ${state.fanSpeed} is not available in ${state.mode}."
     }
     if (state.verticalSwing !in caps.verticalSwing) issues += "Vertical swing ${state.verticalSwing} is not supported."
+    if (state.verticalSwing == SwingMode.POSITION && state.vane !in caps.vanePositions) issues += "Blade position ${state.vane} is not supported."
     if (state.horizontalSwing !in caps.horizontalSwing) issues += "Horizontal swing ${state.horizontalSwing} is not supported."
     fun feature(flag: Boolean?, f: AcFeature) {
         if (flag == true && f !in caps.features) issues += "$f is not supported by this protocol."

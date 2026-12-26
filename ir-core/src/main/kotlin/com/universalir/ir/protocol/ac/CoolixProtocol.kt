@@ -43,7 +43,10 @@ class CoolixProtocol : AcProtocol {
         fanSpeedsByMode = mapOf(AcMode.AUTO to setOf(FanSpeed.AUTO), AcMode.DRY to setOf(FanSpeed.AUTO)),
         temperatureIgnoredIn = setOf(AcMode.FAN_ONLY),
         powerControl = PowerControl.ABSOLUTE,
-        extraCommands = listOf(AcExtraCommand(EXTRA_SWING, "Swing (toggle)", "Toggles the vane swing.")),
+        extraCommands = listOf(
+            AcExtraCommand(EXTRA_SWING, "Swing (toggle)", "Toggles the vane swing."),
+            AcExtraCommand(EXTRA_VANE_STEP, "Next blade position", "Moves the vane one step."),
+        ),
     )
 
     override fun encodeCompleteState(state: AcState, previous: AcState?): EncodeResult {
@@ -54,8 +57,12 @@ class CoolixProtocol : AcProtocol {
     }
 
     override fun encodeExtra(commandId: String, state: AcState): EncodeResult =
-        if (commandId == EXTRA_SWING) EncodeResult.Success(IrTransmission.single(toPattern(SWING_CODE), "swing"), listOf("%06X".format(SWING_CODE)), "Swing toggle")
-        else super.encodeExtra(commandId, state)
+        when (commandId) {
+            EXTRA_SWING -> EncodeResult.Success(IrTransmission.single(toPattern(SWING_CODE), "swing"), listOf("%06X".format(SWING_CODE)), "Swing toggle")
+            // Sent once: a repeat would move the blade a second step.
+            EXTRA_VANE_STEP -> EncodeResult.Success(IrTransmission.single(toPattern(VANE_STEP_CODE, frames = 1), "vane"), listOf("%06X".format(VANE_STEP_CODE)), "Blade step")
+            else -> super.encodeExtra(commandId, state)
+        }
 
     override fun describeState(state: AcState) =
         if (!state.power) "OFF" else "${state.mode} ${state.temperatureCelsius}°C fan ${state.fanSpeed}"
@@ -83,9 +90,9 @@ class CoolixProtocol : AcProtocol {
 
     private fun tempCode(c: Int) = TEMP_MAP[c.coerceIn(17, 30) - 17]
 
-    fun toPattern(code: Int): IrPattern {
+    fun toPattern(code: Int, frames: Int = 2): IrPattern {
         val b = TimingBuilder()
-        repeat(2) {
+        repeat(frames) {
             b.beginFrame().mark(HDR_MARK).space(HDR_SPACE)
             for (shift in intArrayOf(16, 8, 0)) {
                 val byte = (code shr shift) and 0xFF
@@ -100,6 +107,7 @@ class CoolixProtocol : AcProtocol {
     companion object {
         const val ID = "coolix24"
         const val EXTRA_SWING = "swing_toggle"
+        const val EXTRA_VANE_STEP = "vane_step"
         const val CARRIER_HZ = 38_000
         const val HDR_MARK = 4692
         const val HDR_SPACE = 4416
@@ -109,6 +117,7 @@ class CoolixProtocol : AcProtocol {
         const val MIN_GAP = 5244
         const val OFF_CODE = 0xB27BE0
         const val SWING_CODE = 0xB26BE0
+        const val VANE_STEP_CODE = 0xB20FE0
         const val SENSOR_IGNORE = 0b11111
         const val FAN_TEMP_CODE = 0b1110
         val TEMP_MAP = intArrayOf(

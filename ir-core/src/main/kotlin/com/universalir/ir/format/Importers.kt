@@ -34,6 +34,7 @@ data class ImportContext(
 
 private const val MAX_FILE_CHARS = 2_000_000
 private const val MAX_COMMANDS = 1_000
+private const val MAX_AC_COMMANDS = 2_500
 
 private fun validRaw(cmd: CanonicalCommand): String? {
     val pattern = com.universalir.ir.core.IrPattern(cmd.carrierHz ?: 0, cmd.timings!!.toIntArray())
@@ -268,27 +269,39 @@ object SmartIrClimateImporter {
                 is DecodeResult.Ok -> {
                     val issues = PatternValidator.validate(r.value)
                     if (issues.isNotEmpty()) rejected += Rejection(key, issues.first().message)
-                    else if (commands.size < MAX_COMMANDS * 2) commands += CanonicalCommand(
+                    else if (commands.size < MAX_AC_COMMANDS) commands += CanonicalCommand(
                         key, key, CommandKind.RAW, r.value.carrierHz, r.value.timings().toList(), r.value.frameStarts,
                     )
                 }
             }
         }
+        val variants = mutableListOf<Pair<String, JsonElement>>()
+        val declaredSwings = root["swingModes"]?.jsonArray?.mapNotNull { it.jsonPrimitive.contentOrNull }.orEmpty().toSet()
         for ((mode, v) in commandsObj) {
             if (v is JsonPrimitive) { add(normaliseMode(mode), v); continue }
             val fans = (v as? JsonObject) ?: continue
             for ((fan, temps) in fans) {
-                val tObj = (temps as? JsonObject)?.let { firstSwingLevel(it) }
-                if (tObj == null) { add("${normaliseMode(mode)}/${normaliseFan(fan)}", temps); continue }
+                val name = "${normaliseMode(mode)}/${normaliseFan(fan)}"
+                val tObj = (temps as? JsonObject)?.let { swingLevel(it, null) }
+                if (tObj == null) { add(name, temps); continue }
                 for ((t, code) in tObj) {
-                    // Swing-aware files nest one more level; take the first variant per temperature.
-                    val actual = (code as? JsonObject)?.values?.firstOrNull() ?: code
+                    // Swing-aware files nest one more level; the plain key is the "not swinging" variant (else the first one).
+                    val actual = (code as? JsonObject)?.let { o -> o[o.keys.baseSwing()] } ?: code
                     val temp = t.toDoubleOrNull()?.toInt()
                     if (temp == null) { rejected += Rejection("$mode/$fan/$t", "Non-numeric temperature"); continue }
-                    add("${normaliseMode(mode)}/${normaliseFan(fan)}/$temp", actual)
+                    add("$name/$temp", actual)
+                }
+                // The other blade settings, as mode/fan/temp/<setting>; added after every plain key (see below).
+                for ((raw, setting) in swingSettings(temps, declaredSwings)) {
+                    for ((t, code) in swingLevel(temps, raw)) {
+                        val temp = t.toDoubleOrNull()?.toInt() ?: continue
+                        val actual = if (code is JsonObject) code[raw] ?: continue else code
+                        variants += "$name/$temp/$setting" to actual
+                    }
                 }
             }
         }
+        for ((key, code) in variants) add(key, code)
         if (commands.isEmpty()) return ImportReport(null, 0, rejected, "No usable commands")
         val set = CanonicalCodeSet(
             id = ctx.id, protocolId = PROTOCOL_ID, category = DeviceCategory.AIR_CONDITIONER,
@@ -303,16 +316,50 @@ object SmartIrClimateImporter {
 
     /**
      * Most swing-aware SmartIR files nest swing *between* fan and temperature
-     * (`mode/fan/swing/temp`). Descends into the first swing variant until temperature keys appear,
-     * so these files load like the `mode/fan/temp/swing` layout handled above.
+     * (`mode/fan/swing/temp`). Descends into [swing] (or the "not swinging" variant) until temperature keys
+     * appear, so these files load like the `mode/fan/temp/swing` layout handled above.
      */
-    private fun firstSwingLevel(obj: JsonObject): JsonObject {
+    private fun swingLevel(obj: JsonObject, swing: String?): JsonObject {
         var o = obj
         while (o.isNotEmpty() && o.keys.first().toDoubleOrNull() == null && o.values.first() is JsonObject) {
-            o = o.values.first().jsonObject
+            o = o[swing?.takeIf { it in o } ?: o.keys.baseSwing()]!!.jsonObject
         }
         return o
     }
+
+    private fun Set<String>.baseSwing(): String = firstOrNull { it.lowercase() in SWING_OFF } ?: first()
+
+    /** The file's own swing names with this app's setting for each, without the one used for the plain keys. */
+    private fun swingSettings(fan: JsonObject, declared: Set<String>): Map<String, String> {
+        val inner = fan.values.firstOrNull() as? JsonObject ?: return emptyMap()
+        val names = when {
+            fan.keys.first().toDoubleOrNull() == null -> fan.keys
+            else -> inner.keys
+        }
+        // Files with a preset level above the fan would otherwise have fan speeds read as blade positions.
+        if (names.isEmpty() || !declared.containsAll(names)) return emptyMap()
+        val base = names.baseSwing()
+        val hasHorizontal = names.any { SWING_NAMES[it.lowercase()] == SWING_H }
+        val out = LinkedHashMap<String, String>()
+        for (n in names) {
+            if (n == base) continue
+            val s = SWING_NAMES[n.lowercase()] ?: continue
+            val setting = if (hasHorizontal && n.lowercase() == "swing") SWING_BOTH else s
+            if (setting !in out.values) out[n] = setting
+        }
+        return out
+    }
+
+    const val SWING_V = "auto"
+    const val SWING_H = "h_auto"
+    const val SWING_BOTH = "both"
+    private val SWING_OFF = setOf("off", "stop", "static", "fixed", "swing off", "stop_swing")
+    private val SWING_NAMES = mapOf(
+        "on" to SWING_V, "swing" to SWING_V, "vertical" to SWING_V, "vswing" to SWING_V, "vertical swing" to SWING_V, "updown" to SWING_V,
+        "horizontal" to SWING_H, "hswing" to SWING_H, "horizontal swing" to SWING_H, "both" to SWING_BOTH,
+        "top" to "highest", "up" to "highest", "high" to "high", "mid" to "middle", "medium" to "middle", "center" to "middle",
+        "low" to "low", "bottom" to "lowest", "down" to "lowest",
+    )
 
     fun normaliseMode(m: String) = when (m.lowercase()) {
         "fan" -> "fan_only"; "heat_cool" -> "auto"; else -> m.lowercase()

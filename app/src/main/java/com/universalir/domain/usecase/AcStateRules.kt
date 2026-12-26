@@ -1,6 +1,7 @@
 package com.universalir.domain.usecase
 
 import com.universalir.domain.model.LoadedCodeSet
+import com.universalir.ir.format.SmartIrClimateImporter
 import com.universalir.ir.protocol.ac.AcCapabilities
 import com.universalir.ir.protocol.ac.AcFeature
 import com.universalir.ir.protocol.ac.AcMode
@@ -8,6 +9,7 @@ import com.universalir.ir.protocol.ac.AcState
 import com.universalir.ir.protocol.ac.FanSpeed
 import com.universalir.ir.protocol.ac.PowerControl
 import com.universalir.ir.protocol.ac.SwingMode
+import com.universalir.ir.protocol.ac.VanePosition
 
 /** Per mode+fan temperature list for captured AC tables. */
 typealias AcTableTemps = (AcMode, FanSpeed) -> List<Int>
@@ -29,6 +31,16 @@ object AcStateRules {
                     temperatureRange = (allTemps.minOrNull() ?: 16)..(allTemps.maxOrNull() ?: 30),
                     modes = t.modes, fanSpeeds = t.modes.flatMap { t.fans(it) }.toSet(),
                     fanSpeedsByMode = t.modes.associateWith { t.fans(it) },
+                    verticalSwing = buildSet {
+                        val positions = VanePosition.entries.any { it.name.lowercase() in t.swings }
+                        val swing = SmartIrClimateImporter.SWING_V in t.swings
+                        // With positions but no swing code, the plain code is the unit's own automatic setting.
+                        add(if (positions && !swing) SwingMode.AUTO else SwingMode.OFF)
+                        if (swing) add(SwingMode.AUTO)
+                        if (positions) add(SwingMode.POSITION)
+                    },
+                    horizontalSwing = if (SmartIrClimateImporter.SWING_H in t.swings) setOf(SwingMode.OFF, SwingMode.AUTO) else setOf(SwingMode.OFF),
+                    vanePositions = VanePosition.entries.filter { it.name.lowercase() in t.swings },
                     powerControl = PowerControl.ABSOLUTE,
                 ) to { m: AcMode, f: FanSpeed -> t.temps(m, f) }
             }
@@ -43,9 +55,11 @@ object AcStateRules {
         val fan = if (s.fanSpeed in fans) s.fanSpeed else fans.firstOrNull() ?: FanSpeed.AUTO
         val temp = temps?.invoke(mode, fan)?.takeIf { it.isNotEmpty() }?.let { list -> list.minBy { kotlin.math.abs(it - s.temperatureCelsius) } }
             ?: s.temperatureCelsius.coerceIn(caps.temperatureRange)
+        val vertical = s.verticalSwing.takeIf { it in caps.verticalSwing && (it != SwingMode.POSITION || s.vane in caps.vanePositions) }
+            ?: caps.verticalSwing.firstOrNull { it != SwingMode.POSITION } ?: SwingMode.OFF
         return s.copy(
             mode = mode, fanSpeed = fan, temperatureCelsius = temp,
-            verticalSwing = if (s.verticalSwing in caps.verticalSwing) s.verticalSwing else SwingMode.OFF,
+            verticalSwing = vertical, vane = s.vane.takeIf { vertical == SwingMode.POSITION },
             horizontalSwing = if (s.horizontalSwing in caps.horizontalSwing) s.horizontalSwing else SwingMode.OFF,
             turbo = s.turbo.takeIf { AcFeature.TURBO in caps.features }, quiet = s.quiet.takeIf { AcFeature.QUIET in caps.features },
             sleep = s.sleep.takeIf { AcFeature.SLEEP in caps.features }, light = s.light.takeIf { AcFeature.LIGHT in caps.features },

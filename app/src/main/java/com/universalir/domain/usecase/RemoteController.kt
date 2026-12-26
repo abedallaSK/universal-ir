@@ -53,7 +53,11 @@ class RemoteController @Inject constructor(
 
     fun encodeAc(set: LoadedCodeSet, state: AcState, previous: AcState?): EncodeResult = when (set) {
         is LoadedCodeSet.AcProtocolSet -> set.protocol.encodeCompleteState(state, previous)
-        is LoadedCodeSet.AcTableSet -> encodeCommand(set, AcTable.key(state))
+        is LoadedCodeSet.AcTableSet -> {
+            // Some captures miss a blade setting for a temperature; the plain code still sets everything else.
+            val swing = AcTable.swingKey(state)?.takeIf { k -> set.codes.commands.any { it.name == k } }
+            encodeCommand(set, swing ?: AcTable.key(state))
+        }
         is LoadedCodeSet.CommandSet -> EncodeResult.Failure(listOf("This code set is not an air-conditioner code set."))
     }
 

@@ -44,6 +44,7 @@ class ElectraAcProtocol(private val variant: ElectraAcVariant = ElectraAcVariant
             "Upstream status is Alpha: not yet confirmed against hardware by IRremoteESP8266.",
             "38 kHz carrier is upstream's guess.",
             "Light is a toggle command and is not exposed.",
+            "Fixed blade positions (1 top .. 5 bottom) come from the AUX serial protocol, which shares the swing (0) and off (7) values; no IR capture of them was found.",
         ),
     )
 
@@ -51,7 +52,8 @@ class ElectraAcProtocol(private val variant: ElectraAcVariant = ElectraAcVariant
         temperatureRange = 16..32,
         modes = setOf(AcMode.AUTO, AcMode.COOL, AcMode.DRY, AcMode.HEAT, AcMode.FAN_ONLY),
         fanSpeeds = setOf(FanSpeed.AUTO, FanSpeed.LOW, FanSpeed.MEDIUM, FanSpeed.HIGH),
-        verticalSwing = setOf(SwingMode.OFF, SwingMode.AUTO),
+        verticalSwing = setOf(SwingMode.OFF, SwingMode.AUTO, SwingMode.POSITION),
+        vanePositions = VanePosition.entries,
         horizontalSwing = setOf(SwingMode.OFF, SwingMode.AUTO),
         features = setOf(AcFeature.TURBO, AcFeature.QUIET, AcFeature.IFEEL),
         powerControl = PowerControl.ABSOLUTE,
@@ -70,7 +72,11 @@ class ElectraAcProtocol(private val variant: ElectraAcVariant = ElectraAcVariant
     fun buildBytes(state: AcState): IntArray {
         val s = IntArray(13)
         s[0] = 0xC3
-        val swingV = if (state.verticalSwing == SwingMode.AUTO) 0b000 else 0b111
+        val swingV = when (state.verticalSwing) {
+            SwingMode.AUTO -> 0b000
+            SwingMode.OFF -> 0b111
+            SwingMode.POSITION -> 1 + state.vane!!.ordinal
+        }
         val swingH = if (state.horizontalSwing == SwingMode.AUTO) 0b000 else 0b111
         val temp = state.temperatureCelsius.coerceIn(16, 32) - 8
         s[1] = swingV or (temp shl 3)

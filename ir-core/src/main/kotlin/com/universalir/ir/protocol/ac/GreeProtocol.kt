@@ -38,6 +38,7 @@ class GreeProtocol : AcProtocol {
         verification = VerificationLevel.WAVEFORM_VALIDATED,
         evidence = listOf(
             "Bit-exact against IRremoteESP8266 TestSendGreeChars timing vector.",
+            "Blade positions: captured Tadiran (SmartIR 1344) top/bottom and Gree (1183) up/mid/down frames carry the same values 2, 4 and 6.",
             "Checksum validates on captured SmartIR 1342 (Tadiran) frames; encoder reproduces captured bytes.",
         ),
         warnings = listOf(
@@ -52,7 +53,8 @@ class GreeProtocol : AcProtocol {
         fanSpeeds = setOf(FanSpeed.AUTO, FanSpeed.LOW, FanSpeed.MEDIUM, FanSpeed.HIGH),
         fanSpeedsByMode = mapOf(AcMode.DRY to setOf(FanSpeed.LOW)),
         temperatureIgnoredIn = setOf(AcMode.AUTO),
-        verticalSwing = setOf(SwingMode.OFF, SwingMode.AUTO),
+        verticalSwing = setOf(SwingMode.OFF, SwingMode.AUTO, SwingMode.POSITION),
+        vanePositions = VanePosition.entries,
         features = setOf(AcFeature.TURBO, AcFeature.LIGHT, AcFeature.SLEEP),
         powerControl = PowerControl.ABSOLUTE,
     )
@@ -85,7 +87,12 @@ class GreeProtocol : AcProtocol {
         s[2] = (if (state.turbo == true) 0x10 else 0) or
             (if (state.light != false) 0x20 else 0) or
             0x40 // ModelA (YAW1F). IRremoteESP8266 clears it when off; the captured Tadiran remote keeps it.
-        s[4] = if (swingAuto) 0x01 else 0x00
+        // 0 = keep the last position, 1 = swing, 2 (top) .. 6 (bottom) = fixed.
+        s[4] = when (state.verticalSwing) {
+            SwingMode.OFF -> 0
+            SwingMode.AUTO -> 1
+            SwingMode.POSITION -> 2 + state.vane!!.ordinal
+        }
         s[7] = checksum(s) shl 4
         return s
     }

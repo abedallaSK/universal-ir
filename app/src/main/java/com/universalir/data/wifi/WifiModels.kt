@@ -155,4 +155,6 @@ data class GreeState(
     val fan: Int = 0,
     val swing: Boolean = false,
     val fahrenheitDisplay: Boolean = false,
+    /** Raw SwUpDn: 0 last position, 1 swing, 2 (top) .. 6 (bottom) fixed, 7.. partial swings. */
+    val blade: Int = 0,
 )
