@@ -51,7 +51,12 @@ Catalogue version 4 bundles 343 captured SmartIR AC tables (level 0) from three 
 | Sony SIRC 12/15/20 | 40 kHz | 2 | 3 frames per press, 45 ms period |
 | RC5 / RC5X | 36 kHz | 2 | Manchester 889 µs |
 | RC6 mode 0 | 36 kHz | 2 | |
-| Kaseikyo, RCA, Pioneer, NEC42 | — | not implemented | Importer reports these as unsupported |
+| Kaseikyo (Panasonic, Denon-K, JVC-48) | 37 kHz | 2 | Known Panasonic power frame unit-tested; decodes 6 real captures |
+| Pioneer / RCA, RCA38 | 40 / 58, 38.7 kHz | 2 | Bit layout matches Flipper firmware captures. Not every phone emitter supports 58 kHz |
+| JVC, Sharp, Denon, Mitsubishi, NEC42 (Aiwa), SamsungExt, Samsung36, GICable, Bose | 33-38.7 kHz | 1 | From published IRP notation; layout unit-tested; read back from public captures |
+| Symphony (12-bit fans, heaters) | 38 kHz | 1 | Timings from public captures |
+
+Not implemented: Dyson (its rolling counter needs state), DirecTV, Dish Network, XMP, RC6 mode 6 (MCE), RECS80.
 
 ## TV boxes from Linux kernel keymaps
 
@@ -75,7 +80,7 @@ The kernel's NEC scancode `0xAACC` becomes NEC address `0xAA`, command `0xCC`. T
 
 These six sets are also listed under the brand **Generic Android TV**, so the wizard can try them on an unlisted or rebadged Android TV.
 
-**Fujicom** (Israeli budget brand; e.g. FJ-65F Android 9, FJ-43ZX650 Android 11): no IR capture, code table, remote model number or chassis/ODM was found for any Fujicom TV. Searched: Fujicom Israel product pages (no remote or SoC listed; the FJ-65F ships with a wireless air mouse), Flipper-IRDB `d126fb1` (no Fujicom file), IRDB, the three SmartIR repositories, Linux kernel keymaps, LIRC and web/forum searches (only universal-remote setup-code numbers, which identify no protocol). Fujicom is therefore linked to the six Generic Android TV sets as **unverified candidates** (`fujicom-candidate-*`, evidence string starting "UNVERIFIED"). Level 0, brand link unverified. Replace them with a real code set once a Fujicom remote is captured (e.g. with a Flipper Zero or IR receiver). Wi-Fi control (Android TV remote protocol) is the more reliable path for these TVs.
+**Fujicom** (Israeli budget brand; e.g. FJ-65F Android 9, FJ-43ZX650 Android 11): no IR capture, code table, remote model number or chassis/ODM was found for any Fujicom TV. Searched: Fujicom Israel product pages (no remote or SoC listed; the FJ-65F ships with a wireless air mouse), Flipper-IRDB `d126fb1` (no Fujicom file), IRDB, the three SmartIR repositories, Linux kernel keymaps, LIRC and web/forum searches (only universal-remote setup-code numbers, which identify no protocol). Fujicom is therefore linked to the six Generic Android TV sets as **unverified candidates** (`fujicom-candidate-*`, evidence string starting "UNVERIFIED"). Level 0, brand link unverified. Shops also list Fujicom TVs with webOS (e.g. FJ-43UIL900, FJ-65UIL800, FJ-50UILQ950), so LG's full remote is a further unverified candidate. Replace them with a real code set once a Fujicom remote is captured (e.g. with a Flipper Zero or IR receiver). Wi-Fi control (Android TV remote protocol) is the more reliable path for these TVs.
 
 ## Full TV / box / soundbar remotes (generated, `fullremote-*`)
 

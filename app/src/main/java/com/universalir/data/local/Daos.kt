@@ -110,7 +110,7 @@ interface CatalogDao {
         LIMIT :limit
         """,
     )
-    fun codeSetRows(modelId: String?, brandId: String?, category: String?, protocolId: String?, limit: Int = 200): Flow<List<CodeSetRow>>
+    fun codeSetRows(modelId: String?, brandId: String?, category: String?, protocolId: String?, limit: Int = 5_000): Flow<List<CodeSetRow>>
 
     @Query("SELECT * FROM code_sets WHERE id = :id") suspend fun codeSet(id: String): CodeSetEntity?
     @Query("SELECT * FROM code_sets WHERE id LIKE 'fullremote-%' AND brandId = :brandId AND category = :category LIMIT 1")

@@ -89,8 +89,10 @@ def parse(path):
             a, c = a & 0xFF, c & 0xFF
         elif p in ("RC5", "RC5X") and c >= 0x80:
             c &= 0x7F  # some converted files keep the toggle/field flag in bit 7
-        if p in ("RC5", "RC5X"):
-            p = "RC5X" if c >= 64 else "RC5"
+        if p == "RC5X":
+            c |= 0x40  # Flipper stores RC5X commands without the field bit; IRDB (and this app's sets) count them as 64..127
+        elif p == "RC5" and c >= 64:
+            p = "RC5X"
         if fits(p, a, c):
             res.append((n, p, a, c))
     return res

@@ -407,6 +407,38 @@
    "protocol": "NEC",
    "address": 4,
    "command": 32
+  },
+  {
+   "name": "hdmi1",
+   "label": "HDMI 1",
+   "kind": "parsed",
+   "protocol": "NEC",
+   "address": 4,
+   "command": 206
+  },
+  {
+   "name": "hdmi2",
+   "label": "HDMI 2",
+   "kind": "parsed",
+   "protocol": "NEC",
+   "address": 4,
+   "command": 204
+  },
+  {
+   "name": "hdmi3",
+   "label": "HDMI 3",
+   "kind": "parsed",
+   "protocol": "NEC",
+   "address": 4,
+   "command": 233
+  },
+  {
+   "name": "hdmi4",
+   "label": "HDMI 4",
+   "kind": "parsed",
+   "protocol": "NEC",
+   "address": 4,
+   "command": 218
   }
  ],
  "source": {
@@ -417,7 +449,7 @@
  },
  "verification": "SOURCE_DISCOVERED",
  "notes": [
-  "Every key is agreed by at least two independent remote captures (identical copies counted once) and outvotes any other value at least 2:1: 34 Flipper-IRDB file(s) and 13 probonopd/irdb file(s). Keys without that agreement are left out.",
+  "Every key is agreed by at least two independent remote captures (identical copies counted once) and outvotes any other value at least 2:1: 34 Flipper-IRDB file(s) and 13 probonopd/irdb file(s). Keys without that agreement are left out. Exception: HDMI 1-4, from the IR code list in LG owner manuals (e.g. 50PM6700) and one capture.",
   "Agreeing files per key (* = also in irdb): power 44*, power_on 2*, power_off 2*, input 36*, mute 41*, vol_up 43*, vol_down 38*, ch_up 37*, ch_down 33*, up 35*, down 34*, left 34*, right 34*, ok 38*, back 29*, exit 23*, home 16*, settings 18*, q_menu 10*, info 21*, guide 15*, netflix 11, prime_video 11, disney_plus 3, digit_0 34*, digit_1 33*, digit_2 33*, digit_3 33*, digit_4 33*, digit_5 34*, digit_6 34*, digit_7 33*, digit_8 33*, digit_9 34*, red 19*, green 18*, yellow 18*, blue 18*, play 21*, pause 21*, stop 16*, ff 14*, rew 11*, record 4*, subtitle 16*, audio 4*, aspect 9*, sleep 8*, last 11*, text 12*"
  ]
 }
