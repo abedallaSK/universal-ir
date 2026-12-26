@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.9
+## 0.2.10
 
 ### New
 - **Bluetooth remote** (Android 9+, if the phone maker allows it): the phone becomes a mouse, arrows, media remote and keyboard for Android TV, streaming boxes and computers. Nothing to install on the other device.
