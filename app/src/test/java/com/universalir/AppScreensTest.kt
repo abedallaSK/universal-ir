@@ -129,8 +129,8 @@ class AppScreensTest {
     /** The Wi-Fi remote opens without its TV (nothing listens on this address), and the Bluetooth page without Bluetooth. */
     @Test @Config(qualifiers = "w400dp-h860dp-xhdpi")
     fun wifiMouseAndBluetooth() {
-        runBlocking { WifiDeviceStore(app).putAll(listOf(SavedWifiDevice("lg-test", "Living room LG", WifiDeviceKind.TV_LG, WifiProtocol.LG_WEBOS, "127.0.0.1"))) }
         launch { s ->
+            runBlocking { WifiDeviceStore(app).putAll(listOf(SavedWifiDevice("lg-test", "Living room LG", WifiDeviceKind.TV_LG, WifiProtocol.LG_WEBOS, "127.0.0.1"))) }
             tap("Living room LG")
             tap(str(R.string.btn_mouse))
             rule.waitUntil(30_000) { rule.onAllNodesWithContentDescription(str(R.string.mouse_pad)).fetchSemanticsNodes().isNotEmpty() }
