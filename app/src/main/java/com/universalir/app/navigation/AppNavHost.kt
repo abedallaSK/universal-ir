@@ -6,8 +6,14 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.NamedNavArgument
+import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavController
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
+import androidx.navigation.NavOptionsBuilder
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -67,6 +73,7 @@ object Routes {
     const val SETTINGS = "settings"
     const val ABOUT = "about"
     const val WIFI = "wifi"
+    const val BLUETOOTH = "bluetooth"
     const val WIFI_REMOTE = "wifi/{wifiId}"
 
     fun brands(category: String) = "brands/$category"
@@ -85,22 +92,40 @@ object Routes {
     fun protocols(protocolId: String? = null) = "protocols" + (protocolId?.let { "?protocolId=${Uri.encode(it)}" } ?: "")
 }
 
+/**
+ * Navigation from one screen. Taps on a screen that is already leaving (a second tap on Back or on a row while the pages
+ * animate) are ignored; otherwise two quick Back taps emptied the back stack and left the app on a blank page.
+ */
+class ScreenNav(private val controller: NavController, private val entry: NavBackStackEntry) {
+    private val active get() = controller.currentBackStackEntry?.id == entry.id
+
+    fun navigate(route: String, options: NavOptionsBuilder.() -> Unit = {}) {
+        if (active) controller.navigate(route) { launchSingleTop = true; options() }
+    }
+
+    /** For the screens below: `nav` navigates, `back` is the Back action. */
+    val nav: ScreenNav get() = this
+    val back: () -> Unit = { if (active && controller.previousBackStackEntry != null) controller.popBackStack() }
+}
+
+private fun NavGraphBuilder.screen(controller: NavController, route: String, arguments: List<NamedNavArgument> = emptyList(), content: @Composable ScreenNav.() -> Unit) =
+    composable(route, arguments) { entry -> remember(controller, entry) { ScreenNav(controller, entry) }.content() }
+
 private val passThrough = setOf(Routes.STARTUP, Routes.REMOTE)
 
 @Composable
-fun AppNavHost(nav: NavHostController = rememberNavController(), openDevice: Long? = null, onDeviceOpened: () -> Unit = {}) {
-    val back: () -> Unit = { nav.popBackStack() }
+fun AppNavHost(controller: NavHostController = rememberNavController(), openDevice: Long? = null, onDeviceOpened: () -> Unit = {}) {
     // Widget/shortcut launches: wait until startup has landed on home, then open the device remote on top of it.
-    val entry by nav.currentBackStackEntryAsState()
+    val entry by controller.currentBackStackEntryAsState()
     LaunchedEffect(openDevice, entry?.destination?.route) {
         val route = entry?.destination?.route
         if (openDevice != null && route != null && route != Routes.STARTUP && route != Routes.ONBOARDING) {
-            nav.navigate(Routes.remote(openDevice)) { launchSingleTop = true }
+            controller.navigate(Routes.remote(openDevice)) { launchSingleTop = true }
             onDeviceOpened()
         }
     }
     NavHost(
-        navController = nav,
+        navController = controller,
         startDestination = Routes.STARTUP,
         // Startup and the remote router only pass through to the next screen, so leaving them just fades.
         enterTransition = { if (initialState.destination.route in passThrough) fadeIn() else pageEnter(forward = true) },
@@ -108,17 +133,17 @@ fun AppNavHost(nav: NavHostController = rememberNavController(), openDevice: Lon
         popEnterTransition = { pageEnter(forward = false) },
         popExitTransition = { pageExit(forward = false) },
     ) {
-        composable(Routes.STARTUP) {
+        screen(controller, Routes.STARTUP) {
             StartupScreen(onReady = { onboarding ->
                 nav.navigate(if (onboarding) Routes.ONBOARDING else Routes.HOME) { popUpTo(Routes.STARTUP) { inclusive = true } }
             })
         }
-        composable(Routes.ONBOARDING) {
+        screen(controller, Routes.ONBOARDING) {
             OnboardingScreen(onDone = { nav.navigate(Routes.HOME) { popUpTo(Routes.ONBOARDING) { inclusive = true } } })
         }
-        composable(Routes.HOME) { HomeScreen(nav) }
-        composable(Routes.HARDWARE) { HardwareDiagnosticsScreen(onBack = back) }
-        composable(Routes.ADD) {
+        screen(controller, Routes.HOME) { HomeScreen(nav) }
+        screen(controller, Routes.HARDWARE) { HardwareDiagnosticsScreen(onBack = back) }
+        screen(controller, Routes.ADD) {
             AddDeviceScreen(
                 onCategory = { nav.navigate(Routes.brands(it.name)) },
                 onCustom = { nav.navigate(Routes.designer()) },
@@ -127,14 +152,14 @@ fun AppNavHost(nav: NavHostController = rememberNavController(), openDevice: Lon
                 onBack = back,
             )
         }
-        composable(Routes.BRANDS, listOf(navArgument("category") { type = NavType.StringType })) {
+        screen(controller, Routes.BRANDS, listOf(navArgument("category") { type = NavType.StringType })) {
             BrandSelectionScreen(
                 onBrand = { cat, brandId -> nav.navigate(Routes.models(cat, brandId)) },
                 onAutoSearch = { nav.navigate(Routes.autoSearch(it)) },
                 onBack = back,
             )
         }
-        composable(Routes.MODELS, listOf(navArgument("category") { type = NavType.StringType }, navArgument("brandId") { type = NavType.StringType })) {
+        screen(controller, Routes.MODELS, listOf(navArgument("category") { type = NavType.StringType }, navArgument("brandId") { type = NavType.StringType })) {
             ModelSelectionScreen(
                 onSaved = { id -> nav.navigate(Routes.remote(id)) { popUpTo(Routes.HOME) } },
                 onWizard = { cat, brand, model -> nav.navigate(Routes.wizard(cat, brand, model)) },
@@ -143,7 +168,7 @@ fun AppNavHost(nav: NavHostController = rememberNavController(), openDevice: Lon
                 onBack = back,
             )
         }
-        composable(
+        screen(controller,
             Routes.WIZARD,
             listOf(
                 navArgument("category") { type = NavType.StringType },
@@ -153,41 +178,41 @@ fun AppNavHost(nav: NavHostController = rememberNavController(), openDevice: Lon
         ) {
             CodeWizardScreen(onSaved = { id -> nav.navigate(Routes.remote(id)) { popUpTo(Routes.HOME) } }, onBack = back)
         }
-        composable(Routes.AUTO_SEARCH, listOf(navArgument("category") { type = NavType.StringType })) {
+        screen(controller, Routes.AUTO_SEARCH, listOf(navArgument("category") { type = NavType.StringType })) {
             com.universalir.feature.codewizard.AutoSearchScreen(onSaved = { id -> nav.navigate(Routes.remote(id)) { popUpTo(Routes.HOME) } }, onBack = back)
         }
-        composable(Routes.REMOTE, listOf(navArgument("deviceId") { type = NavType.LongType })) {
+        screen(controller, Routes.REMOTE, listOf(navArgument("deviceId") { type = NavType.LongType })) {
             RemoteRouterScreen(
                 onAc = { id -> nav.navigate(Routes.acRemote(id)) { popUpTo(Routes.REMOTE) { inclusive = true } } },
                 onCommands = { id -> nav.navigate(Routes.cmdRemote(id)) { popUpTo(Routes.REMOTE) { inclusive = true } } },
                 onBack = back,
             )
         }
-        composable(Routes.AC_REMOTE, listOf(navArgument("deviceId") { type = NavType.LongType })) {
+        screen(controller, Routes.AC_REMOTE, listOf(navArgument("deviceId") { type = NavType.LongType })) {
             AcRemoteScreen(onBack = back, onDiagnostics = { nav.navigate(Routes.protocols(it)) })
         }
-        composable(Routes.CMD_REMOTE, listOf(navArgument("deviceId") { type = NavType.LongType })) {
+        screen(controller, Routes.CMD_REMOTE, listOf(navArgument("deviceId") { type = NavType.LongType })) {
             CommandRemoteScreen(onBack = back, onDesigner = { nav.navigate(Routes.designer(it)) }, onDiagnostics = { nav.navigate(Routes.protocols()) },
                 onEditLayout = { nav.navigate(Routes.layout(it)) })
         }
-        composable(Routes.DEVICES) { SavedDevicesScreen(onOpen = { nav.navigate(Routes.remote(it)) }, onAdd = { nav.navigate(Routes.ADD) }, onBack = back) }
-        composable(Routes.ROOMS) { RoomsScreen(onOpenRoom = { nav.navigate(Routes.room(it)) }, onBack = back) }
-        composable(Routes.ROOM, listOf(navArgument("roomId") { type = NavType.LongType })) {
+        screen(controller, Routes.DEVICES) { SavedDevicesScreen(onOpen = { nav.navigate(Routes.remote(it)) }, onAdd = { nav.navigate(Routes.ADD) }, onBack = back) }
+        screen(controller, Routes.ROOMS) { RoomsScreen(onOpenRoom = { nav.navigate(Routes.room(it)) }, onBack = back) }
+        screen(controller, Routes.ROOM, listOf(navArgument("roomId") { type = NavType.LongType })) {
             RoomDetailScreen(onOpenDevice = { nav.navigate(Routes.remote(it)) }, onBack = back)
         }
-        composable(Routes.FAVORITES) { FavoritesScreen(onOpenDevice = { nav.navigate(Routes.remote(it)) }, onBack = back) }
-        composable(Routes.DESIGNER, listOf(navArgument("deviceId") { type = NavType.LongType; defaultValue = -1L })) {
+        screen(controller, Routes.FAVORITES) { FavoritesScreen(onOpenDevice = { nav.navigate(Routes.remote(it)) }, onBack = back) }
+        screen(controller, Routes.DESIGNER, listOf(navArgument("deviceId") { type = NavType.LongType; defaultValue = -1L })) {
             CustomRemoteDesignerScreen(onDone = { id -> nav.navigate(Routes.remote(id)) { popUpTo(Routes.HOME) } }, onBack = back)
         }
-        composable(Routes.EXPLORER) { CodeExplorerScreen(onCodeSet = { nav.navigate(Routes.codeSet(it)) }, onBack = back) }
-        composable(Routes.CODESET, listOf(navArgument("codeSetId") { type = NavType.StringType })) {
+        screen(controller, Routes.EXPLORER) { CodeExplorerScreen(onCodeSet = { nav.navigate(Routes.codeSet(it)) }, onBack = back) }
+        screen(controller, Routes.CODESET, listOf(navArgument("codeSetId") { type = NavType.StringType })) {
             CodeSetDetailScreen(onBack = back, onProtocol = { nav.navigate(Routes.protocols(it)) })
         }
-        composable(Routes.PROTOCOLS, listOf(navArgument("protocolId") { type = NavType.StringType; nullable = true; defaultValue = null })) {
+        screen(controller, Routes.PROTOCOLS, listOf(navArgument("protocolId") { type = NavType.StringType; nullable = true; defaultValue = null })) {
             ProtocolDiagnosticsScreen(onBack = back)
         }
-        composable(Routes.DATABASE) { DatabaseScreen(onBack = back) }
-        composable(Routes.SETTINGS) {
+        screen(controller, Routes.DATABASE) { DatabaseScreen(onBack = back) }
+        screen(controller, Routes.SETTINGS) {
             SettingsScreen(
                 onBack = back,
                 onDiagnostics = { nav.navigate(Routes.HARDWARE) },
@@ -196,11 +221,13 @@ fun AppNavHost(nav: NavHostController = rememberNavController(), openDevice: Lon
                 onProtocols = { nav.navigate(Routes.protocols()) },
                 onExplorer = { nav.navigate(Routes.EXPLORER) },
                 onOnboarding = { nav.navigate(Routes.ONBOARDING) },
+                onBluetooth = { nav.navigate(Routes.BLUETOOTH) },
             )
         }
-        composable(Routes.ABOUT) { AboutScreen(onBack = back) }
-        composable(Routes.LAYOUT, listOf(navArgument("deviceId") { type = NavType.LongType })) { LayoutEditorScreen(onBack = back) }
-        composable(Routes.WIFI) { WifiDiscoveryScreen(onBack = back, onOpen = { nav.navigate(Routes.wifiRemote(it)) }) }
-        composable(Routes.WIFI_REMOTE, listOf(navArgument("wifiId") { type = NavType.StringType })) { WifiRemoteScreen(onBack = back) }
+        screen(controller, Routes.ABOUT) { AboutScreen(onBack = back) }
+        screen(controller, Routes.LAYOUT, listOf(navArgument("deviceId") { type = NavType.LongType })) { LayoutEditorScreen(onBack = back) }
+        screen(controller, Routes.BLUETOOTH) { com.universalir.feature.bluetooth.BluetoothRemoteScreen(onBack = back) }
+        screen(controller, Routes.WIFI) { WifiDiscoveryScreen(onBack = back, onOpen = { nav.navigate(Routes.wifiRemote(it)) }) }
+        screen(controller, Routes.WIFI_REMOTE, listOf(navArgument("wifiId") { type = NavType.StringType })) { WifiRemoteScreen(onBack = back) }
     }
 }

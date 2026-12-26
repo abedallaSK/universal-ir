@@ -85,8 +85,6 @@
     <string name="home_your_devices">आपके डिवाइस</string>
     <string name="empty_devices_title">अभी कोई रिमोट नहीं</string>
     <string name="empty_devices_body">अपने AC, TV, TV बॉक्स, लाइट और अन्य के लिए रिमोट जोड़ें — या अपने नेटवर्क पर Wi-Fi डिवाइस खोजें।</string>
-    <string name="empty_fav_title">अभी कोई पसंदीदा नहीं</string>
-    <string name="empty_fav_body">किसी डिवाइस को स्टार करें, रिमोट बटन को देर तक दबाएँ या AC स्थिति सहेजें, ताकि वह यहाँ दिखे।</string>
     <string name="empty_rooms_title">अभी कोई कमरा नहीं</string>
     <string name="empty_rooms_body">कमरे डिवाइस व्यवस्थित करने में मदद करते हैं।</string>
     <string name="add_title">डिवाइस जोड़ें</string>
@@ -226,7 +224,7 @@
     <string name="remote_long_press_hint">किसी बटन को पसंदीदा में जोड़ने के लिए उसे देर तक दबाएँ।</string>
     <string name="fav_added">पसंदीदा में जोड़ा गया</string>
     <string name="fav_devices">पसंदीदा डिवाइस</string>
-    <string name="fav_commands">पसंदीदा कमांड और AC स्थितियाँ</string>
+    <string name="fav_commands">मेरे शॉर्टकट</string>
     <string name="devices_copy_suffix">(कॉपी)</string>
     <string name="devices_delete_title">डिवाइस हटाएँ?</string>
     <string name="devices_delete_body">%1$s और उसके पसंदीदा इस फ़ोन से हटा दिए जाएँगे।</string>
@@ -396,12 +394,10 @@
     <string name="nav_wifi">Wi-Fi डिवाइस</string>
     <string name="quick_add_ir">रिमोट जोड़ें</string>
     <string name="quick_custom">कस्टम रिमोट</string>
-    <string name="home_title_default">मेरा घर</string>
     <string name="home_greet_morning">सुप्रभात</string>
     <string name="home_greet_afternoon">नमस्कार</string>
     <string name="home_greet_evening">शुभ संध्या</string>
     <string name="home_customize">होम कस्टमाइज़ करें</string>
-    <string name="home_title_field">घर का नाम</string>
     <string name="home_layout">लेआउट</string>
     <string name="layout_grid">टाइल</string>
     <string name="layout_list">सूची</string>

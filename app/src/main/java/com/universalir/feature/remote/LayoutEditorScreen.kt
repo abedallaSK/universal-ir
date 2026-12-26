@@ -651,10 +651,10 @@ private fun KeyEditorSheet(
             Stepper(stringResource(R.string.layout_height), b.h, 1..3) { b = b.copy(h = it) }
             Spacer(Modifier.height(24.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedButton(onClick = { onTest(b.commandName) }, Modifier.weight(1f).height(52.dp)) {
+                OutlinedButton(onClick = { onTest(b.commandName) }, Modifier.weight(1f).heightIn(min = 52.dp)) {
                     Icon(Icons.AutoMirrored.Filled.Send, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.trial_test))
                 }
-                Button(onClick = { onSave(b) }, Modifier.weight(1f).height(52.dp), enabled = b.label.isNotBlank()) { Text(stringResource(R.string.action_save)) }
+                Button(onClick = { onSave(b) }, Modifier.weight(1f).heightIn(min = 52.dp), enabled = b.label.isNotBlank()) { Text(stringResource(R.string.action_save)) }
             }
             if (!isNew) Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = onDuplicate, Modifier.weight(1f)) {

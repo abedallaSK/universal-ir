@@ -392,7 +392,7 @@ fun CommandRemoteScreen(onBack: () -> Unit, onDesigner: (Long) -> Unit, onDiagno
                 }
                 val scroll = rememberScrollState()
                 var gridTop by remember { mutableStateOf(0f) }
-                Column(Modifier.fillMaxSize().padding(padding).verticalScroll(scroll).padding(horizontal = 16.dp).readableWidth(560.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                val keys: @Composable () -> Unit = { Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 16.dp).readableWidth(560.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     // No device card: name is in the top bar, details are in the ⋮ menu.
                     ui.upgrade?.let { (_, extra) -> UpgradeBanner(extra, onUpdate = vm::applyUpgrade, onDismiss = vm::dismissUpgrade) }
                     androidx.compose.animation.AnimatedVisibility(picking) {
@@ -430,7 +430,17 @@ fun CommandRemoteScreen(onBack: () -> Unit, onDesigner: (Long) -> Unit, onDiagno
                         }
                     }
                     Spacer(Modifier.height(32.dp))
-                }
+                } }
+                // On a dual screen or a half-opened phone the keys keep to one side of the hinge.
+                com.universalir.core.ui.TwoPane(modifier = Modifier.padding(padding), splitWide = false, second = keys, single = keys, first = {
+                    ui.device?.let { d ->
+                        Column(Modifier.fillMaxSize().padding(24.dp), Arrangement.Center, Alignment.CenterHorizontally) {
+                            com.universalir.core.ui.DeviceAvatar(com.universalir.core.ui.lookOf(categoryOf(d.category), ui.settings), size = 96.dp)
+                            Spacer(Modifier.height(16.dp))
+                            Text(d.displayName, style = MaterialTheme.typography.titleLarge, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                        }
+                    }
+                })
             }
         }
     }

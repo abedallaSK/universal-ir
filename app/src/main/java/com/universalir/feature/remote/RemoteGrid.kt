@@ -529,8 +529,9 @@ fun RemoteGrid(
     }
     val padKeys = setOf(N.UP, N.DOWN, N.LEFT, N.RIGHT, N.OK)
     BoxWithConstraints(modifier.fillMaxWidth()) {
-        val gap = if (style == RemoteStyle.COMPACT) 6.dp else 12.dp
-        val cell = ((maxWidth - gap * (columns - 1)) / columns).coerceAtMost(if (style == RemoteStyle.COMPACT) 76.dp else 88.dp)
+        val metrics = com.universalir.core.theme.LocalRemoteMetrics.current
+        val gap = if (style == RemoteStyle.COMPACT) minOf(6.dp, metrics.gridGap) else metrics.gridGap
+        val cell = ((maxWidth - gap * (columns - 1)) / columns).coerceAtMost(if (style == RemoteStyle.COMPACT) metrics.gridCell * 0.86f else metrics.gridCell)
         val gridWidth = cell * columns + gap * (columns - 1)
         val startPad = (maxWidth - gridWidth) / 2
         val rows = rowsOf(placed)
@@ -691,12 +692,14 @@ private fun DPad(has: (String) -> Boolean, size: Dp, style: RemoteStyle, onSend:
             @Composable
             fun Arrow(cmd: String, icon: ImageVector, align: Alignment) {
                 if (!has(cmd)) return
+                val spoken = androidx.compose.ui.res.stringResource(when (cmd) { N.UP -> com.universalir.R.string.btn_up; N.DOWN -> com.universalir.R.string.btn_down
+                    N.LEFT -> com.universalir.R.string.btn_left; else -> com.universalir.R.string.btn_right })
                 val arrowInteraction = remember { MutableInteractionSource() }
                 Box(
                     Modifier.align(align).size(s / 3).clip(CircleShape)
                         .combinedClickable(indication = ripple(), interactionSource = arrowInteraction, role = Role.Button,
                             onClick = { feedback.click(); onSend(cmd) }, onLongClick = rememberHoldRepeat(arrowInteraction) { onLong(cmd) })
-                        .semantics { contentDescription = cmd },
+                        .semantics { contentDescription = spoken },
                     contentAlignment = Alignment.Center,
                 ) { Icon(icon, null, tint = arrowTint, modifier = Modifier.size(s / 3 * 0.48f)) }
             }
@@ -705,6 +708,7 @@ private fun DPad(has: (String) -> Boolean, size: Dp, style: RemoteStyle, onSend:
             Arrow(N.LEFT, AppIcons.Left, AbsoluteAlignment.CenterLeft)
             Arrow(N.RIGHT, AppIcons.Right, AbsoluteAlignment.CenterRight)
             if (has(N.OK)) {
+                val okLabel = androidx.compose.ui.res.stringResource(com.universalir.R.string.btn_ok)
                 val okInteraction = remember { MutableInteractionSource() }
                 val okBg = if (style == RemoteStyle.VIVID) Color.White else MaterialTheme.colorScheme.primary
                 val okFg = if (style == RemoteStyle.VIVID) Color(0xFF2F6BFF) else MaterialTheme.colorScheme.onPrimary
@@ -712,7 +716,7 @@ private fun DPad(has: (String) -> Boolean, size: Dp, style: RemoteStyle, onSend:
                     Modifier.align(Alignment.Center).size(s * 0.36f).shadow(4.dp, CircleShape, clip = false).clip(CircleShape).background(okBg)
                         .combinedClickable(indication = ripple(), interactionSource = okInteraction, role = Role.Button,
                             onClick = { feedback.click(); onSend(N.OK) }, onLongClick = rememberHoldRepeat(okInteraction) { onLong(N.OK) })
-                        .semantics { contentDescription = N.OK },
+                        .semantics { contentDescription = okLabel },
                     contentAlignment = Alignment.Center,
                 ) { Text("OK", color = okFg, style = MaterialTheme.typography.titleMedium) }
             }

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -55,6 +56,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
@@ -194,7 +199,7 @@ private fun AppearanceSheet(device: SavedDeviceEntity, settings: DeviceSettings,
                     val selected = key == icon
                     Surface(onClick = { icon = key }, shape = MaterialTheme.shapes.medium,
                         color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
-                        border = if (selected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null, modifier = Modifier.size(52.dp)) {
+                        border = if (selected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null, modifier = Modifier.size(52.dp).semantics { this.selected = selected }) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(vector, key, tint = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface)
                         }
@@ -206,10 +211,11 @@ private fun AppearanceSheet(device: SavedDeviceEntity, settings: DeviceSettings,
             Spacer(Modifier.height(8.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 deviceGradients.forEachIndexed { i, (a, b) ->
+                    val name = stringResource(R.string.a11y_color, i + 1)
                     Box(
                         Modifier.size(42.dp).clip(CircleShape).background(Brush.linearGradient(listOf(a, b)))
                             .border(if (i == color) 3.dp else 0.dp, MaterialTheme.colorScheme.onSurface, CircleShape)
-                            .clickable { color = i },
+                            .semantics { contentDescription = name; selected = i == color }.clickable(role = Role.RadioButton) { color = i },
                         contentAlignment = Alignment.Center,
                     ) { if (i == color) Icon(Icons.Filled.Check, null, tint = Color.White) }
                 }
@@ -224,7 +230,7 @@ private fun AppearanceSheet(device: SavedDeviceEntity, settings: DeviceSettings,
                 }
             }
             Spacer(Modifier.height(24.dp))
-            Button(onClick = { onSave(icon, color, size) }, Modifier.fillMaxWidth().height(52.dp)) { Text(stringResource(R.string.action_save)) }
+            Button(onClick = { onSave(icon, color, size) }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.action_save)) }
         }
     }
 }
@@ -242,8 +248,9 @@ private fun QuickLook(size: TileSize, color: Int, onSize: (TileSize) -> Unit, on
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             deviceGradients.forEachIndexed { i, (a, b) ->
+                val name = stringResource(R.string.a11y_color, i + 1)
                 Box(Modifier.size(30.dp).clip(CircleShape).background(Brush.linearGradient(listOf(a, b)))
-                    .border(if (i == color) 3.dp else 0.dp, MaterialTheme.colorScheme.onSurface, CircleShape).clickable { onColor(i) },
+                    .border(if (i == color) 3.dp else 0.dp, MaterialTheme.colorScheme.onSurface, CircleShape).semantics { contentDescription = name; selected = i == color }.clickable(role = Role.RadioButton) { onColor(i) },
                     contentAlignment = Alignment.Center) { if (i == color) Icon(Icons.Filled.Check, null, tint = Color.White, modifier = Modifier.size(16.dp)) }
             }
         }

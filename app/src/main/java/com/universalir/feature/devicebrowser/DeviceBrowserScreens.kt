@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -448,7 +449,7 @@ fun ModelSelectionScreen(
         } else {
             SaveDeviceDialog(
                 category = vm.category,
-                defaultName = listOf(s.brandName, stringResource(categoryName(vm.category))).joinToString(" "),
+                defaultName = listOf(s.brandName, stringResource(com.universalir.core.ui.deviceWord(vm.category))).joinToString(" "),
                 rooms = rooms,
                 onSave = { name, room -> vm.save(s, name, room, onSaved); pending = null },
                 onDismiss = { pending = null },
@@ -609,7 +610,7 @@ fun SaveDeviceDialog(
                 }
             }
             Spacer(Modifier.height(20.dp))
-            Button(onClick = { onSave(name.trim(), room) }, enabled = name.isNotBlank(), modifier = Modifier.fillMaxWidth().height(54.dp)) {
+            Button(onClick = { onSave(name.trim(), room) }, enabled = name.isNotBlank(), modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp)) {
                 Icon(com.universalir.core.ui.AppIcons.Ok, null, Modifier.size(20.dp)); Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.action_save), style = MaterialTheme.typography.titleMedium)
             }
@@ -641,11 +642,11 @@ private fun HelpChoices(onWizard: () -> Unit, onAutoSearch: (() -> Unit)?) {
             Text(stringResource(R.string.codes_not_sure), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilledTonalButton(onClick = onWizard, Modifier.weight(1f).height(44.dp),
+                FilledTonalButton(onClick = onWizard, Modifier.weight(1f).heightIn(min = 44.dp),
                     colors = androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(containerColor = MaterialTheme.colorScheme.surface)) {
                     Icon(Icons.Filled.AutoFixHigh, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.codes_wizard), maxLines = 1)
                 }
-                if (onAutoSearch != null) FilledTonalButton(onClick = onAutoSearch, Modifier.weight(1f).height(44.dp),
+                if (onAutoSearch != null) FilledTonalButton(onClick = onAutoSearch, Modifier.weight(1f).heightIn(min = 44.dp),
                     colors = androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(containerColor = MaterialTheme.colorScheme.surface)) {
                     Icon(com.universalir.core.ui.AppIcons.Power, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.auto_title), maxLines = 1)
                 }

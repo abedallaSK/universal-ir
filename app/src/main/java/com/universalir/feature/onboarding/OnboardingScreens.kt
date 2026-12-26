@@ -37,8 +37,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
@@ -84,11 +86,13 @@ import com.universalir.data.catalog.CatalogSeeder
 import com.universalir.data.catalog.SeedResult
 import com.universalir.data.repository.SettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+
+/** Keeps the splash on screen until the first real screen can be drawn. */
+object StartupGate { @Volatile var hold = true }
 
 data class StartupState(val ready: Boolean = false, val needsOnboarding: Boolean = false, val seed: SeedResult? = null)
 
@@ -102,13 +106,12 @@ class StartupViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            val started = System.currentTimeMillis()
             // Seeding failure is reported on the database page; the app still opens.
+            // Only the first start after an install or update has real work; every other start goes straight to home.
+            if (!seeder.isUpToDate()) StartupGate.hold = false
             val seed = seeder.seedIfNeeded()
-            val s = settings.current()
-            val elapsed = System.currentTimeMillis() - started
-            if (elapsed < 600) delay(600 - elapsed)
-            _state.value = StartupState(true, !s.onboardingDone, seed)
+            _state.value = StartupState(true, !settings.current().onboardingDone, seed)
+            StartupGate.hold = false
         }
     }
 }
@@ -140,20 +143,26 @@ fun StartupScreen(onReady: (needsOnboarding: Boolean) -> Unit, vm: StartupViewMo
 
 /** App mark: gradient tile with animated IR waves. */
 @Composable
-fun AppMark(size: Dp) {
+fun AppMark(size: Dp, animated: Boolean = true) {
     Box(
         Modifier.size(size).shadow(12.dp, RoundedCornerShape(size * 0.28f)).clip(RoundedCornerShape(size * 0.28f))
-            .background(Brush.linearGradient(listOf(Color(0xFF2F6BFF), Color(0xFF06B6D4)))),
+            .background(Brush.linearGradient(listOf(Color(0xFF4C7DFF), Color(0xFF1B2FA8)))),
         contentAlignment = Alignment.Center,
-    ) { IrWaves(Modifier.size(size * 0.7f), Color.White) }
+    ) {
+        // Standing still it is the launcher icon itself (its outer third is the adaptive icon's margin).
+        if (animated) IrWaves(Modifier.size(size * 0.7f), Color.White)
+        else Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_launcher_foreground), null, Modifier.requiredSize(size * 1.5f), tint = Color.Unspecified)
+    }
 }
 
 /** Subtle animated logo: three arcs pulsing outward from a remote. */
 @Composable
-fun IrWaves(modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.primary) {
-    val t = rememberInfiniteTransition(label = "waves")
-    val phase by t.animateFloat(0f, 1f, infiniteRepeatable(tween(1400, easing = FastOutSlowInEasing), RepeatMode.Restart), label = "phase")
+fun IrWaves(modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.primary, animated: Boolean = true) {
+    // Read in the draw phase only, so a running wave never recomposes the screen. Still waves cost nothing.
+    val moving = if (animated && com.universalir.core.ui.AppMotion.moves) rememberInfiniteTransition(label = "waves")
+        .animateFloat(0f, 1f, infiniteRepeatable(tween(1400, easing = FastOutSlowInEasing), RepeatMode.Restart), label = "phase") else null
     Canvas(modifier) {
+        val phase = moving?.value ?: 0.15f
         val cx = size.width / 2
         val baseY = size.height * 0.72f
         drawRoundRect(color, topLeft = Offset(cx - size.width * 0.12f, baseY - size.height * 0.04f), size = Size(size.width * 0.24f, size.height * 0.3f),
@@ -258,12 +267,12 @@ fun OnboardingScreen(onDone: () -> Unit, vm: OnboardingViewModel = hiltViewModel
             }
         }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            if (pager.currentPage > 0) OutlinedButton(onClick = { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } }, Modifier.height(54.dp)) {
+            if (pager.currentPage > 0) OutlinedButton(onClick = { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } }, Modifier.heightIn(min = 54.dp)) {
                 Text(stringResource(R.string.action_back))
             }
             Spacer(Modifier.weight(1f))
             Button(onClick = { if (!last) scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } else vm.finish(onDone) },
-                Modifier.height(54.dp).widthIn(min = 150.dp)) {
+                Modifier.heightIn(min = 54.dp).widthIn(min = 150.dp)) {
                 Text(stringResource(if (!last) R.string.action_next else R.string.action_get_started), style = MaterialTheme.typography.titleMedium)
             }
         }

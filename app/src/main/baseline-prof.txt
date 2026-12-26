@@ -1,0 +1,13 @@
+# Compiled ahead of time on install, so the first start, page changes and scrolling are not interpreted.
+HSPLcom/universalir/MainActivity;->**(**)**
+HSPLcom/universalir/MainActivity$*;->**(**)**
+HSPLcom/universalir/app/**->**(**)**
+HSPLcom/universalir/core/**->**(**)**
+HSPLcom/universalir/data/local/**->**(**)**
+HSPLcom/universalir/data/repository/**->**(**)**
+HSPLcom/universalir/feature/home/**->**(**)**
+HSPLcom/universalir/feature/devices/**->**(**)**
+HSPLcom/universalir/feature/remote/**->**(**)**
+HSPLcom/universalir/feature/acremote/**->**(**)**
+HSPLcom/universalir/feature/settings/**->**(**)**
+HSPLcom/universalir/feature/onboarding/**->**(**)**

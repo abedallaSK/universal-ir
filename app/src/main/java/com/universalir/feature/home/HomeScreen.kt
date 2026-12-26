@@ -84,12 +84,14 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
-import androidx.navigation.NavController
 import com.universalir.R
 import com.universalir.core.ui.pressBounce
 import com.universalir.core.ui.pageChange
@@ -170,7 +172,7 @@ private data class QuickAction(val label: Int, val icon: ImageVector, val colors
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(nav: NavController, vm: HomeViewModel = hiltViewModel()) {
+fun HomeScreen(nav: com.universalir.app.navigation.ScreenNav, vm: HomeViewModel = hiltViewModel()) {
     val settings = LocalAppSettings.current
     val devices by vm.devices.collectAsStateWithLifecycle()
     val rooms by vm.rooms.collectAsStateWithLifecycle()
@@ -212,7 +214,9 @@ fun HomeScreen(nav: NavController, vm: HomeViewModel = hiltViewModel()) {
         },
     ) { padding ->
         val all = devices
-        val shownAll = all.orEmpty().filter { it.settings().showOnHome }
+        val shownAll = remember(all) { all.orEmpty().filter { it.settings().showOnHome } }
+        val hinge = com.universalir.core.ui.LocalHinge.current?.takeIf { it.vertical }
+        val tileMin = (150 * com.universalir.core.ui.textGrowth().coerceIn(1f, 1.9f)).dp
         // Edit mode slides in over the home page and back.
         AnimatedContent(arranging, transitionSpec = { pageChange(forward = targetState) }, label = "homeEdit") { editing ->
         if (editing) {
@@ -253,18 +257,19 @@ fun HomeScreen(nav: NavController, vm: HomeViewModel = hiltViewModel()) {
         val titleYours = stringResource(R.string.home_your_devices)
         val titleWifi = stringResource(R.string.nav_wifi)
         LazyVerticalGrid(
-            columns = GridCells.Adaptive(150.dp),
+            // Bigger text gets wider tiles; on a dual screen an even number of columns puts a gap on the hinge.
+            columns = if (hinge != null) GridCells.Fixed(if (tileMin > 190.dp) 2 else 4) else GridCells.Adaptive(tileMin),
             modifier = Modifier.fillMaxSize().padding(padding),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 104.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(if (hinge != null) maxOf(12.dp, with(androidx.compose.ui.platform.LocalDensity.current) { (hinge.right - hinge.left).toDp() }) else 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Row(Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(stringResource(greeting()), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(settings.homeTitle.ifBlank { stringResource(R.string.home_title_default) }, style = MaterialTheme.typography.headlineMedium,
-                            maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(settings.homeTitle.ifBlank { stringResource(R.string.app_name) }, style = MaterialTheme.typography.headlineMedium,
+                            modifier = Modifier.semantics { heading() }, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
                     IconButton(onClick = { searching = !searching; if (!searching) vm.query.value = "" }) {
                         Icon(if (searching) Icons.Filled.Close else Icons.Filled.Search, stringResource(R.string.action_search))
@@ -278,6 +283,7 @@ fun HomeScreen(nav: NavController, vm: HomeViewModel = hiltViewModel()) {
                             androidx.compose.material3.HorizontalDivider(Modifier.padding(vertical = 4.dp))
                             listOf(
                                 Triple(R.string.fav_commands, Icons.Filled.Favorite, Routes.FAVORITES),
+                                Triple(R.string.nav_bluetooth, AppIcons.Mouse, Routes.BLUETOOTH),
                                 Triple(R.string.nav_settings, Icons.Filled.Settings, Routes.SETTINGS),
                                 Triple(R.string.nav_about, Icons.Filled.Info, Routes.ABOUT),
                             ).forEach { (label, icon, route) ->
@@ -412,7 +418,7 @@ private fun greeting(): Int = when (LocalTime.now().hour) {
 @Composable
 private fun HomeSection(title: String, count: Int? = null, trailing: @Composable () -> Unit = {}) {
     Row(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, style = MaterialTheme.typography.titleMedium)
+        Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
         if (count != null) {
             Spacer(Modifier.width(8.dp))
             Box(Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer).padding(horizontal = 8.dp, vertical = 2.dp)) {
@@ -465,7 +471,7 @@ private fun LookEditor(settings: AppSettings, vm: HomeViewModel) {
     var title by rememberSaveable { mutableStateOf(settings.homeTitle) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp)) {
         OutlinedTextField(title, { title = it; vm.setTitle(it) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.home_title_field)) },
-            placeholder = { Text(stringResource(R.string.home_title_default)) })
+            placeholder = { Text(stringResource(R.string.app_name)) })
         Spacer(Modifier.height(20.dp))
         Text(stringResource(R.string.home_layout), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(8.dp))
@@ -484,9 +490,9 @@ private fun LookEditor(settings: AppSettings, vm: HomeViewModel) {
 
 @Composable
 private fun SwitchLine(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().toggleable(checked, role = androidx.compose.ui.semantics.Role.Switch, onValueChange = onChange).padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-        Switch(checked, onChange)
+        Switch(checked, null)
     }
 }
 
@@ -501,6 +507,8 @@ private fun AddSheet(onPick: (String) -> Unit, onDismiss: () -> Unit) {
                 stringResource(R.string.add_ir_title), stringResource(R.string.add_ir_body)) { onPick(Routes.ADD) }
             AddOption(com.universalir.core.ui.DeviceLook(AppIcons.Wifi, com.universalir.core.ui.deviceGradients[5], "wifi", 5),
                 stringResource(R.string.nav_wifi), stringResource(R.string.add_wifi_body)) { onPick(Routes.WIFI) }
+            AddOption(com.universalir.core.ui.DeviceLook(AppIcons.Mouse, com.universalir.core.ui.deviceGradients[2], "bluetooth", 2),
+                stringResource(R.string.nav_bluetooth), stringResource(R.string.add_bluetooth_body)) { onPick(Routes.BLUETOOTH) }
             AddOption(com.universalir.core.ui.DeviceLook(AppIcons.Apps, com.universalir.core.ui.deviceGradients[1], "custom", 1),
                 stringResource(R.string.quick_custom), stringResource(R.string.add_custom_body)) { onPick(Routes.designer()) }
         }
@@ -537,7 +545,8 @@ private fun WifiTile(d: com.universalir.data.wifi.SavedWifiDevice, onClick: () -
     Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surface,
         modifier = Modifier.pressBounce().heightIn(min = 150.dp).clip(MaterialTheme.shapes.large)
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f), MaterialTheme.shapes.large)
-            .combinedClickable(onClick = onClick, onLongClick = { haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress); onLongClick() })) {
+            .combinedClickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = stringResource(R.string.action_open), onLongClickLabel = stringResource(R.string.a11y_options),
+                onClick = onClick, onLongClick = { haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress); onLongClick() })) {
         Column(Modifier.fillMaxSize().padding(16.dp)) {
             Row(verticalAlignment = Alignment.Top) {
                 com.universalir.feature.wifi.KindBadge(d.kind, 48.dp)

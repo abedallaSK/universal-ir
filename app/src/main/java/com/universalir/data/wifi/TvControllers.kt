@@ -34,6 +34,15 @@ interface TvController {
     suspend fun connect(onPairing: () -> Unit = {}): WifiResult<Unit>
     suspend fun press(key: TvKey): WifiResult<Unit>
     suspend fun launch(app: TvApp): WifiResult<Unit> = WifiResult.Err(WifiError.UNSUPPORTED)
+    /** True when the TV has a mouse pointer this controller can move. */
+    val hasPointer: Boolean get() = false
+    suspend fun move(dx: Int, dy: Int): WifiResult<Unit> = WifiResult.Err(WifiError.UNSUPPORTED)
+    suspend fun click(): WifiResult<Unit> = WifiResult.Err(WifiError.UNSUPPORTED)
+    /** Wheel steps; positive scrolls up. */
+    suspend fun scroll(steps: Int): WifiResult<Unit> = WifiResult.Err(WifiError.UNSUPPORTED)
+    /** True when text can be typed into the field that is open on the TV. */
+    val canType: Boolean get() = false
+    suspend fun type(text: String): WifiResult<Unit> = WifiResult.Err(WifiError.UNSUPPORTED)
     fun close()
 }
 
@@ -64,6 +73,18 @@ class RokuController(private val ip: String, private val port: Int = 8060) : TvC
         // Streaming sticks have no Power key; Roku TVs accept both.
         if (key == TvKey.POWER && r is WifiResult.Err && r.error == WifiError.PROTOCOL) r = post("PowerOff")
         return r
+    }
+
+    override val canType get() = true
+    override suspend fun type(text: String): WifiResult<Unit> {
+        // One request per character, percent-encoded UTF-8.
+        var i = 0
+        while (i < text.length) {
+            val c = text.codePointAt(i); i += Character.charCount(c)
+            val r = post("Lit_" + java.net.URLEncoder.encode(String(Character.toChars(c)), "UTF-8").replace("+", "%20"))
+            if (r is WifiResult.Err) return r
+        }
+        return WifiResult.Ok(Unit)
     }
 
     private suspend fun post(name: String): WifiResult<Unit> =
@@ -99,7 +120,8 @@ class SamsungController(private val device: SavedWifiDevice, private val saveTok
         TvKey.OK to "KEY_ENTER", TvKey.BACK to "KEY_RETURN", TvKey.HOME to "KEY_HOME", TvKey.MENU to "KEY_MENU", TvKey.INPUT to "KEY_SOURCE",
         TvKey.VOL_UP to "KEY_VOLUP", TvKey.VOL_DOWN to "KEY_VOLDOWN", TvKey.MUTE to "KEY_MUTE", TvKey.CH_UP to "KEY_CHUP", TvKey.CH_DOWN to "KEY_CHDOWN",
         TvKey.PLAY to "KEY_PLAY", TvKey.PAUSE to "KEY_PAUSE", TvKey.REWIND to "KEY_REWIND", TvKey.FAST_FORWARD to "KEY_FF",
-    )
+        TvKey.INFO to "KEY_INFO", TvKey.GUIDE to "KEY_GUIDE", TvKey.RED to "KEY_RED", TvKey.GREEN to "KEY_GREEN", TvKey.YELLOW to "KEY_YELLOW", TvKey.BLUE to "KEY_BLUE",
+    ) + TvKey.digits.withIndex().associate { (i, k) -> k to "KEY_$i" }
     override val supported: Set<TvKey> = keys.keys
 
     override suspend fun connect(onPairing: () -> Unit): WifiResult<Unit> = mutex.withLock { openLocked(onPairing) }
@@ -146,12 +168,26 @@ class SamsungController(private val device: SavedWifiDevice, private val saveTok
         }
     }
 
-    override suspend fun press(key: TvKey): WifiResult<Unit> = mutex.withLock {
-        val code = keys[key] ?: return@withLock WifiResult.Err(WifiError.UNSUPPORTED)
-        val payload = buildJsonObject {
-            put("method", "ms.remote.control")
-            put("params", buildJsonObject { put("Cmd", "Click"); put("DataOfCmd", code); put("Option", "false"); put("TypeOfRemote", "SendRemoteKey") })
-        }.toString()
+    override suspend fun press(key: TvKey): WifiResult<Unit> {
+        val code = keys[key] ?: return WifiResult.Err(WifiError.UNSUPPORTED)
+        return command(buildJsonObject { put("Cmd", "Click"); put("DataOfCmd", code); put("Option", "false"); put("TypeOfRemote", "SendRemoteKey") })
+    }
+
+    // The TV shows its pointer only in apps that use one, such as the web browser.
+    override val hasPointer get() = true
+    override suspend fun move(dx: Int, dy: Int) = command(buildJsonObject {
+        put("Cmd", "Move"); put("Position", buildJsonObject { put("x", dx); put("y", dy); put("Time", "0") }); put("TypeOfRemote", "ProcessMouseDevice")
+    })
+    override suspend fun click() = command(buildJsonObject { put("Cmd", "LeftClick"); put("TypeOfRemote", "ProcessMouseDevice") })
+    override suspend fun scroll(steps: Int): WifiResult<Unit> = press(if (steps > 0) TvKey.UP else TvKey.DOWN)
+
+    override val canType get() = true
+    override suspend fun type(text: String) = command(buildJsonObject {
+        put("Cmd", Base64.getEncoder().encodeToString(text.toByteArray())); put("DataOfCmd", "base64"); put("TypeOfRemote", "SendInputString")
+    })
+
+    private suspend fun command(params: JsonObject): WifiResult<Unit> = mutex.withLock {
+        val payload = buildJsonObject { put("method", "ms.remote.control"); put("params", params) }.toString()
         repeat(2) {
             val open = openLocked {}
             if (open is WifiResult.Err) return@withLock open
@@ -189,7 +225,8 @@ class LgWebOsController(private val device: SavedWifiDevice, private val saveKey
     private val buttons = mapOf(
         TvKey.UP to "UP", TvKey.DOWN to "DOWN", TvKey.LEFT to "LEFT", TvKey.RIGHT to "RIGHT", TvKey.OK to "ENTER",
         TvKey.BACK to "BACK", TvKey.HOME to "HOME", TvKey.MENU to "MENU",
-    )
+        TvKey.INFO to "INFO", TvKey.RED to "RED", TvKey.GREEN to "GREEN", TvKey.YELLOW to "YELLOW", TvKey.BLUE to "BLUE",
+    ) + TvKey.digits.withIndex().associate { (i, k) -> k to "$i" }
     override val supported: Set<TvKey> = ssap.keys + buttons.keys + TvKey.MUTE
 
     override suspend fun connect(onPairing: () -> Unit): WifiResult<Unit> = mutex.withLock { openLocked(onPairing) }
@@ -257,7 +294,10 @@ class LgWebOsController(private val device: SavedWifiDevice, private val saveKey
         return WifiResult.Ok(resp.obj("payload") ?: JsonObject(emptyMap()))
     }
 
-    private suspend fun button(name: String): WifiResult<Unit> {
+    private suspend fun button(name: String): WifiResult<Unit> = pointerSend("type:button\nname:$name\n\n")
+
+    /** Sends on the pointer-input socket, the channel LG's own Magic Remote app uses. */
+    private suspend fun pointerSend(message: String): WifiResult<Unit> {
         if (pointer?.isOpen != true) {
             val r = request("ssap://com.webos.service.networkinput/getPointerInputSocket")
             if (r is WifiResult.Err) return r
@@ -266,7 +306,7 @@ class LgWebOsController(private val device: SavedWifiDevice, private val saveKey
                 return WifiResult.Err(errorOf(e), e.message)
             }
         }
-        return if (pointer?.send("type:button\nname:$name\n\n") == true) WifiResult.Ok(Unit) else WifiResult.Err(WifiError.UNREACHABLE, "pointer closed")
+        return if (pointer?.send(message) == true) WifiResult.Ok(Unit) else WifiResult.Err(WifiError.UNREACHABLE, "pointer closed")
     }
 
     private suspend fun toggleMute(): WifiResult<Unit> {
@@ -276,16 +316,31 @@ class LgWebOsController(private val device: SavedWifiDevice, private val saveKey
         return if (r is WifiResult.Err) r else WifiResult.Ok(Unit)
     }
 
-    override suspend fun press(key: TvKey): WifiResult<Unit> = mutex.withLock {
+    override suspend fun press(key: TvKey): WifiResult<Unit> = connected {
+        when (key) {
+            TvKey.MUTE -> toggleMute()
+            in buttons -> button(buttons.getValue(key))
+            in ssap -> request(ssap.getValue(key)).let { if (it is WifiResult.Err) it else WifiResult.Ok(Unit) }
+            else -> WifiResult.Err(WifiError.UNSUPPORTED)
+        }
+    }
+
+    override val hasPointer get() = true
+    override suspend fun move(dx: Int, dy: Int) = connected { pointerSend("type:move\ndx:$dx\ndy:$dy\ndown:0\n\n") }
+    override suspend fun click() = connected { pointerSend("type:click\n\n") }
+    override suspend fun scroll(steps: Int) = connected { pointerSend("type:scroll\ndx:0\ndy:${steps * 10}\n\n") }
+
+    override val canType get() = true
+    override suspend fun type(text: String) = connected {
+        request("ssap://com.webos.service.ime/insertText", buildJsonObject { put("text", text); put("replace", 0) }).let { if (it is WifiResult.Err) it else WifiResult.Ok(Unit) }
+    }
+
+    /** Runs [send] on an open connection; a connection that turned out dead is opened again once. */
+    private suspend fun connected(send: suspend () -> WifiResult<Unit>): WifiResult<Unit> = mutex.withLock {
         repeat(2) { attempt ->
             val open = openLocked {}
             if (open is WifiResult.Err) return@withLock open
-            val r: WifiResult<Unit> = when (key) {
-                TvKey.MUTE -> toggleMute()
-                in buttons -> button(buttons.getValue(key))
-                in ssap -> request(ssap.getValue(key)).let { if (it is WifiResult.Err) it else WifiResult.Ok(Unit) }
-                else -> return@withLock WifiResult.Err(WifiError.UNSUPPORTED)
-            }
+            val r = send()
             if (r is WifiResult.Ok || (r as WifiResult.Err).error != WifiError.UNREACHABLE || attempt == 1) return@withLock r
             dropSessions()
         }

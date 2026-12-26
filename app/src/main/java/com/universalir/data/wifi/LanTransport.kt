@@ -23,14 +23,19 @@ import javax.net.ssl.X509TrustManager
 
 internal object LanHttp {
     /** Plain HTTP for Roku ECP and UPnP descriptions. Returns (code, body); throws on network errors. */
-    suspend fun request(url: String, method: String = "GET", timeoutMs: Int = 5000, maxBytes: Int = 64 * 1024): Pair<Int, String> = runInterruptible(Dispatchers.IO) {
+    suspend fun request(url: String, method: String = "GET", timeoutMs: Int = 5000, maxBytes: Int = 64 * 1024,
+        body: String? = null, headers: Map<String, String> = emptyMap()): Pair<Int, String> = runInterruptible(Dispatchers.IO) {
         val c = URL(url).openConnection() as HttpURLConnection
         try {
             c.connectTimeout = timeoutMs; c.readTimeout = timeoutMs; c.requestMethod = method; c.useCaches = false
-            if (method == "POST") { c.doOutput = true; c.setFixedLengthStreamingMode(0); c.outputStream.close() }
+            headers.forEach { (k, v) -> c.setRequestProperty(k, v) }
+            if (method == "POST") {
+                val bytes = body.orEmpty().toByteArray(Charsets.UTF_8)
+                c.doOutput = true; c.setFixedLengthStreamingMode(bytes.size); c.outputStream.use { it.write(bytes) }
+            }
             val code = c.responseCode
-            val body = (if (code < 400) c.inputStream else c.errorStream)?.use { String(it.readUpTo(maxBytes), Charsets.UTF_8) } ?: ""
-            code to body
+            val text = (if (code < 400) c.inputStream else c.errorStream)?.use { String(it.readUpTo(maxBytes), Charsets.UTF_8) } ?: ""
+            code to text
         } finally { c.disconnect() }
     }
 

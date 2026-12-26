@@ -18,7 +18,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.universalir.app.navigation.AppNavHost
 import com.universalir.core.theme.UniversalIrTheme
 import com.universalir.core.theme.isDark
+import com.universalir.core.ui.AppMotion
 import com.universalir.core.ui.LocalAppSettings
+import com.universalir.core.ui.leave
+import com.universalir.feature.onboarding.StartupGate
 import com.universalir.data.repository.SettingsRepository
 import com.universalir.data.repository.ThemeMode
 import dagger.hilt.android.AndroidEntryPoint
@@ -37,16 +40,22 @@ class MainActivity : AppCompatActivity() {
     private val openDevice = MutableStateFlow<Long?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen()
+        val splash = installSplashScreen()
+        // The splash stays until the app knows what to show, then its icon grows and fades into the first screen.
+        val launchedAt = android.os.SystemClock.uptimeMillis()
+        splash.setKeepOnScreenCondition { StartupGate.hold && android.os.SystemClock.uptimeMillis() - launchedAt < 1_500 }
+        splash.setOnExitAnimationListener { it.leave() }
         super.onCreate(savedInstanceState)
         // Read the stored theme before the first frame so window, splash and system bars match the
         // app theme instead of the system one (a DataStore read is a few ms; it runs once per launch).
         val initial = runBlocking { settingsRepository.settings.first() }
         applyNightMode(initial.theme)
         readDeviceExtra(intent)
-        setContent {
+        AppMotion.level = initial.motion
+        setContent(parent = AppMotion.recomposer(this)) {
             val settings by settingsRepository.settings.collectAsStateWithLifecycle(initialValue = initial)
             val dark = settings.theme.isDark()
+            androidx.compose.runtime.SideEffect { AppMotion.level = settings.motion }
             DisposableEffect(settings.theme, dark) {
                 applyNightMode(settings.theme)
                 val bars = if (dark) SystemBarStyle.dark(Color.TRANSPARENT) else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
@@ -59,12 +68,13 @@ class MainActivity : AppCompatActivity() {
                 onDispose {}
             }
             CompositionLocalProvider(LocalAppSettings provides settings) {
-                UniversalIrTheme(themeMode = settings.theme, buttonSize = settings.buttonSize, accent = settings.accent, pureBlack = settings.pureBlack, customAccent = settings.customAccent, glass = settings.glass) {
+                UniversalIrTheme(themeMode = settings.theme, buttonSize = settings.buttonSize, accent = settings.accent, pureBlack = settings.pureBlack, customAccent = settings.customAccent, glass = settings.glass,
+                    textScale = settings.textScale, boldText = settings.boldText, highContrast = settings.highContrast) {
                     val pending by openDevice.collectAsStateWithLifecycle()
                     // One themed surface under every screen: sets the default text colour (onBackground),
                     // so screens without their own Scaffold/Surface never fall back to black text in dark mode.
                     Surface(color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground) {
-                        AppNavHost(openDevice = pending, onDeviceOpened = { openDevice.value = null })
+                        com.universalir.core.ui.ProvideHinge { AppNavHost(openDevice = pending, onDeviceOpened = { openDevice.value = null }) }
                     }
                 }
             }

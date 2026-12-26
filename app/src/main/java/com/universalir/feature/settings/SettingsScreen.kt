@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -75,6 +76,35 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material.icons.filled.Accessibility
+import androidx.compose.material.icons.filled.Animation
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Contrast
+import androidx.compose.material.icons.filled.FormatBold
+import androidx.compose.material.icons.filled.FormatSize
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import com.universalir.core.ui.TwoPane
+import com.universalir.core.ui.textGrowth
+import com.universalir.data.repository.MotionLevel
+import com.universalir.data.repository.TEXT_SCALE
+import com.universalir.domain.model.TextNormalizer
 import com.universalir.BuildConfig
 import com.universalir.R
 import com.universalir.core.ui.pressBounce
@@ -130,6 +160,10 @@ class SettingsViewModel @Inject constructor(
     fun volumeKeys(v: Boolean) = viewModelScope.launch { repo.setVolumeKeys(v) }
     fun sound(v: Boolean) = viewModelScope.launch { repo.setSound(v) }
     fun size(v: ButtonSize) = viewModelScope.launch { repo.setButtonSize(v) }
+    fun motion(v: MotionLevel) = viewModelScope.launch { repo.setMotion(v) }
+    fun textScale(v: Int) = viewModelScope.launch { repo.setTextScale(v) }
+    fun boldText(v: Boolean) = viewModelScope.launch { repo.setBoldText(v) }
+    fun highContrast(v: Boolean) = viewModelScope.launch { repo.setHighContrast(v) }
     fun layout(v: RemoteLayout) = viewModelScope.launch { repo.setRemoteLayout(v) }
     fun unit(v: TemperatureUnit) = viewModelScope.launch { repo.setTemperatureUnit(v) }
     fun defaultAc(temp: Int, mode: AcMode) = viewModelScope.launch { repo.setDefaultAc(temp.coerceIn(16, 32), mode) }
@@ -144,7 +178,7 @@ class SettingsViewModel @Inject constructor(
 @Composable
 fun SettingsScreen(
     onBack: () -> Unit, onDiagnostics: () -> Unit, onDatabase: () -> Unit, onAbout: () -> Unit,
-    onProtocols: () -> Unit, onOnboarding: () -> Unit, onExplorer: () -> Unit, vm: SettingsViewModel = hiltViewModel(),
+    onProtocols: () -> Unit, onOnboarding: () -> Unit, onExplorer: () -> Unit, onBluetooth: () -> Unit, vm: SettingsViewModel = hiltViewModel(),
 ) {
     val s by vm.settings.collectAsStateWithLifecycle()
     val checking by vm.checking.collectAsStateWithLifecycle()
@@ -163,19 +197,50 @@ fun SettingsScreen(
 
     // Settings is a short list of categories; each opens its own page (Back returns to the list).
     var openPage by rememberSaveable { mutableStateOf<String?>(null) }
-    androidx.activity.compose.BackHandler(enabled = openPage != null) { openPage = null }
     val pages = settingsPages()
     val categoriesScroll = rememberLazyListState()
-    val title = pages.firstOrNull { it.key == openPage }?.let { stringResource(it.title) } ?: stringResource(R.string.nav_settings)
-    AppScaffold(title, onBack = { if (openPage != null) openPage = null else onBack() }) { padding ->
-        AnimatedContent(openPage, transitionSpec = { pageChange(forward = targetState != null) }, label = "settingsPage") { page ->
-        LazyColumn(Modifier.fillMaxSize().padding(padding).readableWidth(720.dp), state = if (page == null) categoriesScroll else rememberLazyListState(), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 40.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    var query by rememberSaveable { mutableStateOf("") }
+    // Wide and dual screens keep the list beside the open page.
+    var wide by remember { mutableStateOf(false) }
+    androidx.activity.compose.BackHandler(enabled = query.isNotEmpty() || (openPage != null && !wide)) { if (openPage != null && !wide) openPage = null else query = "" }
+    val shownPage = openPage ?: if (wide) pages.first().key else null
+    val hits = searchSettings(query)
+    val open: (SettingEntry) -> Unit = { e ->
+        when (e.target) {
+            "onboarding" -> onOnboarding()
+            "hardware" -> onDiagnostics()
+            "bluetooth" -> onBluetooth()
+            "database" -> onDatabase()
+            "explorer" -> onExplorer()
+            "protocols" -> onProtocols()
+            "about" -> onAbout()
+            "github" -> openUrl(UpdateChecker.REPO_URL)
+            "update" -> { query = ""; vm.checkUpdates() }
+            else -> openPage = e.target
+        }
+    }
+    val pane: @Composable (String?) -> Unit = { page ->
+        LazyColumn(Modifier.fillMaxSize().readableWidth(720.dp), state = if (page == null) categoriesScroll else rememberLazyListState(), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 40.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            if (page == null) item(key = "search") { SearchField(query) { query = it } }
+            if (page == null && query.isNotBlank()) item(key = "hits") {
+                if (hits.isEmpty()) Text(stringResource(R.string.set_search_none), Modifier.fillMaxWidth().padding(24.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                else Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surface) {
+                    Column {
+                        hits.forEachIndexed { i, (e, name, place) ->
+                            if (i > 0) Divider()
+                            LinkLine(e.icon, name, place) { open(e) }
+                        }
+                    }
+                }
+            }
+            val list = page == null && query.isBlank()
             // App card: version + update check
-            if (page == null) item {
+            if (list) item {
                 Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surface) {
                     Column(Modifier.fillMaxWidth().padding(18.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            AppMark(56.dp)
+                            AppMark(56.dp, animated = false)
                             Spacer(Modifier.width(14.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge)
@@ -188,12 +253,12 @@ fun SettingsScreen(
                     }
                 }
             }
-            if (page == null) item {
+            if (list) item {
                 Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surface) {
                     Column {
                         pages.forEachIndexed { i, p ->
                             if (i > 0) Divider()
-                            LinkLine(p.icon, stringResource(p.title), p.summary(s, currentLang)) { openPage = p.key }
+                            LinkLine(p.icon, stringResource(p.title), p.summary(s, currentLang), selected = wide && shownPage == p.key) { openPage = p.key }
                         }
                     }
                 }
@@ -221,13 +286,31 @@ fun SettingsScreen(
                 Group(stringResource(R.string.set_buttons), AppIcons.Remote) {
                     LinkLine(Icons.Filled.Palette, stringResource(R.string.style_title), stringResource(com.universalir.feature.remote.remoteStyleName(s.remoteStyle))) { stylePicker = true }
                     Divider()
-                    Segmented(stringResource(R.string.set_button_size), listOf(ButtonSize.SMALL to R.string.set_small, ButtonSize.MEDIUM to R.string.set_medium,
-                        ButtonSize.LARGE to R.string.set_large), s.buttonSize) { vm.size(it) }
+                    Segmented(stringResource(R.string.set_button_size), buttonSizes, s.buttonSize) { vm.size(it) }
                     Divider()
                     Segmented(stringResource(R.string.set_layout), listOf(RemoteLayout.COMPACT to R.string.set_compact, RemoteLayout.EXPANDED to R.string.set_expanded),
                         s.remoteLayout) { vm.layout(it) }
                     Divider()
                     SwitchLine(AppIcons.VolumeUp, stringResource(R.string.set_volume_keys), s.volumeKeys, vm::volumeKeys, stringResource(R.string.set_volume_keys_desc))
+                }
+            }
+            // Text size, contrast, motion and button size in one place
+            if (page == "access") item {
+                Group(stringResource(R.string.set_access), Icons.Filled.Accessibility) {
+                    TextSizeRow(s.textScale, vm::textScale)
+                    Divider()
+                    SwitchLine(Icons.Filled.FormatBold, stringResource(R.string.set_bold), s.boldText, vm::boldText)
+                    Divider()
+                    SwitchLine(Icons.Filled.Contrast, stringResource(R.string.set_contrast), s.highContrast, vm::highContrast, stringResource(R.string.set_contrast_desc))
+                    Divider()
+                    Segmented(stringResource(R.string.set_button_size), buttonSizes, s.buttonSize) { vm.size(it) }
+                    Divider()
+                    Segmented(stringResource(R.string.set_motion), listOf(MotionLevel.FULL to R.string.set_motion_full, MotionLevel.REDUCED to R.string.set_motion_reduced,
+                        MotionLevel.OFF to R.string.set_motion_off), s.motion) { vm.motion(it) }
+                    Divider()
+                    SwitchLine(Icons.Filled.Vibration, stringResource(R.string.set_haptics), s.haptics, vm::haptics)
+                    Divider()
+                    SwitchLine(Icons.Filled.VolumeUp, stringResource(R.string.set_sound), s.sound, vm::sound)
                 }
             }
             // Language
@@ -264,7 +347,7 @@ fun SettingsScreen(
                     )
                     modes.forEachIndexed { i, (m, title, desc) ->
                         if (i > 0) Divider()
-                        Row(Modifier.fillMaxWidth().clickable { vm.connection(m) }.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Row(Modifier.fillMaxWidth().selectable(s.connectionMode == m, role = Role.RadioButton) { vm.connection(m) }.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text(stringResource(title), style = MaterialTheme.typography.bodyLarge)
                                 Text(stringResource(desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -305,10 +388,10 @@ fun SettingsScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(stringResource(modeName(s.defaultAcMode)), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             OutlinedButton(onClick = { vm.defaultAc(s.defaultAcTemp - 1, s.defaultAcMode) }, shape = CircleShape, contentPadding = PaddingValues(0.dp),
-                                modifier = Modifier.size(42.dp), enabled = s.defaultAcTemp > 16) { Icon(AppIcons.Minus, null, Modifier.size(18.dp)) }
+                                modifier = Modifier.size(48.dp), enabled = s.defaultAcTemp > 16) { Icon(AppIcons.Minus, stringResource(R.string.ac_temp_down), Modifier.size(18.dp)) }
                             Text(com.universalir.core.ui.formatTemp(s.defaultAcTemp, s.temperatureUnit), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 16.dp))
                             OutlinedButton(onClick = { vm.defaultAc(s.defaultAcTemp + 1, s.defaultAcMode) }, shape = CircleShape, contentPadding = PaddingValues(0.dp),
-                                modifier = Modifier.size(42.dp), enabled = s.defaultAcTemp < 32) { Icon(AppIcons.Plus, null, Modifier.size(18.dp)) }
+                                modifier = Modifier.size(48.dp), enabled = s.defaultAcTemp < 32) { Icon(AppIcons.Plus, stringResource(R.string.ac_temp_up), Modifier.size(18.dp)) }
                         }
                     }
                 }
@@ -330,7 +413,7 @@ fun SettingsScreen(
             // Advanced
             if (page == "advanced") item {
                 Group(stringResource(R.string.set_advanced), Icons.Filled.Code) {
-                    LinkLine(Icons.Filled.Storage, stringResource(R.string.nav_database), stringResource(R.string.set_db_hint), onDatabase)
+                    LinkLine(Icons.Filled.Storage, stringResource(R.string.nav_database), stringResource(R.string.set_db_hint), onClick = onDatabase)
                     Divider()
                     LinkLine(Icons.Filled.ManageSearch, stringResource(R.string.nav_explorer), onClick = onExplorer)
                     Divider()
@@ -343,10 +426,103 @@ fun SettingsScreen(
                 }
             }
             // Developer
-            if (page == null) item { DeveloperCard(onClick = { openUrl(UpdateChecker.DEVELOPER_URL) }) }
-        }
+            if (list) item { DeveloperCard(onClick = { openUrl(UpdateChecker.DEVELOPER_URL) }) }
         }
     }
+    val title = pages.firstOrNull { it.key == openPage && !wide }?.let { stringResource(it.title) } ?: stringResource(R.string.nav_settings)
+    AppScaffold(title, onBack = { if (openPage != null && !wide) openPage = null else onBack() }) { padding ->
+        TwoPane(
+            modifier = Modifier.padding(padding),
+            first = { SideEffect { wide = true }; pane(null) },
+            second = { AnimatedContent(shownPage ?: pages.first().key, transitionSpec = { pageChange(forward = true) }, label = "settingsPane") { pane(it) } },
+        ) {
+            SideEffect { wide = false }
+            AnimatedContent(openPage, transitionSpec = { pageChange(forward = targetState != null) }, label = "settingsPage") { pane(it) }
+        }
+    }
+}
+
+private val buttonSizes = listOf(ButtonSize.SMALL to R.string.set_small, ButtonSize.MEDIUM to R.string.set_medium,
+    ButtonSize.LARGE to R.string.set_large, ButtonSize.EXTRA_LARGE to R.string.set_xlarge)
+
+@Composable
+private fun SearchField(query: String, onChange: (String) -> Unit) {
+    OutlinedTextField(query, onChange, Modifier.fillMaxWidth(), singleLine = true, shape = MaterialTheme.shapes.extraLarge,
+        leadingIcon = { Icon(Icons.Filled.Search, null) },
+        trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { onChange("") }) { Icon(Icons.Filled.Close, stringResource(R.string.action_clear)) } },
+        placeholder = { Text(stringResource(R.string.set_search)) })
+}
+
+/** Smaller / larger buttons, a slider and a sample line. The new size is saved when the finger lifts, so the slider doesn't move while dragging. */
+@Composable
+private fun TextSizeRow(percent: Int, onChange: (Int) -> Unit) {
+    var shown by remember(percent) { mutableStateOf(percent) }
+    val label = stringResource(R.string.set_text_size)
+    val steps = (TEXT_SCALE.last - TEXT_SCALE.first) / 10 - 1
+    Column(Modifier.padding(16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+            Text("$shown%", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = { onChange(percent - 10) }, enabled = percent > TEXT_SCALE.first) { Icon(AppIcons.Minus, stringResource(R.string.set_text_smaller)) }
+            Slider(shown.toFloat(), { shown = Math.round(it / 10f) * 10 }, Modifier.weight(1f).semantics { contentDescription = label; stateDescription = "$shown%" },
+                valueRange = TEXT_SCALE.first.toFloat()..TEXT_SCALE.last.toFloat(), steps = steps, onValueChangeFinished = { onChange(shown) })
+            IconButton(onClick = { onChange(percent + 10) }, enabled = percent < TEXT_SCALE.last) { Icon(AppIcons.Plus, stringResource(R.string.set_text_larger)) }
+        }
+        val sample = MaterialTheme.typography.bodyLarge
+        Text(stringResource(R.string.set_text_preview), style = sample.copy(fontSize = sample.fontSize * shown / percent, lineHeight = sample.lineHeight * shown / percent))
+    }
+}
+
+/** One thing the settings search can find. [target] is a settings page or an action; [words] are other ways people name it. */
+private class SettingEntry(val title: Int, val icon: ImageVector, val target: String, val words: String = "")
+
+private val settingEntries: List<SettingEntry> by lazy {
+    listOf(
+        SettingEntry(R.string.set_appearance, Icons.Filled.Palette, "theme", "theme dark light night mode look سمة ثيم داكن فاتح ليلي שחור כהה בהיר ערכת נושא"),
+        SettingEntry(R.string.set_accent, Icons.Filled.Palette, "theme", "color colour لون الوان צבע"),
+        SettingEntry(R.string.set_glass, Icons.Filled.BlurOn, "theme", "transparent blur شفاف زجاج שקוף"),
+        SettingEntry(R.string.set_pure_black, Icons.Filled.DarkMode, "theme", "oled amoled اسود שחור"),
+        SettingEntry(R.string.set_text_size, Icons.Filled.FormatSize, "access", "font bigger zoom خط تكبير تصغير نص كتابة גופן פונט הגדלה"),
+        SettingEntry(R.string.set_bold, Icons.Filled.FormatBold, "access", "font thick خط سميك غامق גופן עבה"),
+        SettingEntry(R.string.set_contrast, Icons.Filled.Contrast, "access", "vision blind see نظر رؤية وضوح مكفوفين ראייה עיוור"),
+        SettingEntry(R.string.set_motion, Icons.Filled.Animation, "access", "animation motion effects slow انيميشن حركة تاثيرات بطء אנימציה תנועה"),
+        SettingEntry(R.string.set_button_size, Icons.Filled.TouchApp, "access", "bigger keys ازرار تكبير تصغير כפתורים מקשים"),
+        SettingEntry(R.string.set_access, Icons.Filled.Accessibility, "access", "disability blind talkback screen reader اعاقة مكفوفين قارئ الشاشة עיוור מוגבלות"),
+        SettingEntry(R.string.style_title, Icons.Filled.Palette, "buttons", "remote shape classic شكل ريموت צורה שלט"),
+        SettingEntry(R.string.set_layout, AppIcons.Remote, "buttons", "remote arrange ريموت ترتيب שלט סידור"),
+        SettingEntry(R.string.set_volume_keys, AppIcons.VolumeUp, "buttons", "sound phone صوت هاتف ווליום קול"),
+        SettingEntry(R.string.set_language, Icons.Filled.Language, "language", "translate arabic hebrew english عربي عبري انجليزي ترجمة ערבית עברית אנגלית"),
+        SettingEntry(R.string.set_remote_type, Icons.Filled.Wifi, "connection", "infrared ir wifi wi-fi اشعة تحت الحمراء واي فاي אינפרא אדום"),
+        SettingEntry(R.string.nav_bluetooth, AppIcons.Mouse, "bluetooth", "mouse keyboard ماوس فارة كيبورد بلوتوث لوحة مفاتيح עכבר מקלדת בלוטות"),
+        SettingEntry(R.string.set_ir_repeat, AppIcons.Remote, "connection", "repeat signal strong تكرار اشارة חזרה אות"),
+        SettingEntry(R.string.set_units, Icons.Filled.Thermostat, "ac", "celsius fahrenheit degree مئوية فهرنهايت حرارة צלזיוס פרנהייט"),
+        SettingEntry(R.string.set_default_ac, Icons.Filled.Thermostat, "ac", "air conditioner cool heat مكيف تبريد تدفئة מזגן קירור חימום"),
+        SettingEntry(R.string.set_haptics, Icons.Filled.Vibration, "feedback", "vibration vibrate اهتزاز רטט"),
+        SettingEntry(R.string.set_sound, Icons.Filled.VolumeUp, "feedback", "tone beep صوت نغمة צליל"),
+        SettingEntry(R.string.set_onboarding, Icons.Filled.School, "onboarding", "tutorial guide intro شرح تعليم مقدمة הדרכה"),
+        SettingEntry(R.string.nav_hardware, Icons.Filled.Build, "hardware", "test check problem فحص اختبار مشكلة בדיקה תקלה"),
+        SettingEntry(R.string.set_privacy, Icons.Filled.PrivacyTip, "help", "data بيانات נתונים"),
+        SettingEntry(R.string.nav_database, Icons.Filled.Storage, "database", "import export backup codes استيراد تصدير نسخ اكواد ייבוא ייצוא גיבוי"),
+        SettingEntry(R.string.nav_explorer, Icons.Filled.ManageSearch, "explorer", "codes اكواد קודים"),
+        SettingEntry(R.string.nav_protocols, Icons.Filled.Insights, "protocols", "nec rc5"),
+        SettingEntry(R.string.nav_about, AppIcons.Info, "about", "version developer license اصدار مطور גרסה מפתח"),
+        SettingEntry(R.string.set_github, Icons.Filled.Code, "github", "bug report source مشكلة بلاغ באג דיווח"),
+        SettingEntry(R.string.set_check_updates, Icons.Filled.SystemUpdate, "update", "new version download اصدار جديد تحميل تحديث גרסה חדשה עדכון"),
+    )
+}
+
+/** Settings whose name, page or other names contain every typed word; names that start with the query come first. */
+@Composable
+private fun searchSettings(query: String): List<Triple<SettingEntry, String, String?>> {
+    val typed = query.split(' ').map(TextNormalizer::normalize).filter { it.isNotEmpty() }
+    if (typed.isEmpty()) return emptyList()
+    val pageNames = settingsPages().associate { it.key to stringResource(it.title) }
+    return settingEntries.map { e -> Triple(e, stringResource(e.title), pageNames[e.target]) }
+        .filter { (e, name, page) -> TextNormalizer.normalize(name + page.orEmpty() + e.words).let { all -> typed.all { it in all } } }
+        .sortedBy { (_, name, _) -> if (typed.first() in TextNormalizer.normalize(name)) 0 else 1 }
+        .map { (e, name, page) -> Triple(e, name, page.takeIf { it != name }) }
 }
 
 @Composable
@@ -369,7 +545,7 @@ private fun UpdateRow(checking: Boolean, update: AppUpdateResult?, onCheck: () -
                 }
             }
             Spacer(Modifier.height(10.dp))
-            Button(onClick = { onDownload(update.manifest.url) }, Modifier.fillMaxWidth().height(50.dp)) {
+            Button(onClick = { onDownload(update.manifest.url) }, Modifier.fillMaxWidth().heightIn(min = 50.dp)) {
                 Icon(Icons.Filled.SystemUpdate, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.upd_download))
             }
         }
@@ -384,7 +560,7 @@ private fun UpdateRow(checking: Boolean, update: AppUpdateResult?, onCheck: () -
                     color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(bottom = 10.dp))
                 else -> {}
             }
-            OutlinedButton(onClick = onCheck, Modifier.fillMaxWidth().height(48.dp)) {
+            OutlinedButton(onClick = onCheck, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                 Icon(Icons.Filled.SystemUpdate, null, Modifier.size(20.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.set_check_updates))
             }
         }
@@ -398,7 +574,7 @@ private fun Group(title: String, icon: ImageVector, content: @Composable () -> U
         Row(Modifier.padding(start = 4.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(icon, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.width(8.dp))
-            Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+            Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
         }
         Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surface) { Column { content() } }
     }
@@ -416,20 +592,21 @@ private fun IconTile(icon: ImageVector) {
 
 @Composable
 private fun SwitchLine(icon: ImageVector, label: String, checked: Boolean, onChange: (Boolean) -> Unit, subtitle: String? = null) {
-    Row(Modifier.fillMaxWidth().clickable { onChange(!checked) }.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().toggleable(checked, role = Role.Switch, onValueChange = onChange).padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         IconTile(icon)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(label, style = MaterialTheme.typography.bodyLarge)
             subtitle?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
-        Switch(checked, onChange)
+        Spacer(Modifier.width(12.dp))
+        Switch(checked, null)
     }
 }
 
 @Composable
-private fun LinkLine(icon: ImageVector, title: String, subtitle: String? = null, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().pressBounce(0.98f).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+private fun LinkLine(icon: ImageVector, title: String, subtitle: String? = null, selected: Boolean = false, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().pressBounce(0.98f).then(if (selected) Modifier.background(MaterialTheme.colorScheme.secondaryContainer).semantics { this.selected = true } else Modifier).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         IconTile(icon)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
@@ -440,12 +617,17 @@ private fun LinkLine(icon: ImageVector, title: String, subtitle: String? = null,
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun <T> Segmented(title: String, options: List<Pair<T, Int>>, selected: T, onPick: (T) -> Unit) {
     Column(Modifier.padding(16.dp)) {
         Text(title, style = MaterialTheme.typography.bodyLarge)
         Spacer(Modifier.height(10.dp))
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        // Many choices or large text don't fit in one row: wrap them as chips instead of cutting the words.
+        if (options.size > 3 || textGrowth() > 1.25f) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            options.forEach { (v, res) -> FilterChip(selected == v, { onPick(v) }, { Text(stringResource(res)) }) }
+        }
+        else SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
             options.forEachIndexed { i, (v, res) ->
                 SegmentedButton(selected == v, { onPick(v) }, SegmentedButtonDefaults.itemShape(i, options.size)) { Text(stringResource(res), maxLines = 1) }
             }
@@ -457,7 +639,7 @@ private fun <T> Segmented(title: String, options: List<Pair<T, Int>>, selected: 
 @Composable
 private fun ThemeCard(mode: ThemeMode, label: Int, selected: ThemeMode, modifier: Modifier, onPick: (ThemeMode) -> Unit) {
     val isSel = mode == selected
-    Surface(onClick = { onPick(mode) }, modifier = modifier.pressBounce(), shape = MaterialTheme.shapes.large,
+    Surface(onClick = { onPick(mode) }, modifier = modifier.pressBounce().semantics { this.selected = isSel }, shape = MaterialTheme.shapes.large,
         border = BorderStroke(if (isSel) 2.dp else 1.dp, if (isSel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
         color = MaterialTheme.colorScheme.surface) {
         Column(Modifier.padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -521,7 +703,10 @@ private fun settingsPages(): List<SettingsPage> = listOf(
     },
     SettingsPage("buttons", R.string.set_buttons, AppIcons.Remote) { st, _ ->
         stringResource(com.universalir.feature.remote.remoteStyleName(st.remoteStyle)) + " · " +
-            stringResource(when (st.buttonSize) { ButtonSize.SMALL -> R.string.set_small; ButtonSize.LARGE -> R.string.set_large; else -> R.string.set_medium })
+            stringResource(buttonSizes.first { it.first == st.buttonSize }.second)
+    },
+    SettingsPage("access", R.string.set_access, Icons.Filled.Accessibility) { st, _ ->
+        stringResource(R.string.set_text_size) + " ${st.textScale}% · " + stringResource(R.string.set_motion)
     },
     SettingsPage("language", R.string.set_language, Icons.Filled.Language) { _, _ ->
         val tag = currentAppLanguage()

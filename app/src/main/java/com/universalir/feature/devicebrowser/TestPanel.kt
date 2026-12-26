@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -106,13 +107,13 @@ fun TestPanel(
                 Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(stringResource(R.string.wizard_question), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
                     Spacer(Modifier.height(12.dp))
-                    Button(onClick = onYes, Modifier.fillMaxWidth().height(54.dp),
+                    Button(onClick = onYes, Modifier.fillMaxWidth().heightIn(min = 54.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = status.success, contentColor = androidx.compose.ui.graphics.Color.White)) {
                         Icon(AppIcons.Ok, null, Modifier.size(20.dp)); Spacer(Modifier.width(8.dp))
                         Text(yesLabel, style = MaterialTheme.typography.titleMedium, maxLines = 1)
                     }
                     Spacer(Modifier.height(8.dp))
-                    OutlinedButton(onClick = onNo, Modifier.fillMaxWidth().height(54.dp)) {
+                    OutlinedButton(onClick = onNo, Modifier.fillMaxWidth().heightIn(min = 54.dp)) {
                         Icon(AppIcons.Next, null, Modifier.size(20.dp)); Spacer(Modifier.width(8.dp))
                         Text(noLabel, style = MaterialTheme.typography.titleMedium, maxLines = 1)
                     }

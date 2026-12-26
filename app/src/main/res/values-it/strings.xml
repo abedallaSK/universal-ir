@@ -85,8 +85,6 @@
     <string name="home_your_devices">I tuoi dispositivi</string>
     <string name="empty_devices_title">Ancora nessun telecomando</string>
     <string name="empty_devices_body">Aggiungi un telecomando per condizionatore, TV, TV box, luci e altro — oppure trova dispositivi Wi-Fi sulla tua rete.</string>
-    <string name="empty_fav_title">Ancora nessun preferito</string>
-    <string name="empty_fav_body">Aggiungi una stella a un dispositivo, tieni premuto un tasto del telecomando o salva uno stato del condizionatore per vederlo qui.</string>
     <string name="empty_rooms_title">Ancora nessuna stanza</string>
     <string name="empty_rooms_body">Le stanze ti aiutano a organizzare i dispositivi.</string>
     <string name="add_title">Aggiungi un dispositivo</string>
@@ -226,7 +224,7 @@
     <string name="remote_long_press_hint">Tieni premuto un tasto per aggiungerlo ai preferiti.</string>
     <string name="fav_added">Aggiunto ai preferiti</string>
     <string name="fav_devices">Dispositivi preferiti</string>
-    <string name="fav_commands">Comandi e stati condizionatore preferiti</string>
+    <string name="fav_commands">Le mie scorciatoie</string>
     <string name="devices_copy_suffix">(copia)</string>
     <string name="devices_delete_title">Eliminare il dispositivo?</string>
     <string name="devices_delete_body">%1$s e i suoi preferiti verranno rimossi da questo telefono.</string>
@@ -396,12 +394,10 @@
     <string name="nav_wifi">Dispositivi Wi-Fi</string>
     <string name="quick_add_ir">Aggiungi telecomando</string>
     <string name="quick_custom">Telecomando personalizzato</string>
-    <string name="home_title_default">Casa mia</string>
     <string name="home_greet_morning">Buongiorno</string>
     <string name="home_greet_afternoon">Buon pomeriggio</string>
     <string name="home_greet_evening">Buonasera</string>
     <string name="home_customize">Personalizza home</string>
-    <string name="home_title_field">Nome della casa</string>
     <string name="home_layout">Layout</string>
     <string name="layout_grid">Riquadri</string>
     <string name="layout_list">Elenco</string>

@@ -72,6 +72,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
@@ -126,7 +127,7 @@ fun AppScaffold(
 @Composable
 fun SectionHeader(text: String, modifier: Modifier = Modifier, trailing: @Composable () -> Unit = {}) {
     Row(modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(text, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+        Text(text, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f).semantics { heading() })
         trailing()
     }
 }
@@ -230,6 +231,10 @@ fun categoryName(c: DeviceCategory): Int = when (c) {
     DeviceCategory.HEATER -> R.string.cat_heater
     DeviceCategory.OTHER -> R.string.cat_other
 }
+
+/** The word used in a new device's suggested name: short, so the name fits on a tile ("Samsung AC"). */
+@StringRes
+fun deviceWord(c: DeviceCategory): Int = if (c == DeviceCategory.AIR_CONDITIONER) R.string.cat_ac_short else categoryName(c)
 
 /** Text that must never be mirrored or re-ordered by bidi (model numbers, hex, timings). */
 @Composable
@@ -358,8 +363,10 @@ fun Modifier.readableWidth(max: androidx.compose.ui.unit.Dp = 640.dp): Modifier 
  */
 @Composable
 fun CappedFontScale(max: Float = 1.3f, content: @Composable () -> Unit) {
+    // The app's own text size is already part of the styles, so the cap covers both together.
+    val app = LocalAppSettings.current.textScale / 100f
     val d = androidx.compose.ui.platform.LocalDensity.current
-    CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density, d.fontScale.coerceAtMost(max)), content = content)
+    CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density, (d.fontScale * app).coerceAtMost(max) / app), content = content)
 }
 
 /** Repeat interval while a remote key is held, close to a physical remote's repeat rate. */

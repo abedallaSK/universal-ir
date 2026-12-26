@@ -229,7 +229,7 @@ fun CodeWizardScreen(onSaved: (Long) -> Unit, onBack: () -> Unit, vm: CodeWizard
         }
     }
     if (saving) {
-        val name = listOfNotNull(s.found?.brandName, stringResource(categoryName(vm.category))).joinToString(" ")
+        val name = listOfNotNull(s.found?.brandName, stringResource(com.universalir.core.ui.deviceWord(vm.category))).joinToString(" ")
         SaveDeviceDialog(name, rooms, onSave = { n, r -> saving = false; vm.save(n, r, onSaved) }, onDismiss = { saving = false }, category = vm.category)
     }
 }

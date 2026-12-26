@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -187,7 +188,7 @@ fun AutoSearchScreen(onSaved: (Long) -> Unit, onBack: () -> Unit, vm: AutoSearch
         }
     }
     saving?.let { code ->
-        val name = listOf(code.summary.brandName, stringResource(categoryName(vm.category))).joinToString(" ")
+        val name = listOf(code.summary.brandName, stringResource(com.universalir.core.ui.deviceWord(vm.category))).joinToString(" ")
         SaveDeviceDialog(name, rooms, onSave = { n, r -> saving = null; vm.save(code, n, r, onSaved) }, onDismiss = { saving = null }, category = vm.category)
     }
 }
@@ -205,7 +206,7 @@ private fun Intro(category: DeviceCategory, total: Int, onStart: () -> Unit) {
     Spacer(Modifier.height(8.dp))
     LtrText(stringResource(R.string.auto_codes, total), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
     Spacer(Modifier.height(28.dp))
-    Button(onClick = onStart, enabled = total > 0, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+    Button(onClick = onStart, enabled = total > 0, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
         Text(stringResource(R.string.auto_start), style = MaterialTheme.typography.titleMedium)
     }
 }
@@ -256,7 +257,7 @@ private fun Pick(s: AutoSearchState, onResend: (SentCode) -> Unit, onUse: (SentC
     if (s.finished) Text(stringResource(R.string.auto_done), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center,
         modifier = Modifier.padding(bottom = 12.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-        if (!s.finished) OutlinedButton(onClick = onResume, Modifier.weight(1f).height(52.dp)) { Text(stringResource(R.string.auto_resume)) }
-        OutlinedButton(onClick = onRestart, Modifier.weight(1f).height(52.dp)) { Text(stringResource(R.string.auto_restart)) }
+        if (!s.finished) OutlinedButton(onClick = onResume, Modifier.weight(1f).heightIn(min = 52.dp)) { Text(stringResource(R.string.auto_resume)) }
+        OutlinedButton(onClick = onRestart, Modifier.weight(1f).heightIn(min = 52.dp)) { Text(stringResource(R.string.auto_restart)) }
     }
 }

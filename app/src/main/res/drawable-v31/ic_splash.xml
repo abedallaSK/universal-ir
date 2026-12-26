@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The waves draw themselves outward while the app starts (Android 12+). -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+<vector
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:pivotX="54" android:pivotY="53" android:scaleX="0.76" android:scaleY="0.76" android:translateY="1">
+    <path android:fillColor="#FF2F6BFF" android:pathData="M46,50h16a7,7 0,0 1,7 7v22a7,7 0,0 1,-7 7h-16a7,7 0,0 1,-7 -7v-22a7,7 0,0 1,7 -7z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M50,60a4,4 0,1 1,8 0a4,4 0,1 1,-8 0z" />
+    <path android:fillColor="#CCFFFFFF" android:pathData="M46.1,70.5a2.4,2.4 0,1 1,4.8 0a2.4,2.4 0,1 1,-4.8 0z" />
+    <path android:fillColor="#CCFFFFFF" android:pathData="M57.1,70.5a2.4,2.4 0,1 1,4.8 0a2.4,2.4 0,1 1,-4.8 0z" />
+    <path android:fillColor="#CCFFFFFF" android:pathData="M46.1,78.5a2.4,2.4 0,1 1,4.8 0a2.4,2.4 0,1 1,-4.8 0z" />
+    <path android:fillColor="#CCFFFFFF" android:pathData="M57.1,78.5a2.4,2.4 0,1 1,4.8 0a2.4,2.4 0,1 1,-4.8 0z" />
+    <path android:name="wave0" android:trimPathStart="0.5" android:trimPathEnd="0.5" android:strokeColor="#FF2F6BFF" android:strokeWidth="5" android:strokeLineCap="round" android:pathData="M46.5,42.5a10.6,10.6 0,0 1,15 0" />
+    <path android:name="wave1" android:trimPathStart="0.5" android:trimPathEnd="0.5" android:strokeColor="#BF2F6BFF" android:strokeWidth="5" android:strokeLineCap="round" android:pathData="M40.1,36.1a19.7,19.7 0,0 1,27.8 0" />
+    <path android:name="wave2" android:trimPathStart="0.5" android:trimPathEnd="0.5" android:strokeColor="#732F6BFF" android:strokeWidth="5" android:strokeLineCap="round" android:pathData="M33.7,29.7a28.7,28.7 0,0 1,40.6 0" />
+    </group>
+</vector>
+    </aapt:attr>
+    <target android:name="wave0">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="trimPathStart" android:valueFrom="0.5" android:valueTo="0" android:startOffset="60" android:duration="260" android:valueType="floatType" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0.5" android:valueTo="1" android:startOffset="60" android:duration="260" android:valueType="floatType" android:interpolator="@android:interpolator/fast_out_slow_in" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="wave1">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="trimPathStart" android:valueFrom="0.5" android:valueTo="0" android:startOffset="170" android:duration="260" android:valueType="floatType" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0.5" android:valueTo="1" android:startOffset="170" android:duration="260" android:valueType="floatType" android:interpolator="@android:interpolator/fast_out_slow_in" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="wave2">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="trimPathStart" android:valueFrom="0.5" android:valueTo="0" android:startOffset="280" android:duration="260" android:valueType="floatType" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0.5" android:valueTo="1" android:startOffset="280" android:duration="260" android:valueType="floatType" android:interpolator="@android:interpolator/fast_out_slow_in" />
+            </set>
+        </aapt:attr>
+    </target>
+</animated-vector>

@@ -68,7 +68,7 @@ class CodeRepository @Inject constructor(
     private val db: AppDatabase,
     private val settings: SettingsRepository,
 ) {
-    private val cache = LruCache<String, LoadedCodeSet>(12)
+    private val cache = LruCache<String, LoadedCodeSet>(4) // one captured AC remote can take tens of MB
 
     fun searchBrands(query: String, category: DeviceCategory?): Flow<List<BrandEntity>> =
         db.catalog().searchBrands(TextNormalizer.normalize(query), category?.name)

@@ -85,8 +85,6 @@
     <string name="home_your_devices">Deine Geräte</string>
     <string name="empty_devices_title">Noch keine Fernbedienungen</string>
     <string name="empty_devices_body">Füge eine Fernbedienung für Klimaanlage, TV, TV-Box, Licht und mehr hinzu — oder finde Wi-Fi-Geräte in deinem Netzwerk.</string>
-    <string name="empty_fav_title">Noch keine Favoriten</string>
-    <string name="empty_fav_body">Markiere ein Gerät mit Stern, halte eine Taste gedrückt oder speichere einen Klimazustand, um ihn hier zu sehen.</string>
     <string name="empty_rooms_title">Noch keine Räume</string>
     <string name="empty_rooms_body">Mit Räumen organisierst du deine Geräte.</string>
     <string name="add_title">Gerät hinzufügen</string>
@@ -226,7 +224,7 @@
     <string name="remote_long_press_hint">Halte eine Taste gedrückt, um sie zu den Favoriten hinzuzufügen.</string>
     <string name="fav_added">Zu Favoriten hinzugefügt</string>
     <string name="fav_devices">Lieblingsgeräte</string>
-    <string name="fav_commands">Lieblingsbefehle und Klimazustände</string>
+    <string name="fav_commands">Meine Kurzbefehle</string>
     <string name="devices_copy_suffix">(Kopie)</string>
     <string name="devices_delete_title">Gerät löschen?</string>
     <string name="devices_delete_body">%1$s und seine Favoriten werden von diesem Telefon entfernt.</string>
@@ -396,12 +394,10 @@
     <string name="nav_wifi">Wi-Fi-Geräte</string>
     <string name="quick_add_ir">Fernbedienung hinzufügen</string>
     <string name="quick_custom">Eigene Fernbedienung</string>
-    <string name="home_title_default">Mein Zuhause</string>
     <string name="home_greet_morning">Guten Morgen</string>
     <string name="home_greet_afternoon">Guten Tag</string>
     <string name="home_greet_evening">Guten Abend</string>
     <string name="home_customize">Startseite anpassen</string>
-    <string name="home_title_field">Name des Zuhauses</string>
     <string name="home_layout">Layout</string>
     <string name="layout_grid">Kacheln</string>
     <string name="layout_list">Liste</string>

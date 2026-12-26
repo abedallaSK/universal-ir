@@ -294,13 +294,19 @@ private fun SheetAction(icon: ImageVector, title: String, subtitle: String?, des
     )
 }
 
-private val manualKinds = listOf(ManualKind.ANDROID_TV, ManualKind.SAMSUNG, ManualKind.LG, ManualKind.ROKU, ManualKind.GREE, ManualKind.DAIKIN)
+private val manualKinds = listOf(ManualKind.ANDROID_TV, ManualKind.SAMSUNG, ManualKind.LG, ManualKind.ROKU, ManualKind.SONY, ManualKind.PHILIPS, ManualKind.PANASONIC,
+    ManualKind.KODI, ManualKind.ENIGMA2, ManualKind.GREE, ManualKind.DAIKIN)
 
 private fun manualLabel(k: ManualKind) = when (k) {
     ManualKind.ANDROID_TV -> WifiText.kind(WifiDeviceKind.TV_ANDROID)
     ManualKind.SAMSUNG -> WifiText.kind(WifiDeviceKind.TV_SAMSUNG)
     ManualKind.LG -> WifiText.kind(WifiDeviceKind.TV_LG)
     ManualKind.ROKU -> "Roku"
+    ManualKind.SONY -> "Sony"
+    ManualKind.PHILIPS -> "Philips"
+    ManualKind.PANASONIC -> "Panasonic"
+    ManualKind.KODI -> "Kodi"
+    ManualKind.ENIGMA2 -> "Enigma2"
     ManualKind.GREE -> "Gree / Tadiran"
     ManualKind.DAIKIN -> "Daikin"
 }
@@ -384,8 +390,8 @@ private fun Radar() {
 }
 
 internal fun kindIcon(k: WifiDeviceKind): ImageVector = when (k) {
-    WifiDeviceKind.TV_SAMSUNG, WifiDeviceKind.TV_LG, WifiDeviceKind.TV_ANDROID -> AppIcons.Television
-    WifiDeviceKind.TV_ROKU, WifiDeviceKind.CAST -> AppIcons.TvBox
+    WifiDeviceKind.TV_SAMSUNG, WifiDeviceKind.TV_LG, WifiDeviceKind.TV_ANDROID, WifiDeviceKind.TV_SONY, WifiDeviceKind.TV_PHILIPS, WifiDeviceKind.TV_PANASONIC -> AppIcons.Television
+    WifiDeviceKind.TV_ROKU, WifiDeviceKind.CAST, WifiDeviceKind.KODI, WifiDeviceKind.ENIGMA2 -> AppIcons.TvBox
     WifiDeviceKind.AC_GREE, WifiDeviceKind.AC -> AppIcons.AirConditioner
     WifiDeviceKind.OTHER -> AppIcons.Wifi
 }
@@ -395,7 +401,7 @@ internal fun kindIcon(k: WifiDeviceKind): ImageVector = when (k) {
 internal fun KindBadge(kind: WifiDeviceKind, size: Dp = 44.dp) {
     val index = when {
         kind.isAc -> 0
-        kind == WifiDeviceKind.CAST || kind == WifiDeviceKind.TV_ROKU -> 2
+        kind == WifiDeviceKind.CAST || kind == WifiDeviceKind.TV_ROKU || kind == WifiDeviceKind.KODI || kind == WifiDeviceKind.ENIGMA2 -> 2
         kind.isTv -> 1
         else -> 7
     }

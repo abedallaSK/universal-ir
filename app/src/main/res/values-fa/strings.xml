@@ -85,8 +85,6 @@
     <string name="home_your_devices">دستگاه‌های شما</string>
     <string name="empty_devices_title">هنوز کنترلی ندارید</string>
     <string name="empty_devices_body">برای کولر، تلویزیون، اندروید باکس، چراغ‌ها و موارد دیگر کنترل اضافه کنید — یا دستگاه‌های Wi-Fi شبکه‌تان را پیدا کنید.</string>
-    <string name="empty_fav_title">هنوز علاقه‌مندی ندارید</string>
-    <string name="empty_fav_body">یک دستگاه را ستاره‌دار کنید، روی دکمه کنترل لمس طولانی کنید یا وضعیت کولر را ذخیره کنید تا اینجا نمایش داده شود.</string>
     <string name="empty_rooms_title">هنوز اتاقی ندارید</string>
     <string name="empty_rooms_body">اتاق‌ها به مرتب کردن دستگاه‌ها کمک می‌کنند.</string>
     <string name="add_title">افزودن دستگاه</string>
@@ -226,7 +224,7 @@
     <string name="remote_long_press_hint">برای افزودن دکمه به علاقه‌مندی‌ها، روی آن لمس طولانی کنید.</string>
     <string name="fav_added">به علاقه‌مندی‌ها اضافه شد</string>
     <string name="fav_devices">دستگاه‌های محبوب</string>
-    <string name="fav_commands">فرمان‌ها و وضعیت‌های محبوب کولر</string>
+    <string name="fav_commands">میانبرهای من</string>
     <string name="devices_copy_suffix">(کپی)</string>
     <string name="devices_delete_title">دستگاه حذف شود؟</string>
     <string name="devices_delete_body">%1$s و علاقه‌مندی‌هایش از این گوشی حذف می‌شوند.</string>
@@ -396,12 +394,10 @@
     <string name="nav_wifi">دستگاه‌های Wi-Fi</string>
     <string name="quick_add_ir">افزودن کنترل</string>
     <string name="quick_custom">کنترل سفارشی</string>
-    <string name="home_title_default">خانه من</string>
     <string name="home_greet_morning">صبح بخیر</string>
     <string name="home_greet_afternoon">ظهر بخیر</string>
     <string name="home_greet_evening">عصر بخیر</string>
     <string name="home_customize">سفارشی‌سازی خانه</string>
-    <string name="home_title_field">نام خانه</string>
     <string name="home_layout">چیدمان</string>
     <string name="layout_grid">کاشی</string>
     <string name="layout_list">فهرست</string>

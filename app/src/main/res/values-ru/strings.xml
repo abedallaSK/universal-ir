@@ -85,8 +85,6 @@
     <string name="home_your_devices">Твои устройства</string>
     <string name="empty_devices_title">Пультов пока нет</string>
     <string name="empty_devices_body">Добавь пульт для кондиционера, телевизора, ТВ-приставки, света и не только — или найди Wi-Fi-устройства в своей сети.</string>
-    <string name="empty_fav_title">В избранном пока пусто</string>
-    <string name="empty_fav_body">Отметь устройство звёздочкой, удерживай кнопку пульта или сохрани состояние кондиционера, чтобы увидеть его здесь.</string>
     <string name="empty_rooms_title">Комнат пока нет</string>
     <string name="empty_rooms_body">Комнаты помогают упорядочить устройства.</string>
     <string name="add_title">Добавить устройство</string>
@@ -226,7 +224,7 @@
     <string name="remote_long_press_hint">Удерживай кнопку, чтобы добавить её в избранное.</string>
     <string name="fav_added">Добавлено в избранное</string>
     <string name="fav_devices">Избранные устройства</string>
-    <string name="fav_commands">Избранные команды и состояния кондиционера</string>
+    <string name="fav_commands">Мои ярлыки</string>
     <string name="devices_copy_suffix">(копия)</string>
     <string name="devices_delete_title">Удалить устройство?</string>
     <string name="devices_delete_body">%1$s и его избранное будут удалены с этого телефона.</string>
@@ -396,12 +394,10 @@
     <string name="nav_wifi">Wi-Fi-устройства</string>
     <string name="quick_add_ir">Добавить пульт</string>
     <string name="quick_custom">Свой пульт</string>
-    <string name="home_title_default">Мой дом</string>
     <string name="home_greet_morning">Доброе утро</string>
     <string name="home_greet_afternoon">Добрый день</string>
     <string name="home_greet_evening">Добрый вечер</string>
     <string name="home_customize">Настроить главную</string>
-    <string name="home_title_field">Название дома</string>
     <string name="home_layout">Вид</string>
     <string name="layout_grid">Плитки</string>
     <string name="layout_list">Список</string>

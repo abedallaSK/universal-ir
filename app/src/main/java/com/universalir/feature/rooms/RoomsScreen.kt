@@ -333,7 +333,7 @@ fun RoomEditorSheet(room: RoomEntity?, onSave: (String, String, Long) -> Unit, o
             }
             Spacer(Modifier.height(24.dp))
             Button(onClick = { onSave(name.text.trim(), icon, color); onDismiss() }, enabled = name.text.isNotBlank(),
-                modifier = Modifier.fillMaxWidth().height(52.dp)) { Text(stringResource(R.string.action_save)) }
+                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.action_save)) }
         }
     }
 }
@@ -471,7 +471,7 @@ private fun MemberSheet(all: List<SavedDeviceEntity>, room: RoomEntity, onApply:
                     }
                 }
             }
-            Button(onClick = { onApply(checked); onDismiss() }, modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp).height(52.dp)) {
+            Button(onClick = { onApply(checked); onDismiss() }, modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp).heightIn(min = 52.dp)) {
                 Text(stringResource(R.string.action_save))
             }
         }

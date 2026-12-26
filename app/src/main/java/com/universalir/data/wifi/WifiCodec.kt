@@ -146,6 +146,7 @@ object Ssdp {
     val SEARCH_TARGETS = listOf(
         "ssdp:all", "roku:ecp", "urn:dial-multiscreen-org:service:dial:1",
         "urn:samsung.com:device:RemoteControlReceiver:1", "urn:lge-com:service:webos-second-screen:1",
+        "urn:panasonic-com:service:p00NetworkControl:1", "urn:schemas-sony-com:service:ScalarWebAPI:1",
     )
 
     fun mSearch(st: String, mx: Int = 2) =
@@ -181,6 +182,9 @@ object Ssdp {
             "remotecontrolreceiver" in hay || ("samsung" in hay && ("tizen" in hay || "tv" in hay || "dial" in hay)) -> WifiDeviceKind.TV_SAMSUNG to WifiProtocol.SAMSUNG_TIZEN
             "webos" in hay || "lge-com" in hay || ("lg electronics" in hay && "tv" in hay) -> WifiDeviceKind.TV_LG to WifiProtocol.LG_WEBOS
             "android" in hay && "tv" in hay -> WifiDeviceKind.TV_ANDROID to WifiProtocol.ANDROID_TV
+            "p00networkcontrol" in hay || ("panasonic" in hay && ("viera" in hay || "tv" in hay)) -> WifiDeviceKind.TV_PANASONIC to WifiProtocol.PANASONIC
+            "scalarwebapi" in hay || ("sony" in hay && "bravia" in hay) -> WifiDeviceKind.TV_SONY to WifiProtocol.SONY
+            "philips" in hay && "tv" in hay -> WifiDeviceKind.TV_PHILIPS to WifiProtocol.PHILIPS
             "dial" in hay || "chromecast" in hay -> WifiDeviceKind.CAST to WifiProtocol.NONE
             else -> WifiDeviceKind.OTHER to WifiProtocol.NONE
         }

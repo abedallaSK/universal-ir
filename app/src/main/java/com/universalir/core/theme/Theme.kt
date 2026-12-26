@@ -54,7 +54,11 @@ data class StatusColors(val success: Color, val warning: Color, val error: Color
 data class Spacing(val xs: Dp = 4.dp, val s: Dp = 8.dp, val m: Dp = 12.dp, val l: Dp = 16.dp, val xl: Dp = 24.dp, val xxl: Dp = 32.dp)
 
 @Immutable
-data class RemoteMetrics(val button: Dp, val padSize: Dp, val iconSize: Dp)
+data class RemoteMetrics(
+    val button: Dp, val padSize: Dp, val iconSize: Dp,
+    /** Largest key of a grid remote, and the space between keys. */
+    val gridCell: Dp = 88.dp, val gridGap: Dp = 12.dp,
+)
 
 val LocalStatusColors = staticCompositionLocalOf { StatusColors(Palette.Success, Palette.Warning, Palette.Error, Palette.Cool, Palette.Heat) }
 val LocalSpacing = staticCompositionLocalOf { Spacing() }
@@ -162,6 +166,42 @@ private val AppShapes = Shapes(
     extraLarge = RoundedCornerShape(32.dp),
 )
 
+/** Every text style at the user's text size, optionally bolder. Scaling the styles also reaches dialogs, sheets and menus. */
+private fun Typography.adapted(scale: Float, bold: Boolean): Typography {
+    if (scale == 1f && !bold) return this
+    fun TextStyle.fit(limit: Float = scale) = copy(
+        fontSize = fontSize * limit,
+        lineHeight = if (lineHeight.isSp) lineHeight * limit else lineHeight,
+        fontWeight = if (bold) FontWeight(((fontWeight ?: FontWeight.Normal).weight + 200).coerceAtMost(900)) else fontWeight,
+    )
+    // Text that is already very large grows less, so it still fits.
+    val big = 1f + (scale - 1f) * 0.45f
+    return copy(
+        displayLarge = displayLarge.fit(), displayMedium = displayMedium.fit(big), displaySmall = displaySmall.fit(big),
+        headlineLarge = headlineLarge.fit(big), headlineMedium = headlineMedium.fit(big), headlineSmall = headlineSmall.fit(big),
+        titleLarge = titleLarge.fit(), titleMedium = titleMedium.fit(), titleSmall = titleSmall.fit(),
+        bodyLarge = bodyLarge.fit(), bodyMedium = bodyMedium.fit(), bodySmall = bodySmall.fit(),
+        labelLarge = labelLarge.fit(), labelMedium = labelMedium.fit(), labelSmall = labelSmall.fit(),
+    )
+}
+
+/** Stronger text, borders and accent (at least 7:1 for text) on plain black or white. */
+private fun ColorScheme.highContrast(dark: Boolean): ColorScheme {
+    val ink = if (dark) Color.White else Color.Black
+    val paper = if (dark) Color.Black else Color.White
+    val card = if (dark) Color(0xFF101010) else Color.White
+    val raised = if (dark) Color(0xFF1C1C1C) else Color(0xFFEDEDED)
+    val strong = androidx.compose.ui.graphics.lerp(primary, ink, 0.45f)
+    return copy(
+        primary = strong, onPrimary = paper, primaryContainer = strong, onPrimaryContainer = paper,
+        secondaryContainer = raised, onSecondaryContainer = ink,
+        background = paper, onBackground = ink, surface = card, onSurface = ink, surfaceVariant = raised, onSurfaceVariant = ink,
+        surfaceContainerLowest = paper, surfaceContainerLow = card, surfaceContainer = card, surfaceContainerHigh = raised, surfaceContainerHighest = raised,
+        outline = ink, outlineVariant = ink.copy(alpha = 0.72f),
+        error = if (dark) Color(0xFFFFB4AB) else Color(0xFF8C0009),
+    )
+}
+
 /** Resolves the user's theme choice against the system setting. */
 @Composable
 fun ThemeMode.isDark(): Boolean = when (this) {
@@ -231,20 +271,28 @@ fun UniversalIrTheme(
     pureBlack: Boolean = false,
     customAccent: Long = 0xFF2F6BFF,
     glass: Boolean = false,
+    textScale: Int = 100,
+    boldText: Boolean = false,
+    highContrast: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val dark = themeMode.isDark()
     val status = if (dark) StatusColors(Palette.SuccessDark, Palette.WarningDark, Palette.ErrorDark, Color(0xFF7FB0FF), Color(0xFFFFA25C))
     else StatusColors(Palette.Success, Palette.Warning, Palette.Error, Palette.Cool, Palette.Heat)
     val metrics = when (buttonSize) {
-        ButtonSize.SMALL -> RemoteMetrics(56.dp, 196.dp, 22.dp)
+        ButtonSize.SMALL -> RemoteMetrics(56.dp, 196.dp, 22.dp, gridCell = 60.dp)
         ButtonSize.MEDIUM -> RemoteMetrics(64.dp, 220.dp, 26.dp)
-        ButtonSize.LARGE -> RemoteMetrics(76.dp, 252.dp, 30.dp)
+        ButtonSize.LARGE -> RemoteMetrics(76.dp, 252.dp, 30.dp, gridCell = 104.dp, gridGap = 8.dp)
+        ButtonSize.EXTRA_LARGE -> RemoteMetrics(92.dp, 288.dp, 38.dp, gridCell = 132.dp, gridGap = 4.dp)
     }
     CompositionLocalProvider(LocalStatusColors provides status, LocalSpacing provides Spacing(), LocalRemoteMetrics provides metrics) {
-        val scheme = appColorScheme(dark, accent, pureBlack && !glass, Color(customAccent)).let { if (glass) it.glass(dark) else it }
-        MaterialTheme(colorScheme = scheme, typography = AppTypography, shapes = AppShapes) {
-            if (glass) GlassBackdrop(dark, content) else content()
+        // See-through cards lower contrast, so high contrast switches the glass look off.
+        val seeThrough = glass && !highContrast
+        val scheme = appColorScheme(dark, accent, pureBlack && !seeThrough, Color(customAccent))
+            .let { if (highContrast) it.highContrast(dark) else if (seeThrough) it.glass(dark) else it }
+        val typography = androidx.compose.runtime.remember(textScale, boldText) { AppTypography.adapted(textScale / 100f, boldText) }
+        MaterialTheme(colorScheme = scheme, typography = typography, shapes = AppShapes) {
+            if (seeThrough) GlassBackdrop(dark, content) else content()
         }
     }
 }
