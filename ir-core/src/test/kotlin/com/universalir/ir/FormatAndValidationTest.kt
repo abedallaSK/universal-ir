@@ -149,7 +149,7 @@ class FormatAndValidationTest {
             Version: 1
             name: A
             type: parsed
-            protocol: Pioneer
+            protocol: NEC42ext
             address: 01 00 00 00
             command: 02 00 00 00
             name: B
