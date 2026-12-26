@@ -59,7 +59,6 @@ import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
@@ -97,6 +96,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.universalir.R
+import com.universalir.core.ui.pressBounce
 import com.universalir.core.ui.AppScaffold
 import com.universalir.core.ui.ConfirmDialog
 import com.universalir.core.ui.DeviceAvatar
@@ -231,7 +231,7 @@ private fun RoomCard(r: RoomEntity, inRoom: List<SavedDeviceEntity>, onClick: ()
     val haptics = LocalHapticFeedback.current
     Surface(
         shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surface,
-        modifier = modifier.heightIn(min = 150.dp).clip(MaterialTheme.shapes.large)
+        modifier = modifier.pressBounce().heightIn(min = 150.dp).clip(MaterialTheme.shapes.large)
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f), MaterialTheme.shapes.large)
             .combinedClickable(onClick = onClick, onLongClick = { haptics.performHapticFeedback(HapticFeedbackType.LongPress); onLongClick() }),
     ) {
@@ -259,7 +259,7 @@ private fun RoomActionsSheet(
     r: RoomEntity, canMoveUp: Boolean, canMoveDown: Boolean,
     onEdit: () -> Unit, onMoveUp: () -> Unit, onMoveDown: () -> Unit, onDelete: () -> Unit, onDismiss: () -> Unit,
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    com.universalir.core.ui.AppBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.navigationBarsPadding().padding(bottom = 12.dp)) {
             Row(Modifier.padding(horizontal = 20.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 RoomBadge(r.icon, r.color, 52.dp)
@@ -294,7 +294,7 @@ fun RoomEditorSheet(room: RoomEntity?, onSave: (String, String, Long) -> Unit, o
     var color by remember { mutableLongStateOf(room?.color ?: roomColors.first()) }
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    com.universalir.core.ui.AppBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 RoomBadge(icon, color, 56.dp)
@@ -350,7 +350,7 @@ fun RoomPickerSheet(rooms: List<RoomEntity>, current: Long?, onPick: (Long?) -> 
         RoomEditorSheet(null, onSave = { n, i, c -> onCreate(n, i, c) }, onDismiss = onDismiss)
         return
     }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    com.universalir.core.ui.AppBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         LazyColumn(Modifier.navigationBarsPadding(), contentPadding = PaddingValues(bottom = 16.dp)) {
             item { Text(stringResource(R.string.action_move_room), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) }
             item {
@@ -456,7 +456,7 @@ fun RoomDetailScreen(onOpenDevice: (Long) -> Unit, onBack: () -> Unit, vm: RoomD
 @Composable
 private fun MemberSheet(all: List<SavedDeviceEntity>, room: RoomEntity, onApply: (Set<Long>) -> Unit, onDismiss: () -> Unit) {
     var checked by remember { mutableStateOf(all.filter { it.roomId == room.id }.map { it.id }.toSet()) }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    com.universalir.core.ui.AppBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.navigationBarsPadding().padding(bottom = 12.dp)) {
             Text(stringResource(R.string.rooms_add_devices), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
             LazyColumn(Modifier.weight(1f, fill = false)) {

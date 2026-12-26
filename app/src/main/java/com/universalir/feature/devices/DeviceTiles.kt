@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.universalir.R
+import com.universalir.core.ui.pressBounce
 import com.universalir.core.theme.LocalStatusColors
 import com.universalir.core.ui.DeviceAvatar
 import com.universalir.core.ui.categoryName
@@ -93,6 +94,7 @@ fun DeviceTile(
     Surface(
         shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surface,
         modifier = modifier
+            .pressBounce()
             .heightIn(min = when (tile) { TileSize.SMALL -> 76.dp; TileSize.MEDIUM -> 150.dp; TileSize.WIDE -> 104.dp; TileSize.LARGE -> 190.dp })
             .clip(MaterialTheme.shapes.large)
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f), MaterialTheme.shapes.large)

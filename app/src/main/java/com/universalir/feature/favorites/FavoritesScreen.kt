@@ -36,6 +36,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.universalir.R
+import com.universalir.core.ui.pressBounce
 import com.universalir.core.ui.AppScaffold
 import com.universalir.core.ui.SectionHeader
 import com.universalir.core.ui.StatusPanel
@@ -106,7 +107,7 @@ fun FavoritesScreen(onOpenDevice: (Long) -> Unit, onBack: () -> Unit, vm: Favori
         LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (favDevices.isNotEmpty()) item { SectionHeader(stringResource(R.string.fav_devices)) }
             items(favDevices, key = { "d${it.id}" }) { d ->
-                Surface(onClick = { onOpenDevice(d.id) }, shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surface) {
+                Surface(onClick = { onOpenDevice(d.id) }, modifier = Modifier.pressBounce(), shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surface) {
                     Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(categoryIcon(categoryOf(d.category)), null, tint = MaterialTheme.colorScheme.primary)
                         Spacer(Modifier.width(12.dp))
@@ -118,7 +119,7 @@ fun FavoritesScreen(onOpenDevice: (Long) -> Unit, onBack: () -> Unit, vm: Favori
             items(commands, key = { "c${it.id}" }) { f ->
                 val device = devices.firstOrNull { it.id == f.deviceId }
                 val acState = f.acStateJson?.let { runCatching { DeviceSettings.json.decodeFromString(AcState.serializer(), it) }.getOrNull() }
-                Surface(onClick = { vm.run(f) }, shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surface) {
+                Surface(onClick = { vm.run(f) }, modifier = Modifier.pressBounce(), shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surface) {
                     Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(if (acState != null) Icons.Filled.AcUnit else Icons.Filled.TouchApp, null, tint = MaterialTheme.colorScheme.primary)
                         Spacer(Modifier.width(12.dp))

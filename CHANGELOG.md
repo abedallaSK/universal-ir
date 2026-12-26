@@ -7,6 +7,7 @@
 - **14 more IR protocols**, so imported Flipper and IRDB files work for more brands: Panasonic (Kaseikyo), JVC, Sharp, Denon, Pioneer, Mitsubishi, RCA (two carriers), Aiwa (NEC 42-bit), Samsung 36-bit, Samsung with 16-bit address, Bose, Motorola cable boxes, and the 12-bit code of many fans and heaters.
 - **Fujicom webOS TVs**: the LG remote is now one of the codes to try.
 - **LG full remote**: HDMI 1-4 keys.
+- **Animations**: tiles, cards and settings rows react when pressed; screens, settings categories and home edit tabs slide; dialogs grow in and fade out. They follow the direction of Arabic and Hebrew and Android's "Remove animations" setting.
 
 ### Fixed
 - Auto search only tried the first 200 codes of a device type; it now tries all of them.

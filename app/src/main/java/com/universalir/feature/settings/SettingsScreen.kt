@@ -3,7 +3,9 @@ package com.universalir.feature.settings
 import android.content.Intent
 import android.net.Uri
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -20,6 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -74,12 +77,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.universalir.BuildConfig
 import com.universalir.R
+import com.universalir.core.ui.pressBounce
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.filled.BlurOn
 import com.universalir.core.theme.LocalStatusColors
 import com.universalir.core.ui.AppIcons
 import com.universalir.core.ui.AppScaffold
+import com.universalir.core.ui.pageChange
 import com.universalir.core.ui.readableWidth
 import com.universalir.data.repository.AppSettings
 import com.universalir.data.repository.ButtonSize
@@ -157,12 +162,14 @@ fun SettingsScreen(
     if (stylePicker) com.universalir.feature.remote.RemoteStyleSheet(s.remoteStyle, onPick = { st, _ -> vm.style(st); stylePicker = false }, onDismiss = { stylePicker = false })
 
     // Settings is a short list of categories; each opens its own page (Back returns to the list).
-    var page by rememberSaveable { mutableStateOf<String?>(null) }
-    androidx.activity.compose.BackHandler(enabled = page != null) { page = null }
+    var openPage by rememberSaveable { mutableStateOf<String?>(null) }
+    androidx.activity.compose.BackHandler(enabled = openPage != null) { openPage = null }
     val pages = settingsPages()
-    val title = pages.firstOrNull { it.key == page }?.let { stringResource(it.title) } ?: stringResource(R.string.nav_settings)
-    AppScaffold(title, onBack = { if (page != null) page = null else onBack() }) { padding ->
-        LazyColumn(Modifier.fillMaxSize().padding(padding).readableWidth(720.dp), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 40.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    val categoriesScroll = rememberLazyListState()
+    val title = pages.firstOrNull { it.key == openPage }?.let { stringResource(it.title) } ?: stringResource(R.string.nav_settings)
+    AppScaffold(title, onBack = { if (openPage != null) openPage = null else onBack() }) { padding ->
+        AnimatedContent(openPage, transitionSpec = { pageChange(forward = targetState != null) }, label = "settingsPage") { page ->
+        LazyColumn(Modifier.fillMaxSize().padding(padding).readableWidth(720.dp), state = if (page == null) categoriesScroll else rememberLazyListState(), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 40.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             // App card: version + update check
             if (page == null) item {
                 Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surface) {
@@ -177,7 +184,7 @@ fun SettingsScreen(
                             }
                         }
                         Spacer(Modifier.height(14.dp))
-                        UpdateRow(checking, update, onCheck = vm::checkUpdates, onDownload = openUrl)
+                        Box(Modifier.animateContentSize()) { UpdateRow(checking, update, onCheck = vm::checkUpdates, onDownload = openUrl) }
                     }
                 }
             }
@@ -186,7 +193,7 @@ fun SettingsScreen(
                     Column {
                         pages.forEachIndexed { i, p ->
                             if (i > 0) Divider()
-                            LinkLine(p.icon, stringResource(p.title), p.summary(s, currentLang)) { page = p.key }
+                            LinkLine(p.icon, stringResource(p.title), p.summary(s, currentLang)) { openPage = p.key }
                         }
                     }
                 }
@@ -338,6 +345,7 @@ fun SettingsScreen(
             // Developer
             if (page == null) item { DeveloperCard(onClick = { openUrl(UpdateChecker.DEVELOPER_URL) }) }
         }
+        }
     }
 }
 
@@ -421,7 +429,7 @@ private fun SwitchLine(icon: ImageVector, label: String, checked: Boolean, onCha
 
 @Composable
 private fun LinkLine(icon: ImageVector, title: String, subtitle: String? = null, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().pressBounce(0.98f).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         IconTile(icon)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
@@ -449,7 +457,7 @@ private fun <T> Segmented(title: String, options: List<Pair<T, Int>>, selected: 
 @Composable
 private fun ThemeCard(mode: ThemeMode, label: Int, selected: ThemeMode, modifier: Modifier, onPick: (ThemeMode) -> Unit) {
     val isSel = mode == selected
-    Surface(onClick = { onPick(mode) }, modifier = modifier, shape = MaterialTheme.shapes.large,
+    Surface(onClick = { onPick(mode) }, modifier = modifier.pressBounce(), shape = MaterialTheme.shapes.large,
         border = BorderStroke(if (isSel) 2.dp else 1.dp, if (isSel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
         color = MaterialTheme.colorScheme.surface) {
         Column(Modifier.padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -482,7 +490,7 @@ private fun MiniScreen(bg: Color, card: Color, ink: Color, modifier: Modifier) {
 
 @Composable
 private fun DeveloperCard(onClick: () -> Unit) {
-    Surface(onClick = onClick, shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surface) {
+    Surface(onClick = onClick, modifier = Modifier.pressBounce(), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surface) {
         Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(48.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary), contentAlignment = Alignment.Center) {
                 Text("AK", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onPrimary)

@@ -11,4 +11,13 @@
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash</item>
         <item name="postSplashScreenTheme">@style/Theme.UniversalIR</item>
     </style>
+
+    <!-- Open/close motion of dialogs and bottom sheets (core/ui/Motion.kt). -->
+    <style name="Motion.UniversalIR.Dialog" parent="">
+        <item name="android:windowEnterAnimation">@anim/dialog_enter</item>
+        <item name="android:windowExitAnimation">@anim/dialog_exit</item>
+    </style>
+    <style name="Motion.UniversalIR.Sheet" parent="">
+        <item name="android:windowExitAnimation">@anim/sheet_exit</item>
+    </style>
 </resources>

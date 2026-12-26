@@ -104,6 +104,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.universalir.R
+import com.universalir.core.ui.pressBounce
 import com.universalir.core.theme.LocalRemoteMetrics
 import com.universalir.core.ui.AppIcons
 import com.universalir.core.ui.readableWidth
@@ -456,7 +457,7 @@ private fun orderedExtras(set: LoadedCodeSet.CommandSet, s: DeviceSettings): Lis
 @Composable
 private fun TextCommand(label: String, onClick: () -> Unit) {
     val feedback = com.universalir.core.ui.rememberFeedback()
-    Surface(onClick = { feedback.click(); onClick() }, shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+    Surface(onClick = { feedback.click(); onClick() }, modifier = Modifier.pressBounce(0.92f), shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
         LtrText(label, Modifier.padding(horizontal = 16.dp, vertical = 12.dp), style = MaterialTheme.typography.labelLarge, maxLines = 1)
     }
 }
@@ -613,7 +614,7 @@ fun RemoteStyleSheet(
     order: com.universalir.domain.model.LayoutOrder? = null, onOrder: ((com.universalir.domain.model.LayoutOrder) -> Unit)? = null, showOrder: Boolean = false,
 ) {
     var forAll by remember { mutableStateOf(false) }
-    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismiss, sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    com.universalir.core.ui.AppBottomSheet(onDismissRequest = onDismiss, sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 16.dp).padding(bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (showOrder && order != null && onOrder != null) {
@@ -667,7 +668,7 @@ fun RemoteStyleSheet(
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 private fun DeviceInfoSheet(d: SavedDeviceEntity, buttons: Int, style: RemoteStyle, onDismiss: () -> Unit) {
-    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismiss) {
+    com.universalir.core.ui.AppBottomSheet(onDismissRequest = onDismiss) {
         Column(Modifier.navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 DeviceAvatar(d.look(), size = 56.dp)
@@ -716,7 +717,7 @@ private fun ExtraKeys(available: Set<String>, send: (String) -> Unit) {
 private fun ColorDot(color: Color, label: String, modifier: Modifier, shape: androidx.compose.ui.graphics.Shape, onClick: () -> Unit, onLongClick: () -> Unit) {
     val feedback = com.universalir.core.ui.rememberFeedback()
     Box(
-        modifier.clip(shape).background(color).border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
+        modifier.pressBounce(0.88f).clip(shape).background(color).border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
             .combinedClickable(onClick = { feedback.click(); onClick() }, onLongClick = onLongClick)
             .semantics { contentDescription = label },
     )

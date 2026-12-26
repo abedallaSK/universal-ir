@@ -95,6 +95,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.universalir.R
+import com.universalir.core.ui.pressBounce
 import com.universalir.core.theme.LocalStatusColors
 import com.universalir.core.ui.AppCard
 import com.universalir.core.ui.AppScaffold
@@ -461,7 +462,7 @@ private fun AcContent(ui: AcUiState, expanded: Boolean, unit: TemperatureUnit, v
         if (adding) PresetNameDialog(stringResource(R.string.ac_preset_new), "", showHint = true, onDismiss = { adding = false }) { vm.savePreset(it); adding = false }
         naming?.let { p -> PresetNameDialog(stringResource(R.string.action_rename), p.name, showHint = false, onDismiss = { naming = null }) { vm.renamePreset(p.id, it); naming = null } }
         menuFor?.let { p ->
-            androidx.compose.material3.ModalBottomSheet(onDismissRequest = { menuFor = null }) {
+            com.universalir.core.ui.AppBottomSheet(onDismissRequest = { menuFor = null }) {
                 Text(p.name, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
                 listOf(
                     Triple(AppIcons.Edit, R.string.action_rename) { naming = p },
@@ -531,7 +532,7 @@ private fun AcTile(label: String, selected: Boolean, color: Color, onClick: () -
     val feedback = rememberFeedback()
     val bg by animateColorAsState(if (selected) color else MaterialTheme.colorScheme.surfaceContainerHigh, label = "tileBg")
     val fg = if (selected) Color.White else MaterialTheme.colorScheme.onSurface
-    Surface(onClick = { feedback.click(); onClick() }, shape = MaterialTheme.shapes.large, color = bg, contentColor = fg, modifier = Modifier.fillMaxWidth()) {
+    Surface(onClick = { feedback.click(); onClick() }, shape = MaterialTheme.shapes.large, color = bg, contentColor = fg, modifier = Modifier.pressBounce().fillMaxWidth()) {
         Column(Modifier.padding(vertical = 14.dp, horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             icon()
             Spacer(Modifier.height(6.dp))
@@ -677,7 +678,7 @@ private fun OffTimer(offAt: Long?, onSet: (Int?) -> Unit) {
 @Composable
 private fun PresetTile(name: String, icon: ImageVector, color: Color, temp: String, onClick: () -> Unit, onLongClick: (() -> Unit)? = null) {
     Column(
-        Modifier.width(96.dp).clip(MaterialTheme.shapes.large).background(color.copy(alpha = 0.14f))
+        Modifier.pressBounce().width(96.dp).clip(MaterialTheme.shapes.large).background(color.copy(alpha = 0.14f))
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(vertical = 12.dp, horizontal = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -692,7 +693,7 @@ private fun PresetTile(name: String, icon: ImageVector, color: Color, temp: Stri
 @Composable
 private fun PresetNameDialog(title: String, initial: String, showHint: Boolean, onDismiss: () -> Unit, onSave: (String) -> Unit) {
     var name by remember { mutableStateOf(initial) }
-    androidx.compose.material3.AlertDialog(
+    com.universalir.core.ui.AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {

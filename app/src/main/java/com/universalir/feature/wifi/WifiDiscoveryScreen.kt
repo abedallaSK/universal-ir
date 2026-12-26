@@ -37,7 +37,6 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.WifiOff
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -48,7 +47,6 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -92,6 +90,7 @@ import com.universalir.core.ui.LtrText
 import com.universalir.core.ui.Pill
 import com.universalir.core.ui.SectionHeader
 import com.universalir.core.ui.StatusPanel
+import com.universalir.core.ui.pressBounce
 import com.universalir.core.ui.TextInputDialog
 import com.universalir.core.ui.deviceGradients
 import com.universalir.data.wifi.DiscoveredDevice
@@ -241,7 +240,7 @@ fun WifiDiscoveryScreen(onBack: () -> Unit, onOpen: (String) -> Unit, vm: WifiDi
     }
 
     if (addMenu) {
-        ModalBottomSheet(onDismissRequest = { addMenu = false }) {
+        com.universalir.core.ui.AppBottomSheet(onDismissRequest = { addMenu = false }) {
             Column(Modifier.padding(bottom = 16.dp).navigationBarsPadding()) {
                 SheetAction(AppIcons.Wifi, WifiText.addByIp, WifiText.addByIpHint) { addMenu = false; addIp = true }
                 SheetAction(AppIcons.AirConditioner, WifiText.addByAccount, WifiText.addByAccountHint) { addMenu = false; addAccount = true }
@@ -262,7 +261,7 @@ fun WifiDiscoveryScreen(onBack: () -> Unit, onOpen: (String) -> Unit, vm: WifiDi
         })
     }
     actionsFor?.let { d ->
-        ModalBottomSheet(onDismissRequest = { actionsFor = null }) {
+        com.universalir.core.ui.AppBottomSheet(onDismissRequest = { actionsFor = null }) {
             Column(Modifier.padding(bottom = 16.dp).navigationBarsPadding()) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     KindBadge(d.kind, size = 40.dp)
@@ -317,7 +316,7 @@ private fun AddByIpDialog(onDismiss: () -> Unit, onAdd: suspend (ManualKind, Str
     val scope = rememberCoroutineScope()
     val valid = LanMath.isPrivateIpv4(ip.trim())
 
-    AlertDialog(
+    com.universalir.core.ui.AppAlertDialog(
         onDismissRequest = { if (!busy) onDismiss() },
         title = { Text(WifiText.addByIp) },
         text = {
@@ -436,7 +435,7 @@ private fun FoundRow(d: DiscoveredDevice, onClick: () -> Unit) {
 private fun SavedRow(d: SavedWifiDevice, onOpen: () -> Unit, onLongPress: () -> Unit) {
     val haptics = LocalHapticFeedback.current
     Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surface,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).clip(MaterialTheme.shapes.medium)
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).pressBounce().clip(MaterialTheme.shapes.medium)
             .combinedClickable(onClick = onOpen, onLongClick = { haptics.performHapticFeedback(HapticFeedbackType.LongPress); onLongPress() })) {
         Box(Modifier.padding(16.dp)) {
             val subtitle = if (d.protocol.cloud) WifiText.accountLine(d.manufacturer ?: WifiText.kind(d.kind), d.account) else subtitleOf(d.kind, d.manufacturer, d.model)

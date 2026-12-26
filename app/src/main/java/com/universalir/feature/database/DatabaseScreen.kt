@@ -18,7 +18,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ErrorOutline
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
@@ -294,7 +293,7 @@ private fun ImportDialog(fileName: String, onImport: (String, String, DeviceCate
     var model by rememberSaveable { mutableStateOf(fileName.substringBeforeLast('.')) }
     var license by rememberSaveable { mutableStateOf("") }
     var cat by rememberSaveable { mutableStateOf(DeviceCategory.TELEVISION) }
-    AlertDialog(
+    com.universalir.core.ui.AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.db_import_title)) },
         text = {
