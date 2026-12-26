@@ -44,7 +44,10 @@ class AppScreensTest {
     private fun str(id: Int) = app.getString(id)
 
     private fun seen(text: String) = rule.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
-    private fun await(text: String) = rule.waitUntil(120_000) { seen(text) }
+    private fun await(text: String) = runCatching { rule.waitUntil(60_000) { seen(text) } }.getOrElse { throw AssertionError("\"$text\" not shown. On screen: ${onScreen()}", it) }
+
+    private fun onScreen() = rule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text)).fetchSemanticsNodes()
+        .map { n -> n.config[SemanticsProperties.Text].joinToString(" ") }
     private fun tap(text: String) { await(text); rule.onAllNodesWithText(text, substring = true).onFirst().performClick(); rule.waitForIdle() }
 
     private fun shot(scenario: ActivityScenario<MainActivity>, name: String) {
