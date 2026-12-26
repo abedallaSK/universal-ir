@@ -3,6 +3,9 @@
 ## 0.2.9
 
 ### New
+- **Bluetooth remote** (Android 9+, if the phone maker allows it): the phone becomes a mouse, arrows, media remote and keyboard for Android TV, streaming boxes and computers. Nothing to install on the other device.
+- **Mouse and keyboard over Wi-Fi**: pointer for LG webOS and Samsung TVs; typing for LG, Samsung, Roku and Kodi. Number and colour keys for LG and Samsung.
+- **More Wi-Fi devices**: Sony Bravia (with a key set on the TV), Philips (non-Android), Panasonic Viera (up to about 2018), Kodi and Enigma2 satellite receivers (Dreambox, VU+ …).
 - **Accessibility page in Settings**: text size (80–200 %), bold text, high contrast, button size up to Extra large, and animations On / Fades only / Off.
 - **Search in Settings**, in English, Arabic and Hebrew, including everyday names ("font", "vibration").
 - **Screen readers**: headings, device actions, the AC temperature dial (adjust like a slider), selected modes, colour names, D-pad in your language, and move actions when arranging tiles.

@@ -106,6 +106,11 @@ class WifiControllers @Inject constructor(private val store: WifiDeviceStore) {
         WifiProtocol.SAMSUNG_TIZEN -> SamsungController(d) { t -> store.update(d.id) { it.copy(token = t) } }
         WifiProtocol.LG_WEBOS -> LgWebOsController(d) { k -> store.update(d.id) { it.copy(clientKey = k) } }
         WifiProtocol.ANDROID_TV -> AndroidTvController(d) { androidTvKeys() }
+        WifiProtocol.PHILIPS -> PhilipsController(d.ip)
+        WifiProtocol.PANASONIC -> PanasonicController(d.ip)
+        WifiProtocol.SONY -> SonyController(d.ip, d.apiKey)
+        WifiProtocol.KODI -> KodiController(d.ip, d.port.takeIf { it > 0 } ?: 9090)
+        WifiProtocol.ENIGMA2 -> Enigma2Controller(d.ip, d.port.takeIf { it > 0 } ?: 80)
         else -> null
     }
 

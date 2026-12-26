@@ -22,6 +22,10 @@ import com.universalir.core.ui.AppMotion
 import com.universalir.data.repository.ConnectionMode
 import com.universalir.domain.model.DeviceSettings
 import com.universalir.domain.model.TileSize
+import com.universalir.data.wifi.SavedWifiDevice
+import com.universalir.data.wifi.WifiDeviceKind
+import com.universalir.data.wifi.WifiDeviceStore
+import com.universalir.data.wifi.WifiProtocol
 import com.universalir.widget.widgetDeps
 import com.universalir.ir.protocol.DeviceCategory
 import kotlinx.coroutines.runBlocking
@@ -120,6 +124,25 @@ class AppScreensTest {
         rule.mainClock.autoAdvance = true
         await("Samsung Air conditioner")
         assertTrue(seen(str(R.string.app_name)))
+    }
+
+    /** The Wi-Fi remote opens without its TV (nothing listens on this address), and the Bluetooth page without Bluetooth. */
+    @Test @Config(qualifiers = "w400dp-h860dp-xhdpi")
+    fun wifiMouseAndBluetooth() {
+        runBlocking { WifiDeviceStore(app).putAll(listOf(SavedWifiDevice("lg-test", "Living room LG", WifiDeviceKind.TV_LG, WifiProtocol.LG_WEBOS, "127.0.0.1"))) }
+        launch { s ->
+            tap("Living room LG")
+            tap(str(R.string.btn_mouse))
+            rule.waitUntil(30_000) { rule.onAllNodesWithContentDescription(str(R.string.mouse_pad)).fetchSemanticsNodes().isNotEmpty() }
+            shot(s, "lg-mouse")
+            back(s); rule.waitForIdle()
+            rule.onAllNodesWithContentDescription(str(R.string.action_more)).onFirst().performClick()
+            tap(str(R.string.nav_bluetooth))
+            shot(s, "lg-bluetooth")
+            back(s)
+            await("Living room LG")
+        }
+        runBlocking { WifiDeviceStore(app).remove("lg-test") }
     }
 
     @Test @Config(qualifiers = "w400dp-h860dp-xhdpi")

@@ -73,6 +73,7 @@ object Routes {
     const val SETTINGS = "settings"
     const val ABOUT = "about"
     const val WIFI = "wifi"
+    const val BLUETOOTH = "bluetooth"
     const val WIFI_REMOTE = "wifi/{wifiId}"
 
     fun brands(category: String) = "brands/$category"
@@ -220,10 +221,12 @@ fun AppNavHost(controller: NavHostController = rememberNavController(), openDevi
                 onProtocols = { nav.navigate(Routes.protocols()) },
                 onExplorer = { nav.navigate(Routes.EXPLORER) },
                 onOnboarding = { nav.navigate(Routes.ONBOARDING) },
+                onBluetooth = { nav.navigate(Routes.BLUETOOTH) },
             )
         }
         screen(controller, Routes.ABOUT) { AboutScreen(onBack = back) }
         screen(controller, Routes.LAYOUT, listOf(navArgument("deviceId") { type = NavType.LongType })) { LayoutEditorScreen(onBack = back) }
+        screen(controller, Routes.BLUETOOTH) { com.universalir.feature.bluetooth.BluetoothRemoteScreen(onBack = back) }
         screen(controller, Routes.WIFI) { WifiDiscoveryScreen(onBack = back, onOpen = { nav.navigate(Routes.wifiRemote(it)) }) }
         screen(controller, Routes.WIFI_REMOTE, listOf(navArgument("wifiId") { type = NavType.StringType })) { WifiRemoteScreen(onBack = back) }
     }

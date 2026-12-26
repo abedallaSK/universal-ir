@@ -283,6 +283,7 @@ fun HomeScreen(nav: com.universalir.app.navigation.ScreenNav, vm: HomeViewModel 
                             androidx.compose.material3.HorizontalDivider(Modifier.padding(vertical = 4.dp))
                             listOf(
                                 Triple(R.string.fav_commands, Icons.Filled.Favorite, Routes.FAVORITES),
+                                Triple(R.string.nav_bluetooth, AppIcons.Mouse, Routes.BLUETOOTH),
                                 Triple(R.string.nav_settings, Icons.Filled.Settings, Routes.SETTINGS),
                                 Triple(R.string.nav_about, Icons.Filled.Info, Routes.ABOUT),
                             ).forEach { (label, icon, route) ->
@@ -506,6 +507,8 @@ private fun AddSheet(onPick: (String) -> Unit, onDismiss: () -> Unit) {
                 stringResource(R.string.add_ir_title), stringResource(R.string.add_ir_body)) { onPick(Routes.ADD) }
             AddOption(com.universalir.core.ui.DeviceLook(AppIcons.Wifi, com.universalir.core.ui.deviceGradients[5], "wifi", 5),
                 stringResource(R.string.nav_wifi), stringResource(R.string.add_wifi_body)) { onPick(Routes.WIFI) }
+            AddOption(com.universalir.core.ui.DeviceLook(AppIcons.Mouse, com.universalir.core.ui.deviceGradients[2], "bluetooth", 2),
+                stringResource(R.string.nav_bluetooth), stringResource(R.string.add_bluetooth_body)) { onPick(Routes.BLUETOOTH) }
             AddOption(com.universalir.core.ui.DeviceLook(AppIcons.Apps, com.universalir.core.ui.deviceGradients[1], "custom", 1),
                 stringResource(R.string.quick_custom), stringResource(R.string.add_custom_body)) { onPick(Routes.designer()) }
         }

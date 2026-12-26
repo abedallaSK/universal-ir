@@ -9,8 +9,8 @@ import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 
 /** [AC_GREE] is kept for saved data from older versions; every other air conditioner uses [AC]. */
-enum class WifiDeviceKind { TV_SAMSUNG, TV_LG, TV_ROKU, TV_ANDROID, CAST, AC_GREE, AC, OTHER;
-    val isTv get() = this == TV_SAMSUNG || this == TV_LG || this == TV_ROKU || this == TV_ANDROID
+enum class WifiDeviceKind { TV_SAMSUNG, TV_LG, TV_ROKU, TV_ANDROID, TV_SONY, TV_PHILIPS, TV_PANASONIC, KODI, ENIGMA2, CAST, AC_GREE, AC, OTHER;
+    val isTv get() = this == TV_SAMSUNG || this == TV_LG || this == TV_ROKU || this == TV_ANDROID || this == TV_SONY || this == TV_PHILIPS || this == TV_PANASONIC
     val isAc get() = this == AC_GREE || this == AC
 }
 
@@ -19,7 +19,10 @@ enum class WifiDeviceKind { TV_SAMSUNG, TV_LG, TV_ROKU, TV_ANDROID, CAST, AC_GRE
  * [cloud] protocols go through the maker's service with the user's own account instead of the LAN (no IP).
  */
 enum class WifiProtocol(val controllable: Boolean, val priority: Int, val cloud: Boolean = false) {
-    SAMSUNG_TIZEN(true, 5), LG_WEBOS(true, 5), ROKU_ECP(true, 5), ANDROID_TV(true, 5), GREE(true, 5), DAIKIN(true, 5),
+    SAMSUNG_TIZEN(true, 5), LG_WEBOS(true, 5), ROKU_ECP(true, 5), ANDROID_TV(true, 5),
+    // Below 5: when the same TV also speaks one of the protocols above, that one is the better remote.
+    PHILIPS(true, 4), PANASONIC(true, 4), SONY(true, 4), KODI(true, 3), ENIGMA2(true, 3),
+    GREE(true, 5), DAIKIN(true, 5),
     ELECTRA(true, 5, cloud = true), SENSIBO(true, 5, cloud = true), NONE(false, 0);
 
     val isAc get() = this == GREE || this == DAIKIN || this == ELECTRA || this == SENSIBO
@@ -79,7 +82,7 @@ data class SavedWifiDevice(
     val remoteId: String? = null,
     /** Cloud ACs: the account the device belongs to (phone number / "Sensibo"), shown to the user; not a secret. */
     val account: String? = null,
-    /** Sensibo API key the user created. */
+    /** Sensibo API key the user created, or the pre-shared key set on a Sony TV. */
     val apiKey: String? = null,
     /** Electra Smart long-lived token from the SMS login. */
     val cloudToken: String? = null,

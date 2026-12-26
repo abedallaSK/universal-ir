@@ -20,6 +20,12 @@ object WifiText {
     val scanning get() = t("Scanning your network…", "جارٍ فحص الشبكة…", "סורק את הרשת…")
     val scanningHint get() = t("Looking for TVs and air conditioners", "نبحث عن أجهزة التلفاز والمكيّفات", "מחפש טלוויזיות ומזגנים")
     val scanAgain get() = t("Scan again", "فحص مجدداً", "סרוק שוב")
+    val pskTitle get() = t("Enter the TV's key", "أدخل مفتاح التلفاز", "הזן את המפתח של הטלוויזיה")
+    val pskBody get() = t(
+        "On the TV open Settings › Network › Home network › IP control. Set authentication to \"Normal and Pre-Shared Key\", choose a key, and type the same key here.",
+        "في التلفاز افتح الإعدادات › الشبكة › الشبكة المنزلية › التحكم عبر IP. اختر المصادقة \"Normal and Pre-Shared Key\"، وضع مفتاحًا من اختيارك، ثم اكتب نفس المفتاح هنا.",
+        "בטלוויזיה פתח הגדרות › רשת › רשת ביתית › בקרת IP. בחר אימות \"Normal and Pre-Shared Key\", קבע מפתח, והקלד כאן את אותו מפתח.")
+    val pskLabel get() = t("Pre-shared key", "المفتاح", "מפתח")
     val saved get() = t("Saved Wi-Fi devices", "أجهزة Wi-Fi المحفوظة", "מכשירי Wi-Fi שמורים")
     val found get() = t("Found on this network", "تم العثور عليها في هذه الشبكة", "נמצאו ברשת הזו")
     val noneTitle get() = t("No devices found", "لم يتم العثور على أجهزة", "לא נמצאו מכשירים")
@@ -96,6 +102,11 @@ object WifiText {
         WifiDeviceKind.TV_LG -> t("LG TV", "تلفاز إل جي", "טלוויזיית LG")
         WifiDeviceKind.TV_ROKU -> "Roku"
         WifiDeviceKind.TV_ANDROID -> t("Android TV", "تلفاز أندرويد", "Android TV")
+        WifiDeviceKind.TV_SONY -> t("Sony TV", "تلفاز سوني", "טלוויזיית סוני")
+        WifiDeviceKind.TV_PHILIPS -> t("Philips TV", "تلفاز فيليبس", "טלוויזיית פיליפס")
+        WifiDeviceKind.TV_PANASONIC -> t("Panasonic TV", "تلفاز باناسونيك", "טלוויזיית פנסוניק")
+        WifiDeviceKind.KODI -> "Kodi"
+        WifiDeviceKind.ENIGMA2 -> t("Satellite receiver (Enigma2)", "رسيفر (Enigma2)", "ממיר לוויין (Enigma2)")
         WifiDeviceKind.CAST -> "Chromecast / Cast"
         WifiDeviceKind.AC_GREE, WifiDeviceKind.AC -> t("Air conditioner", "مكيّف", "מזגן")
         WifiDeviceKind.OTHER -> t("Device", "جهاز", "מכשיר")
