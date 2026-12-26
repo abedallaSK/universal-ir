@@ -19,6 +19,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.universalir.core.ui.AppMotion
+import com.universalir.data.repository.ConnectionMode
 import com.universalir.domain.model.DeviceSettings
 import com.universalir.domain.model.TileSize
 import com.universalir.widget.widgetDeps
@@ -67,6 +68,7 @@ class AppScreensTest {
             deps.settings().setOnboardingDone(true)
             // Each test starts with an empty database, but the settings store outlives it.
             deps.settings().setCatalogSeedVersion(0)
+            deps.settings().setConnectionMode(ConnectionMode.BOTH) // the JVM has no infrared emitter
             deps.settings().setTextScale(textScale)
             deps.settings().setHighContrast(contrast)
         }
