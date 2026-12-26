@@ -69,7 +69,7 @@ class AppScreensTest {
             await(str(R.string.app_name))
             runBlocking {
                 deps.devices().addDevice("Samsung Air conditioner", DeviceCategory.AIR_CONDITIONER, "Samsung", null, "smartir-climate-1400", settings = DeviceSettings(tileSize = TileSize.WIDE))
-                deps.devices().addDevice("Samsung Television", DeviceCategory.TV, "Samsung", null, "smartir-climate-1400")
+                deps.devices().addDevice("Samsung Television", DeviceCategory.TELEVISION, "Samsung", null, "smartir-climate-1400")
             }
             await("Samsung Air conditioner")
             test(s)
