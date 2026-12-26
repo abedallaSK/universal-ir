@@ -3,8 +3,6 @@ package com.universalir.app.navigation
 import android.net.Uri
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -15,6 +13,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.universalir.core.ui.pageEnter
+import com.universalir.core.ui.pageExit
 import com.universalir.feature.about.AboutScreen
 import com.universalir.feature.acremote.AcRemoteScreen
 import com.universalir.feature.codeexplorer.CodeExplorerScreen
@@ -85,6 +85,8 @@ object Routes {
     fun protocols(protocolId: String? = null) = "protocols" + (protocolId?.let { "?protocolId=${Uri.encode(it)}" } ?: "")
 }
 
+private val passThrough = setOf(Routes.STARTUP, Routes.REMOTE)
+
 @Composable
 fun AppNavHost(nav: NavHostController = rememberNavController(), openDevice: Long? = null, onDeviceOpened: () -> Unit = {}) {
     val back: () -> Unit = { nav.popBackStack() }
@@ -100,10 +102,11 @@ fun AppNavHost(nav: NavHostController = rememberNavController(), openDevice: Lon
     NavHost(
         navController = nav,
         startDestination = Routes.STARTUP,
-        enterTransition = { fadeIn() + slideInHorizontally { it / 12 } },
-        exitTransition = { fadeOut() },
-        popEnterTransition = { fadeIn() },
-        popExitTransition = { fadeOut() + slideOutHorizontally { it / 12 } },
+        // Startup and the remote router only pass through to the next screen, so leaving them just fades.
+        enterTransition = { if (initialState.destination.route in passThrough) fadeIn() else pageEnter(forward = true) },
+        exitTransition = { if (initialState.destination.route in passThrough) fadeOut() else pageExit(forward = true) },
+        popEnterTransition = { pageEnter(forward = false) },
+        popExitTransition = { pageExit(forward = false) },
     ) {
         composable(Routes.STARTUP) {
             StartupScreen(onReady = { onboarding ->

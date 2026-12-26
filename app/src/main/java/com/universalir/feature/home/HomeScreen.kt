@@ -3,6 +3,7 @@ package com.universalir.feature.home
 import androidx.compose.foundation.background
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.border
@@ -57,7 +58,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedTextField
@@ -91,6 +91,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.NavController
 import com.universalir.R
+import com.universalir.core.ui.pressBounce
+import com.universalir.core.ui.pageChange
 import com.universalir.app.navigation.Routes
 import com.universalir.core.ir.HardwareStatus
 import com.universalir.core.ir.IrTransmitter
@@ -211,7 +213,9 @@ fun HomeScreen(nav: NavController, vm: HomeViewModel = hiltViewModel()) {
     ) { padding ->
         val all = devices
         val shownAll = all.orEmpty().filter { it.settings().showOnHome }
-        if (arranging) {
+        // Edit mode slides in over the home page and back.
+        AnimatedContent(arranging, transitionSpec = { pageChange(forward = targetState) }, label = "homeEdit") { editing ->
+        if (editing) {
             val all = all.orEmpty()
             Column(Modifier.fillMaxSize().padding(padding)) {
                 Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -226,8 +230,9 @@ fun HomeScreen(nav: NavController, vm: HomeViewModel = hiltViewModel()) {
                         androidx.compose.material3.Tab(editTab == i, { editTab = i }, text = { Text(stringResource(t), maxLines = 1) })
                     }
                 }
-                if (editTab == 1) { LookEditor(settings, vm); return@Column }
-                if (editTab == 2) { com.universalir.feature.rooms.RoomsContent(onOpenRoom = { nav.navigate(Routes.room(it)) }, Modifier.fillMaxSize()); return@Column }
+                AnimatedContent(editTab, transitionSpec = { pageChange(forward = targetState > initialState) }, label = "homeTab") { tab -> Column(Modifier.fillMaxSize()) {
+                if (tab == 1) { LookEditor(settings, vm); return@Column }
+                if (tab == 2) { com.universalir.feature.rooms.RoomsContent(onOpenRoom = { nav.navigate(Routes.room(it)) }, Modifier.fillMaxSize()); return@Column }
                 // How-to as icon chips instead of a sentence.
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 10.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -240,8 +245,9 @@ fun HomeScreen(nav: NavController, vm: HomeViewModel = hiltViewModel()) {
                         vm.setLook(d.id, lk.iconKey, lk.colorIndex, st.tileSize.next()) },
                     onHide = { d -> vm.setShowOnHome(d.id, false) },
                     hidden = all.filter { !it.settings().showOnHome }, onShow = { d -> vm.setShowOnHome(d.id, true) })
+                } }
             }
-            return@Scaffold
+            return@AnimatedContent
         }
         val list = settings.homeLayout == HomeLayout.LIST
         val titleYours = stringResource(R.string.home_your_devices)
@@ -314,7 +320,7 @@ fun HomeScreen(nav: NavController, vm: HomeViewModel = hiltViewModel()) {
                     Text(stringResource(R.string.home_no_results), Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 items(hits, key = { "c${it.modelId}" }, span = { GridItemSpan(maxLineSpan) }) { hit ->
-                    Surface(onClick = { nav.navigate(Routes.models(hit.deviceType, hit.brandId)) }, shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surface) {
+                    Surface(onClick = { nav.navigate(Routes.models(hit.deviceType, hit.brandId)) }, modifier = Modifier.pressBounce(), shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surface) {
                         Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(categoryIcon(categoryOf(hit.deviceType)), null, tint = MaterialTheme.colorScheme.primary)
                             Spacer(Modifier.width(12.dp))
@@ -386,6 +392,7 @@ fun HomeScreen(nav: NavController, vm: HomeViewModel = hiltViewModel()) {
             }
             if (wifi.isNotEmpty() && (filter == "all" || filter == "wifi")) wifiSection(wifi, title = titleWifi, onOpen = wifiOpen, onLong = { wifiSelected = it })
         }
+        }
     }
     selected?.let { d ->
         val live = devices?.firstOrNull { it.id == d.id } ?: return@let
@@ -443,7 +450,7 @@ private fun HomeFilters(selected: String, hasFavorites: Boolean, hasWifi: Boolea
 
 @Composable
 private fun QuickChip(d: SavedDeviceEntity, onClick: () -> Unit) {
-    Surface(onClick = onClick, shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surface) {
+    Surface(onClick = onClick, modifier = Modifier.pressBounce(), shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surface) {
         Row(Modifier.padding(start = 6.dp, end = 14.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             DeviceAvatar(d.look(), size = 30.dp)
             Spacer(Modifier.width(8.dp))
@@ -487,7 +494,7 @@ private fun SwitchLine(label: String, checked: Boolean, onChange: (Boolean) -> U
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AddSheet(onPick: (String) -> Unit, onDismiss: () -> Unit) {
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    com.universalir.core.ui.AppBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.navigationBarsPadding().padding(horizontal = 16.dp).padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(stringResource(R.string.action_add), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp))
             AddOption(com.universalir.core.ui.DeviceLook(AppIcons.Remote, com.universalir.core.ui.deviceGradients[0], "ir", 0),
@@ -502,7 +509,7 @@ private fun AddSheet(onPick: (String) -> Unit, onDismiss: () -> Unit) {
 
 @Composable
 private fun AddOption(look: com.universalir.core.ui.DeviceLook, title: String, body: String, onClick: () -> Unit) {
-    Surface(onClick = onClick, shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
+    Surface(onClick = onClick, shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.pressBounce().fillMaxWidth()) {
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
             DeviceAvatar(look, size = 48.dp)
             Spacer(Modifier.width(14.dp))
@@ -528,7 +535,7 @@ private fun androidx.compose.foundation.lazy.grid.LazyGridScope.wifiSection(
 private fun WifiTile(d: com.universalir.data.wifi.SavedWifiDevice, onClick: () -> Unit, onLongClick: () -> Unit) {
     val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surface,
-        modifier = Modifier.heightIn(min = 150.dp).clip(MaterialTheme.shapes.large)
+        modifier = Modifier.pressBounce().heightIn(min = 150.dp).clip(MaterialTheme.shapes.large)
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f), MaterialTheme.shapes.large)
             .combinedClickable(onClick = onClick, onLongClick = { haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress); onLongClick() })) {
         Column(Modifier.fillMaxSize().padding(16.dp)) {
@@ -554,7 +561,7 @@ private fun WifiDeviceSheet(d: com.universalir.data.wifi.SavedWifiDevice, onOpen
         1 -> com.universalir.core.ui.TextInputDialog(stringResource(R.string.action_rename), d.name, stringResource(R.string.field_name), onRename, onDismiss)
         2 -> com.universalir.core.ui.ConfirmDialog(stringResource(R.string.devices_delete_title), stringResource(R.string.devices_delete_body, d.name),
             stringResource(R.string.action_delete), onRemove, onDismiss, destructive = true)
-        else -> ModalBottomSheet(onDismissRequest = onDismiss) {
+        else -> com.universalir.core.ui.AppBottomSheet(onDismissRequest = onDismiss) {
             Column(Modifier.navigationBarsPadding().padding(bottom = 12.dp)) {
                 Row(Modifier.padding(horizontal = 20.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     com.universalir.feature.wifi.KindBadge(d.kind, 52.dp)

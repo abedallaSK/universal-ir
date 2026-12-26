@@ -26,7 +26,6 @@ import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Send
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -301,7 +300,7 @@ fun CustomRemoteDesignerScreen(onDone: (Long) -> Unit, onBack: () -> Unit, vm: D
 private fun EditButtonDialog(b: DesignerButton, onSave: (String, String) -> Unit, onDismiss: () -> Unit) {
     var label by rememberSaveable { mutableStateOf(b.label) }
     var icon by rememberSaveable { mutableStateOf(b.icon) }
-    AlertDialog(onDismissRequest = onDismiss, title = { Text(stringResource(R.string.designer_edit_button)) }, text = {
+    com.universalir.core.ui.AppAlertDialog(onDismissRequest = onDismiss, title = { Text(stringResource(R.string.designer_edit_button)) }, text = {
         Column {
             OutlinedTextField(label, { label = it }, label = { Text(stringResource(R.string.designer_label)) }, singleLine = true)
             Spacer(Modifier.height(8.dp))
@@ -338,7 +337,7 @@ private fun AddButtonDialog(vm: DesignerViewModel, onDismiss: () -> Unit) {
     val devices by vm.savedDevices.collectAsStateWithLifecycle()
     val sourceCommands by vm.sourceCommands.collectAsStateWithLifecycle()
 
-    AlertDialog(
+    com.universalir.core.ui.AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.designer_add_button)) },
         text = {

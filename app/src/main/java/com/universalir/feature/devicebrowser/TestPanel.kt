@@ -46,6 +46,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.universalir.R
+import com.universalir.core.ui.pressBounce
 import com.universalir.core.theme.LocalStatusColors
 import com.universalir.core.ui.AppIcons
 import com.universalir.core.ui.describeOutcome
@@ -70,7 +71,7 @@ fun TestPanel(
         Box(Modifier.size(132.dp), contentAlignment = Alignment.Center) {
             if (sending) SendingRing()
             Box(
-                Modifier.size(104.dp).clip(CircleShape)
+                Modifier.pressBounce(0.92f).size(104.dp).clip(CircleShape)
                     .background(if (canSend) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
                     .clickable(enabled = canSend && !sending, role = Role.Button, onClick = onSend)
                     .semantics { contentDescription = sendLabel },

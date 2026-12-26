@@ -33,7 +33,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -99,7 +98,12 @@ fun AppScaffold(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                title = {
+                    androidx.compose.animation.AnimatedContent(title, transitionSpec = { androidx.compose.animation.ContentTransform(
+                        androidx.compose.animation.fadeIn(), androidx.compose.animation.fadeOut(), sizeTransform = null) }, label = "title") {
+                        Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                },
                 navigationIcon = {
                     if (onBack != null) {
                         IconButton(onClick = onBack) {
@@ -131,7 +135,7 @@ fun SectionHeader(text: String, modifier: Modifier = Modifier, trailing: @Compos
 fun AppCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
     val shape = MaterialTheme.shapes.medium
     if (onClick != null) {
-        Surface(onClick = onClick, modifier = modifier, shape = shape, color = MaterialTheme.colorScheme.surface, tonalElevation = 0.dp) {
+        Surface(onClick = onClick, modifier = modifier.pressBounce(), shape = shape, color = MaterialTheme.colorScheme.surface, tonalElevation = 0.dp) {
             Column(Modifier.padding(16.dp), content = content)
         }
     } else {
@@ -295,7 +299,7 @@ fun RemoteButton(
 
 @Composable
 fun ConfirmDialog(title: String, message: String, confirmLabel: String, onConfirm: () -> Unit, onDismiss: () -> Unit, destructive: Boolean = false) {
-    AlertDialog(
+    com.universalir.core.ui.AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = { Text(message) },
@@ -314,7 +318,7 @@ fun TextInputDialog(title: String, initial: String, label: String, onConfirm: (S
     var text by remember { mutableStateOf(TextFieldValue(initial, TextRange(initial.length))) }
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
-    AlertDialog(
+    com.universalir.core.ui.AppAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = { OutlinedTextField(text, { text = it }, label = { Text(label) }, singleLine = true, modifier = Modifier.fillMaxWidth().focusRequester(focus)) },

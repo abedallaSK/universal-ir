@@ -18,7 +18,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -162,7 +161,7 @@ fun AddAcAccountSheet(onDismiss: () -> Unit, onAdded: (Int) -> Unit, vm: WifiAcc
     LaunchedEffect(Unit) { vm.reset() }
     LaunchedEffect(ui.addedCount) { ui.addedCount?.let { onAdded(it); vm.reset() } }
 
-    ModalBottomSheet(onDismissRequest = { vm.reset(); onDismiss() }, sheetState = sheet) {
+    com.universalir.core.ui.AppBottomSheet(onDismissRequest = { vm.reset(); onDismiss() }, sheetState = sheet) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp).navigationBarsPadding()) {
             Text(WifiText.addByAccount, style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.height(12.dp))

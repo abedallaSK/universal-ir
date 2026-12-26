@@ -55,7 +55,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
@@ -579,7 +578,7 @@ private fun KeyEditorSheet(
 ) {
     var b by remember { mutableStateOf(initial) }
     var picking by remember { mutableStateOf(false) }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    com.universalir.core.ui.AppBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         if (picking) {
             CommandPicker(commands, b.commandName) { cmd ->
                 // A new action brings its own label and icon unless the user already customised them.
@@ -588,7 +587,7 @@ private fun KeyEditorSheet(
                     icon = if (b.icon == suggestIcon(b.commandName)) suggestIcon(cmd.name) else b.icon)
                 picking = false
             }
-            return@ModalBottomSheet
+            return@AppBottomSheet
         }
         Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -749,7 +748,7 @@ private fun ProfilesSheet(
     onLoad: (com.universalir.domain.model.LayoutProfile) -> Unit, onDelete: (com.universalir.domain.model.LayoutProfile) -> Unit, onDismiss: () -> Unit,
 ) {
     var name by remember { mutableStateOf("") }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    com.universalir.core.ui.AppBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 16.dp)) {
             Text(stringResource(R.string.profiles_title), style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.height(12.dp))

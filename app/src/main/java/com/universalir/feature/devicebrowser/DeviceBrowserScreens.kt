@@ -28,7 +28,6 @@ import androidx.compose.material.icons.filled.FileOpen
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
@@ -57,6 +56,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.universalir.R
+import com.universalir.core.ui.pressBounce
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.material.icons.filled.Search
@@ -134,7 +134,7 @@ fun AddDeviceScreen(onCategory: (DeviceCategory) -> Unit, onCustom: () -> Unit, 
 
 @Composable
 private fun AddTile(look: com.universalir.core.ui.DeviceLook, label: String, onClick: () -> Unit) {
-    Surface(onClick = onClick, shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surface) {
+    Surface(onClick = onClick, modifier = Modifier.pressBounce(), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surface) {
         Column(Modifier.padding(vertical = 22.dp, horizontal = 12.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             com.universalir.core.ui.DeviceAvatar(look, size = 60.dp)
             Spacer(Modifier.height(12.dp))
@@ -527,7 +527,7 @@ fun TrialDialog(
     onSend: () -> Unit, onYes: () -> Unit, onNo: () -> Unit, onTurnOff: () -> Unit, onClose: () -> Unit,
     onPickKey: (String) -> Unit = {},
 ) {
-    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onClose,
+    com.universalir.core.ui.AppBottomSheet(onDismissRequest = onClose,
         sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 24.dp)) {
             Text(stringResource(R.string.trial_title), style = MaterialTheme.typography.titleLarge)
@@ -562,7 +562,7 @@ fun TrialDialog(
 
 @Composable
 fun UnverifiedWarning(s: CodeSetSummary, onContinue: () -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
+    com.universalir.core.ui.AppAlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(Icons.Filled.Warning, null, tint = LocalStatusColors.current.warning) },
         title = { Text(stringResource(R.string.unverified_title)) },
@@ -587,7 +587,7 @@ fun SaveDeviceDialog(
 ) {
     var name by rememberSaveable { mutableStateOf(defaultName) }
     var room by rememberSaveable { mutableStateOf<Long?>(null) }
-    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismiss,
+    com.universalir.core.ui.AppBottomSheet(onDismissRequest = onDismiss,
         sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(horizontal = 24.dp).padding(bottom = 20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

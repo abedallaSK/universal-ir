@@ -45,6 +45,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.universalir.R
+import com.universalir.core.ui.pressBounce
 import com.universalir.core.theme.LocalStatusColors
 import com.universalir.core.ui.AppIcons
 import com.universalir.core.ui.AppScaffold
@@ -142,7 +143,7 @@ fun DeviceRow(d: SavedDeviceEntity, rooms: List<RoomEntity>, onClick: () -> Unit
     val settings = remember(d.customSettings) { d.settings() }
     val cat = categoryOf(d.category)
     Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surface,
-        modifier = modifier.combinedClickable(onClick = onClick, onLongClick = { haptics.performHapticFeedback(HapticFeedbackType.LongPress); onLongClick() })) {
+        modifier = modifier.pressBounce().combinedClickable(onClick = onClick, onLongClick = { haptics.performHapticFeedback(HapticFeedbackType.LongPress); onLongClick() })) {
         Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             DeviceAvatar(lookOf(cat, settings), size = 46.dp)
             Spacer(Modifier.width(14.dp))

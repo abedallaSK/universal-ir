@@ -34,7 +34,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
@@ -59,6 +58,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.os.LocaleListCompat
 import com.universalir.R
+import com.universalir.core.ui.pressBounce
 import com.universalir.core.ui.AppIcons
 import com.universalir.data.repository.AccentTheme
 import com.universalir.domain.model.TextNormalizer
@@ -94,7 +94,7 @@ fun setAppLanguage(tag: String) {
 fun LanguageSheet(onDismiss: () -> Unit) {
     val current = currentAppLanguage()
     var query by remember { mutableStateOf("") }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    com.universalir.core.ui.AppBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.navigationBarsPadding().padding(horizontal = 16.dp).padding(bottom = 12.dp)) {
             Text(stringResource(R.string.set_language), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp))
             Spacer(Modifier.height(8.dp))
@@ -123,7 +123,7 @@ private fun LanguageRow(title: String, subtitle: String?, badge: String, selecte
     Surface(
         onClick = onClick, shape = MaterialTheme.shapes.large,
         color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
-        border = if (selected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null, modifier = Modifier.fillMaxWidth(),
+        border = if (selected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null, modifier = Modifier.pressBounce().fillMaxWidth(),
     ) {
         Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(40.dp).clip(CircleShape).background(if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest),
@@ -172,7 +172,7 @@ fun AccentPicker(selected: AccentTheme, custom: Long, onPick: (AccentTheme) -> U
 @Composable
 private fun Swatch(brush: Brush, selected: Boolean, icon: androidx.compose.ui.graphics.vector.ImageVector?, onClick: () -> Unit) {
     Box(
-        Modifier.size(44.dp).clip(CircleShape).background(brush)
+        Modifier.pressBounce(0.86f).size(44.dp).clip(CircleShape).background(brush)
             .border(if (selected) 3.dp else 0.dp, MaterialTheme.colorScheme.onSurface, CircleShape).clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
@@ -201,7 +201,7 @@ fun ColorPickerSheet(initial: Long, onSave: (Long) -> Unit, onDismiss: () -> Uni
     var value by remember { mutableFloatStateOf(hsv[2].coerceAtLeast(0.35f)) }
     val color = Color.hsv(hue, sat, value)
     val onColor = if (color.luminance() > 0.5f) Color(0xFF101418) else Color.White
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    com.universalir.core.ui.AppBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 16.dp)) {
             Text(stringResource(R.string.color_custom), style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.height(16.dp))
@@ -229,7 +229,7 @@ fun ColorPickerSheet(initial: Long, onSave: (Long) -> Unit, onDismiss: () -> Uni
             FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 paletteColors.forEach { argb ->
                     val c = Color(argb)
-                    Box(Modifier.size(36.dp).clip(CircleShape).background(c).clickable {
+                    Box(Modifier.pressBounce(0.86f).size(36.dp).clip(CircleShape).background(c).clickable {
                         val f = FloatArray(3); android.graphics.Color.colorToHSV(argb.toInt(), f); hue = f[0]; sat = f[1]; value = f[2]
                     })
                 }

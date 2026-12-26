@@ -36,7 +36,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -113,7 +112,7 @@ fun DeviceActionsHost(
     val look = lookOf(categoryOf(device.category), settings)
     val copySuffix = stringResource(R.string.devices_copy_suffix)
     when (step) {
-        Step.MENU -> ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        Step.MENU -> com.universalir.core.ui.AppBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
             Column(Modifier.navigationBarsPadding().padding(bottom = 12.dp)) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     DeviceAvatar(look, size = 56.dp)
@@ -172,7 +171,7 @@ private fun AppearanceSheet(device: SavedDeviceEntity, settings: DeviceSettings,
     var color by remember { mutableIntStateOf(initial.colorIndex) }
     var size by remember { mutableStateOf(settings.tileSize) }
     val preview = initial.copy(icon = deviceIconChoices.getValue(icon), gradient = deviceGradients[color], iconKey = icon, colorIndex = color)
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    com.universalir.core.ui.AppBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 16.dp)) {
             Text(stringResource(R.string.device_look), style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.height(16.dp))
