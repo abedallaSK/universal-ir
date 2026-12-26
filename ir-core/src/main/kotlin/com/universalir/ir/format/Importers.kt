@@ -4,6 +4,7 @@ import com.universalir.ir.core.PatternValidator
 import com.universalir.ir.core.TimingBuilder
 import com.universalir.ir.protocol.DeviceCategory
 import com.universalir.ir.protocol.consumer.ConsumerProtocols
+import com.universalir.ir.protocol.consumer.Kaseikyo
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -158,14 +159,38 @@ object IrdbCsvImporter {
                 if (subdevice < 0 || subdevice == (device xor 0xFF)) Triple("NEC", device, function)
                 else Triple("NECext", device or (subdevice shl 8), function or ((function xor 0xFF) shl 8))
             "NECX1", "NECX2" ->
-                if (subdevice < 0 || subdevice == device) Triple("Samsung32", device, function) else null
+                if (subdevice < 0 || subdevice == device) Triple("Samsung32", device, function)
+                else Triple("SamsungExt", device or (subdevice shl 8), function)
             "SONY12" -> Triple("SIRC", device, function)
             "SONY15" -> Triple("SIRC15", device, function)
             "SONY20" -> Triple("SIRC20", device or ((if (subdevice < 0) 0 else subdevice) shl 5), function)
             "RC5" -> if (function < 64) Triple("RC5", device, function) else Triple("RC5X", device, function)
             "RC6" -> Triple("RC6", device, function)
+            "JVC", "JVC{2}" -> Triple("JVC", device, function)
+            "PIONEER" -> if (subdevice < 0 || subdevice == (device xor 0xFF)) Triple("Pioneer", device, function) else null
+            "AIWA" -> if (subdevice in 0..31) Triple("NEC42", device or (subdevice shl 8), function) else null
+            "MITSUBISHI" -> Triple("Mitsubishi", device, function)
+            "SHARP", "SHARP{1}" -> Triple("Sharp", device, function)
+            "DENON", "DENON{1}" -> Triple("Denon", device, function)
+            "G.I.CABLE" -> Triple("GICable", device, function)
+            "RCA" -> rca("RCA", device, function)
+            "RCA-38" -> rca("RCA38", device, function)
+            "PANASONIC" -> kaseikyo(2, 32, device, subdevice, function)
+            "JVC-48" -> kaseikyo(3, 1, device, subdevice, function)
+            // Denon-K: 4-bit device and subdevice, 12-bit function.
+            "DENON-K" -> if (device in 0..15 && subdevice in 0..15 && function in 0..4095) {
+                kaseikyo(84, 50, device shl 4, subdevice or ((function and 0xF) shl 4), function shr 4)
+            } else null
             else -> null
         }
+
+    private fun kaseikyo(v1: Long, v2: Long, b2: Long, b3: Long, b4: Long): Triple<String, Long, Long>? =
+        Kaseikyo.fromBytes(v1, v2, b2, b3, b4)?.let { Triple("Kaseikyo", it.first, it.second) }
+
+    /** IRDB counts RCA bits MSB first; this app stores them in sending order. */
+    private fun rca(id: String, device: Long, function: Long): Triple<String, Long, Long>? =
+        if (device !in 0..15 || function !in 0..255) null
+        else Triple(id, java.lang.Long.reverse(device) ushr 60, java.lang.Long.reverse(function) ushr 56)
 
     private fun parseCsvLine(line: String): List<String> {
         val out = mutableListOf<String>()

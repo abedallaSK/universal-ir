@@ -35,7 +35,7 @@ import subprocess
 import sys
 
 # Bump when catalogue content changes; CatalogSeeder re-seeds when this (or its own logic) changes.
-CATALOG_VERSION = 13
+CATALOG_VERSION = 14
 
 # Importer / validator limits (ir-core Importers.kt and PatternValidator.kt).
 MAX_FILE_CHARS = 2_000_000
@@ -89,6 +89,12 @@ FUJICOM_EVIDENCE = (
     "universal-remote code lists only give vendor setup numbers). Fujicom sells budget Android TVs (e.g. FJ-65F "
     "with Android 9, FJ-43ZX650 with Android 11) on unnamed Chinese boards, so this Android-TV remote of another "
     "brand is offered for the code wizard to try. Not tested on a Fujicom TV."
+)
+# Fujicom also sells webOS TVs (FJ-43UIL900, FJ-50UIL900, FJ-65UIL800, FJ-50UILQ950...), so LG's remote is a candidate too.
+FUJICOM_WEBOS_EVIDENCE = (
+    "UNVERIFIED candidate for Fujicom. No Fujicom remote capture or code table was found. Israeli shops list several "
+    "Fujicom TVs with webOS (e.g. FJ-43UIL900, FJ-50UIL900, FJ-65UIL800, FJ-50UILQ950), the system made by LG, so LG's "
+    "remote is offered for the code wizard to try. Not tested on a Fujicom TV."
 )
 
 SMARTIR_FORKS = {
@@ -331,8 +337,10 @@ TV_REMOTES = [
             ('rew', 'Rewind', 'NEC', 0x04, 0x8F), ('record', 'Record', 'NEC', 0x04, 0xBD), ('subtitle', 'Subtitles', 'NEC', 0x04, 0x39),
             ('audio', 'Audio', 'NEC', 0x04, 0x0A), ('aspect', 'Picture size', 'NEC', 0x04, 0x79), ('sleep', 'Sleep', 'NEC', 0x04, 0x0E),
             ('last', 'Q.View', 'NEC', 0x04, 0x1A), ('text', 'Teletext', 'NEC', 0x04, 0x20),
+            ('hdmi1', 'HDMI 1', 'NEC', 0x04, 0xCE), ('hdmi2', 'HDMI 2', 'NEC', 0x04, 0xCC), ('hdmi3', 'HDMI 3', 'NEC', 0x04, 0xE9),
+            ('hdmi4', 'HDMI 4', 'NEC', 0x04, 0xDA),
         ],
-        "evidence": 'Every key is agreed by at least two independent remote captures (identical copies counted once) and outvotes any other value at least 2:1: 34 Flipper-IRDB file(s) and 13 probonopd/irdb file(s). Keys without that agreement are left out.',
+        "evidence": 'Every key is agreed by at least two independent remote captures (identical copies counted once) and outvotes any other value at least 2:1: 34 Flipper-IRDB file(s) and 13 probonopd/irdb file(s). Keys without that agreement are left out. Exception: HDMI 1-4, from the IR code list in LG owner manuals (e.g. 50PM6700) and one capture.',
         "sources": 'Flipper-IRDB d126fb1 captures (34 files); probonopd/irdb 11aa5eb codes/LG (13 files) (factual values only, files not bundled)',
         "support": 'power 44*, power_on 2*, power_off 2*, input 36*, mute 41*, vol_up 43*, vol_down 38*, ch_up 37*, ch_down 33*, up 35*, down 34*, left 34*, right 34*, ok 38*, back 29*, exit 23*, home 16*, settings 18*, q_menu 10*, info 21*, guide 15*, netflix 11, prime_video 11, disney_plus 3, digit_0 34*, digit_1 33*, digit_2 33*, digit_3 33*, digit_4 33*, digit_5 34*, digit_6 34*, digit_7 33*, digit_8 33*, digit_9 34*, red 19*, green 18*, yellow 18*, blue 18*, play 21*, pause 21*, stop 16*, ff 14*, rew 11*, record 4*, subtitle 16*, audio 4*, aspect 9*, sleep 8*, last 11*, text 12*',
     },
@@ -1139,7 +1147,11 @@ def add_flipper(src, out, entries):
 
 
 def add_fujicom_candidates(entries):
-    """One unverified Fujicom entry per Generic Android TV set (same asset, its own id and evidence)."""
+    """Unverified Fujicom entries: LG's full remote (webOS models) and one per Generic Android TV set (same assets, own ids)."""
+    lg = next(e for e in entries if e["id"] == "fullremote-lg-tv")
+    entries.append({**{k: v for k, v in lg.items() if k != "extraBrands"}, "id": "fujicom-candidate-" + lg["id"], "brand": FUJICOM_BRAND,
+                    "models": ["webOS TV - try LG remote (unverified)"], "title": "Unverified: LG remote (webOS models)",
+                    "evidence": FUJICOM_WEBOS_EVIDENCE})
     for e in [e for e in entries if GENERIC_ANDROID_TV_BRAND in e.get("extraBrands", [])]:
         candidate = {k: v for k, v in e.items() if k != "extraBrands"}
         candidate.update({

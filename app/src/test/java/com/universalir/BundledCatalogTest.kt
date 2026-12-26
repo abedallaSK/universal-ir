@@ -63,15 +63,17 @@ class BundledCatalogTest {
     }
 
     @Test
-    fun fujicomCandidatesAreUnverifiedCopiesOfGenericAndroidTvSets() {
+    fun fujicomCandidatesAreUnverifiedCopiesOfAndroidTvAndLgSets() {
         val androidTv = catalog.entries.filter { "Generic Android TV" in it.extraBrands }
         assertTrue(androidTv.size >= 5)
         val fujicom = catalog.entries.filter { it.brand == "Fujicom" }
-        assertEquals(androidTv.size, fujicom.size)
+        val lg = catalog.entries.single { it.id == "fullremote-lg-tv" }
+        assertEquals(androidTv.size + 1, fujicom.size)
+        assertEquals(1, fujicom.count { it.asset == lg.asset })
         for (e in fujicom) {
             assertEquals(DeviceCategory.TELEVISION.name, e.category)
             assertTrue(e.id, e.evidence!!.startsWith("UNVERIFIED"))
-            assertTrue(e.id, androidTv.any { it.asset == e.asset })
+            assertTrue(e.id, (androidTv + lg).any { it.asset == e.asset })
             assertNotNull(e.id, load(e.id).codeSet)
         }
         val edison = load(androidTv.single { it.format == "flipper_ir" }.id).codeSet!!
@@ -183,6 +185,32 @@ class BundledCatalogTest {
         assertEquals(0x04L, cmd(lg, CommandNames.POWER).address); assertEquals(0x08L, cmd(lg, CommandNames.POWER).command)
         assertEquals(0x44L, cmd(lg, CommandNames.OK).command); assertEquals(0x56L, cmd(lg, CommandNames.NETFLIX).command)
         assertEquals(0x7CL, cmd(lg, CommandNames.HOME).command); assertEquals(0x28L, cmd(lg, CommandNames.BACK).command)
+    }
+
+    @Test
+    fun lgFullRemoteHasHdmiKeys() {
+        val lg = load("fullremote-lg-tv").codeSet!!
+        for ((name, code) in listOf("hdmi1" to 0xCEL, "hdmi2" to 0xCCL, "hdmi3" to 0xE9L, "hdmi4" to 0xDAL)) {
+            val c = lg.commands.single { it.name == name }
+            assertEquals(0x04L, c.address); assertEquals(code, c.command)
+        }
+    }
+
+    @Test
+    fun moreRemotesLoadWithoutRejectionsAndEncode() {
+        val more = catalog.entries.filter { it.id.startsWith("more-") }
+        assertTrue(more.size >= 1000)
+        for (e in more) {
+            assertEquals(e.id, "Factual protocol values", e.license)
+            val report = load(e.id)
+            val set = report.codeSet!!
+            assertEquals(e.id, 0, report.rejected.size)
+            assertEquals(e.id, DeviceCategory.valueOf(e.category), set.category)
+            assertEquals(e.id, set.commands.size, set.commands.map { it.name }.toSet().size)
+            set.commands.forEach { assertTrue("${e.id}/${it.name}", CanonicalRenderer.render(it) is EncodeResult.Success) }
+        }
+        val protocols = more.flatMap { load(it.id).codeSet!!.commands }.mapNotNull { it.protocol }.toSet()
+        assertTrue(protocols.toString(), protocols.containsAll(listOf("Kaseikyo", "JVC", "Sharp", "Denon", "Pioneer", "Mitsubishi", "RCA38", "NEC42", "Samsung36", "Symphony", "GICable", "Bose")))
     }
 
     @Test

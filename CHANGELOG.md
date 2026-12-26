@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### New
+- **1,296 more remotes and 416 new brands**: TVs (234), DVD / Blu-ray (204), TV and cable boxes (179), audio (343), other devices (89), air conditioners with simple remotes (58), LED lights (57), fans (56), projectors (52), heaters and fireplaces (24).
+- **14 more IR protocols**, so imported Flipper and IRDB files work for more brands: Panasonic (Kaseikyo), JVC, Sharp, Denon, Pioneer, Mitsubishi, RCA (two carriers), Aiwa (NEC 42-bit), Samsung 36-bit, Samsung with 16-bit address, Bose, Motorola cable boxes, and the 12-bit code of many fans and heaters.
+- **Fujicom webOS TVs**: the LG remote is now one of the codes to try.
+- **LG full remote**: HDMI 1-4 keys.
+
+### Fixed
+- Auto search only tried the first 200 codes of a device type; it now tries all of them.
+- Buttons stored as RC5X in Flipper files (some Philips, Marantz, TechniSat and ViewSonic remotes) were sent as RC5, a different signal.
+
 ## 0.2.7
 
 ### New
