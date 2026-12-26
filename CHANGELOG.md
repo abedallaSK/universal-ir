@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.8
 
 ### New
 - **1,296 more remotes and 416 new brands**: TVs (234), DVD / Blu-ray (204), TV and cable boxes (179), audio (343), other devices (89), air conditioners with simple remotes (58), LED lights (57), fans (56), projectors (52), heaters and fireplaces (24).
