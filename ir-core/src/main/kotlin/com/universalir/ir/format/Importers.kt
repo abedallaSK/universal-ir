@@ -270,7 +270,8 @@ object SmartIrClimateImporter {
                     val issues = PatternValidator.validate(r.value)
                     if (issues.isNotEmpty()) rejected += Rejection(key, issues.first().message)
                     else if (commands.size < MAX_AC_COMMANDS) commands += CanonicalCommand(
-                        key, key, CommandKind.RAW, r.value.carrierHz, r.value.timings().toList(), r.value.frameStarts,
+                        // asList keeps the primitive array: a captured AC table has hundreds of thousands of timings.
+                        key, key, CommandKind.RAW, r.value.carrierHz, r.value.timings().asList(), r.value.frameStarts,
                     )
                 }
             }

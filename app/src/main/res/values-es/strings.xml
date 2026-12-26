@@ -85,8 +85,6 @@
     <string name="home_your_devices">Tus dispositivos</string>
     <string name="empty_devices_title">Aún no hay mandos</string>
     <string name="empty_devices_body">Añade un mando para tu aire, TV, TV box, luces y más — o busca dispositivos Wi-Fi en tu red.</string>
-    <string name="empty_fav_title">Aún no hay favoritos</string>
-    <string name="empty_fav_body">Marca un dispositivo con estrella, mantén pulsado un botón o guarda un estado del aire para verlo aquí.</string>
     <string name="empty_rooms_title">Aún no hay habitaciones</string>
     <string name="empty_rooms_body">Las habitaciones te ayudan a organizar tus dispositivos.</string>
     <string name="add_title">Añadir un dispositivo</string>
@@ -226,7 +224,7 @@
     <string name="remote_long_press_hint">Mantén pulsado un botón para añadirlo a favoritos.</string>
     <string name="fav_added">Añadido a favoritos</string>
     <string name="fav_devices">Dispositivos favoritos</string>
-    <string name="fav_commands">Comandos y estados de aire favoritos</string>
+    <string name="fav_commands">Mis atajos</string>
     <string name="devices_copy_suffix">(copia)</string>
     <string name="devices_delete_title">¿Eliminar dispositivo?</string>
     <string name="devices_delete_body">%1$s y sus favoritos se eliminarán de este teléfono.</string>
@@ -401,7 +399,6 @@
     <string name="home_greet_afternoon">Buenas tardes</string>
     <string name="home_greet_evening">Buenas noches</string>
     <string name="home_customize">Personalizar inicio</string>
-    <string name="home_title_field">Nombre de la casa</string>
     <string name="home_layout">Diseño</string>
     <string name="layout_grid">Mosaicos</string>
     <string name="layout_list">Lista</string>

@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.universalir.data.local.SavedDeviceEntity
 import com.universalir.domain.model.DeviceSettings
+import com.universalir.feature.devices.settings
 import com.universalir.domain.model.categoryOf
 import com.universalir.ir.protocol.DeviceCategory
 
@@ -209,7 +210,7 @@ fun lookOf(category: DeviceCategory, settings: DeviceSettings?): DeviceLook {
     return DeviceLook(deviceIconChoices.getValue(key), deviceGradients[color], key, color)
 }
 
-fun SavedDeviceEntity.look(): DeviceLook = lookOf(categoryOf(category), DeviceSettings.decode(customSettings))
+fun SavedDeviceEntity.look(): DeviceLook = lookOf(categoryOf(category), settings())
 
 /** Rounded gradient badge with a white device icon. */
 @Composable

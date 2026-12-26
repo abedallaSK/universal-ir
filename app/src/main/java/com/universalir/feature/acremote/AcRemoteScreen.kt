@@ -28,6 +28,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
@@ -86,7 +87,16 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -349,10 +359,8 @@ private fun AcContent(ui: AcUiState, expanded: Boolean, unit: TemperatureUnit, v
         }
     }
 
-    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).readableWidth(600.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        // No device card on the AC screen either; the name is in the top bar.
-        Spacer(Modifier.height(12.dp))
-
+    // The dial card; beside the other controls on wide and dual screens, above them on phones.
+    val hero: @Composable () -> Unit = {
         // Hero: mode-tinted card with the draggable dial and the main controls.
         Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
             Box(Modifier.background(Brush.verticalGradient(listOf(modeColor.copy(alpha = 0.16f), Color.Transparent)))) {
@@ -381,7 +389,8 @@ private fun AcContent(ui: AcUiState, expanded: Boolean, unit: TemperatureUnit, v
                 }
             }
         }
-
+    }
+    val controls: @Composable ColumnScope.() -> Unit = {
         // Modes as tiles.
         val modes = listOf(AcMode.COOL, AcMode.HEAT, AcMode.AUTO, AcMode.DRY, AcMode.FAN_ONLY).filter { it in caps.modes }
         AcSection(stringResource(R.string.ac_mode_title)) {
@@ -513,6 +522,17 @@ private fun AcContent(ui: AcUiState, expanded: Boolean, unit: TemperatureUnit, v
         }
         Spacer(Modifier.height(28.dp))
     }
+    com.universalir.core.ui.TwoPane(
+        modifier = modifier,
+        first = { Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), contentAlignment = Alignment.Center) { hero() } },
+        second = { Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).readableWidth(600.dp), content = controls) },
+    ) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).readableWidth(600.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Spacer(Modifier.height(12.dp))
+            hero()
+            controls()
+        }
+    }
 }
 
 /** Extra commands that belong to the air-direction section. */
@@ -536,7 +556,7 @@ private fun acModeColor(m: AcMode): Color {
 @Composable
 private fun AcSection(title: String, content: @Composable () -> Unit) {
     Spacer(Modifier.height(20.dp))
-    Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp))
+    Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp).semantics { heading() })
     content()
 }
 
@@ -554,7 +574,7 @@ private fun AcTile(label: String, selected: Boolean, color: Color, onClick: () -
     val feedback = rememberFeedback()
     val bg by animateColorAsState(if (selected) color else MaterialTheme.colorScheme.surfaceContainerHigh, label = "tileBg")
     val fg = if (selected) Color.White else MaterialTheme.colorScheme.onSurface
-    Surface(onClick = { feedback.click(); onClick() }, shape = MaterialTheme.shapes.large, color = bg, contentColor = fg, modifier = Modifier.pressBounce().fillMaxWidth()) {
+    Surface(onClick = { feedback.click(); onClick() }, shape = MaterialTheme.shapes.large, color = bg, contentColor = fg, modifier = Modifier.pressBounce().fillMaxWidth().semantics { this.selected = selected }) {
         Column(Modifier.padding(vertical = 14.dp, horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             icon()
             Spacer(Modifier.height(6.dp))
@@ -595,8 +615,22 @@ private fun TemperatureDial(
     val track = MaterialTheme.colorScheme.surfaceContainerHighest
     val knob = MaterialTheme.colorScheme.surface
     var last by remember { mutableStateOf(value) }
+    val dialLabel = stringResource(R.string.ac_temperature)
     Box(
-        Modifier.size(size).pointerInput(range, allowed, ignored) {
+        // Screen readers and keyboards adjust the dial like a slider and hear the temperature after each change.
+        Modifier.size(size).semantics(mergeDescendants = true) {
+            contentDescription = dialLabel
+            stateDescription = if (ignored) "" else com.universalir.core.ui.formatTemp(value, unit)
+            liveRegion = LiveRegionMode.Polite
+            if (!ignored) {
+                progressBarRangeInfo = ProgressBarRangeInfo(value.toFloat(), range.first.toFloat()..range.last.toFloat(), (range.last - range.first - 1).coerceAtLeast(0))
+                setProgress { to ->
+                    val t = Math.round(to)
+                    val next = allowed?.minByOrNull { kotlin.math.abs(it - t) } ?: t.coerceIn(range)
+                    if (next == value) false else { onPick(next); true }
+                }
+            }
+        }.pointerInput(range, allowed, ignored) {
             if (ignored) return@pointerInput
             fun pick(p: Offset) {
                 val c = Offset(this.size.width / 2f, this.size.height / 2f)
@@ -631,8 +665,8 @@ private fun TemperatureDial(
         AnimatedContent(targetState = shown, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "temp") { t ->
             // Number and unit are one token; keep "24°C" in that order in RTL locales too.
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                Row(verticalAlignment = Alignment.Top, modifier = Modifier.semantics { contentDescription = "$t $unitLabel" }) {
-                    Text(if (ignored) "--" else t.toString(), style = MaterialTheme.typography.displayLarge, color = color)
+                Row(verticalAlignment = Alignment.Top, modifier = Modifier.clearAndSetSemantics { }) {
+                    Text(if (ignored) "--" else t.toString(), style = MaterialTheme.typography.displayLarge, maxLines = 1, color = color)
                     Text(unitLabel, style = MaterialTheme.typography.titleLarge, color = color, modifier = Modifier.padding(top = 12.dp))
                 }
             }

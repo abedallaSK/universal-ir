@@ -44,6 +44,11 @@ docs/                 RESEARCH.md, COMPATIBILITY.md, HARDWARE_TESTING.md.
   `tools/strings_source.py`, then run `python -I tools/gen_strings.py`. Format args must match across languages.
   RTL (ar/he) must work: model numbers/hex/timings use `LtrText`; D-pad left/right and media transport are not mirrored.
   Exception: the Wi-Fi feature keeps its own text in `feature/wifi/WifiStrings.kt`.
+- **Accessibility settings:** text size / bold scale the whole `Typography` in `Theme.kt` (reaches dialogs too); never hard-code `sp`. `CappedFontScale` caps phone + app
+  size for fixed-size controls. `AppMotion` (Motion.kt) applies the animation setting to every Compose animation; check `AppMotion.moves` before moving things.
+- **Settings search:** add every new setting to `settingEntries` in `SettingsScreen.kt` with words people use for it.
+- **Navigation:** screens get a `ScreenNav`, which ignores taps on a screen that is already leaving. Never call `popBackStack` directly.
+- **Large / folding / dual screens:** use `TwoPane` (core/ui/Panes.kt); it splits at the hinge. `AppScreensTest` renders the main screens in several sizes.
 - **Motion:** page/tab transitions, `pressBounce`, `AppAlertDialog` and `AppBottomSheet` live in `core/ui/Motion.kt`; use those
   instead of the Material `AlertDialog` / `ModalBottomSheet` so open and close stay animated.
 - **Icons:** add new glyphs to `AppIcons` as 24×24 SVG path strings (stroke, round caps; tinted by `Icon`).

@@ -18,7 +18,10 @@ import javax.inject.Singleton
 private val Context.dataStore by preferencesDataStore(name = "settings")
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
-enum class ButtonSize { SMALL, MEDIUM, LARGE }
+enum class ButtonSize { SMALL, MEDIUM, LARGE, EXTRA_LARGE }
+
+/** App animations: FULL, REDUCED (short fades only) or OFF. The system's own "remove animations" always wins. */
+enum class MotionLevel { FULL, REDUCED, OFF }
 enum class RemoteLayout { COMPACT, EXPANDED }
 enum class TemperatureUnit { CELSIUS, FAHRENHEIT }
 enum class HomeLayout { GRID, LIST }
@@ -62,6 +65,11 @@ data class AppSettings(
     val irRepeat: Int = 1,
     /** ARGB of the user's own accent, used when accent == CUSTOM. */
     val customAccent: Long = 0xFF2F6BFF,
+    val motion: MotionLevel = MotionLevel.FULL,
+    /** Text size of the whole app in percent, on top of the phone's own text size. */
+    val textScale: Int = 100,
+    val boldText: Boolean = false,
+    val highContrast: Boolean = false,
 ) {
     /** Whether infrared features are shown, given whether this phone has a usable emitter. */
     fun irEnabled(hasEmitter: Boolean): Boolean = when (connectionMode) {
@@ -70,6 +78,9 @@ data class AppSettings(
         ConnectionMode.WIFI_ONLY -> false
     }
 }
+
+/** Allowed app text sizes, in percent. */
+val TEXT_SCALE = 80..200
 
 @Singleton
 class SettingsRepository @Inject constructor(@ApplicationContext private val context: Context) {
@@ -100,6 +111,10 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
         val pureBlack = booleanPreferencesKey("pure_black")
         val glass = booleanPreferencesKey("glass")
         val irRepeat = intPreferencesKey("ir_repeat")
+        val motion = stringPreferencesKey("motion")
+        val textScale = intPreferencesKey("text_scale")
+        val boldText = booleanPreferencesKey("bold_text")
+        val highContrast = booleanPreferencesKey("high_contrast")
         val customAccent = androidx.datastore.preferences.core.longPreferencesKey("custom_accent")
     }
 
@@ -135,6 +150,10 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
         glass = this[K.glass] ?: false,
         irRepeat = this[K.irRepeat] ?: 1,
         customAccent = this[K.customAccent] ?: 0xFF2F6BFF,
+        motion = enumOr(this[K.motion], MotionLevel.FULL),
+        textScale = (this[K.textScale] ?: 100).coerceIn(TEXT_SCALE),
+        boldText = this[K.boldText] ?: false,
+        highContrast = this[K.highContrast] ?: false,
     )
 
     private inline fun <reified E : Enum<E>> enumOr(name: String?, default: E): E =
@@ -153,6 +172,10 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
     suspend fun setCatalogSeedVersion(v: Int) = context.dataStore.edit { it[K.seed] = v }
     suspend fun setSavedDevicesAsGrid(v: Boolean) = context.dataStore.edit { it[K.grid] = v }
 
+    suspend fun setMotion(v: MotionLevel) = context.dataStore.edit { it[K.motion] = v.name }
+    suspend fun setTextScale(v: Int) = context.dataStore.edit { it[K.textScale] = v.coerceIn(TEXT_SCALE) }
+    suspend fun setBoldText(v: Boolean) = context.dataStore.edit { it[K.boldText] = v }
+    suspend fun setHighContrast(v: Boolean) = context.dataStore.edit { it[K.highContrast] = v }
     suspend fun setIrRepeat(v: Int) = context.dataStore.edit { it[K.irRepeat] = v.coerceIn(1, 5) }
     suspend fun setAccent(v: AccentTheme) = context.dataStore.edit { it[K.accent] = v.name }
     suspend fun setCustomAccent(argb: Long) = context.dataStore.edit { it[K.customAccent] = argb; it[K.accent] = AccentTheme.CUSTOM.name }

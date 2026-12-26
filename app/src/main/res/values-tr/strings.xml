@@ -85,8 +85,6 @@
     <string name="home_your_devices">Cihazların</string>
     <string name="empty_devices_title">Henüz kumanda yok</string>
     <string name="empty_devices_body">Klima, TV, TV kutusu, ışıklar ve daha fazlası için kumanda ekle — ya da ağındaki Wi-Fi cihazlarını bul.</string>
-    <string name="empty_fav_title">Henüz favori yok</string>
-    <string name="empty_fav_body">Burada görmek için bir cihazı yıldızla, bir kumanda tuşuna uzun bas veya bir klima durumunu kaydet.</string>
     <string name="empty_rooms_title">Henüz oda yok</string>
     <string name="empty_rooms_body">Odalar cihazlarını düzenlemene yardımcı olur.</string>
     <string name="add_title">Cihaz ekle</string>
@@ -226,7 +224,7 @@
     <string name="remote_long_press_hint">Favorilere eklemek için bir tuşa uzun bas.</string>
     <string name="fav_added">Favorilere eklendi</string>
     <string name="fav_devices">Favori cihazlar</string>
-    <string name="fav_commands">Favori komutlar ve klima durumları</string>
+    <string name="fav_commands">Kısayollarım</string>
     <string name="devices_copy_suffix">(kopya)</string>
     <string name="devices_delete_title">Cihaz silinsin mi?</string>
     <string name="devices_delete_body">%1$s ve favorileri bu telefondan kaldırılacak.</string>
@@ -401,7 +399,6 @@
     <string name="home_greet_afternoon">İyi günler</string>
     <string name="home_greet_evening">İyi akşamlar</string>
     <string name="home_customize">Ana sayfayı özelleştir</string>
-    <string name="home_title_field">Ev adı</string>
     <string name="home_layout">Düzen</string>
     <string name="layout_grid">Kutucuklar</string>
     <string name="layout_list">Liste</string>

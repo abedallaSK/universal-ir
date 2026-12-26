@@ -85,8 +85,6 @@
     <string name="home_your_devices">Tes appareils</string>
     <string name="empty_devices_title">Aucune télécommande</string>
     <string name="empty_devices_body">Ajoute une télécommande pour ta clim, ta TV, ta box TV, tes lumières et plus — ou trouve des appareils Wi-Fi sur ton réseau.</string>
-    <string name="empty_fav_title">Aucun favori</string>
-    <string name="empty_fav_body">Ajoute un appareil en favori, appuie longuement sur un bouton ou enregistre un état de clim pour le voir ici.</string>
     <string name="empty_rooms_title">Aucune pièce</string>
     <string name="empty_rooms_body">Les pièces t\'aident à organiser tes appareils.</string>
     <string name="add_title">Ajouter un appareil</string>
@@ -226,7 +224,7 @@
     <string name="remote_long_press_hint">Appuie longuement sur un bouton pour l\'ajouter aux favoris.</string>
     <string name="fav_added">Ajouté aux favoris</string>
     <string name="fav_devices">Appareils favoris</string>
-    <string name="fav_commands">Commandes et états de clim favoris</string>
+    <string name="fav_commands">Mes raccourcis</string>
     <string name="devices_copy_suffix">(copie)</string>
     <string name="devices_delete_title">Supprimer l\'appareil ?</string>
     <string name="devices_delete_body">%1$s et ses favoris seront supprimés de ce téléphone.</string>
@@ -401,7 +399,6 @@
     <string name="home_greet_afternoon">Bon après-midi</string>
     <string name="home_greet_evening">Bonsoir</string>
     <string name="home_customize">Personnaliser l\'accueil</string>
-    <string name="home_title_field">Nom de la maison</string>
     <string name="home_layout">Disposition</string>
     <string name="layout_grid">Tuiles</string>
     <string name="layout_list">Liste</string>

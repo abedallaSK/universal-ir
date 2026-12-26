@@ -51,6 +51,8 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
@@ -70,7 +72,13 @@ import com.universalir.domain.model.categoryOf
 
 fun TileSize.span(maxLineSpan: Int): Int = if (this == TileSize.WIDE || this == TileSize.LARGE) minOf(2, maxLineSpan) else 1
 
-fun SavedDeviceEntity.settings(): DeviceSettings = DeviceSettings.decode(customSettings) ?: DeviceSettings()
+/** The device's settings. Decoding is cached: grids ask for them on every layout pass. */
+fun SavedDeviceEntity.settings(): DeviceSettings {
+    decodedSettings.get(customSettings)?.let { return it }
+    return (DeviceSettings.decode(customSettings) ?: DeviceSettings()).also { decodedSettings.put(customSettings, it) }
+}
+
+private val decodedSettings = android.util.LruCache<String, DeviceSettings>(64)
 
 /** A saved device as a home/grid tile. Tap opens, long-press shows actions. */
 @OptIn(ExperimentalFoundationApi::class)
@@ -98,18 +106,19 @@ fun DeviceTile(
             .heightIn(min = when (tile) { TileSize.SMALL -> 76.dp; TileSize.MEDIUM -> 150.dp; TileSize.WIDE -> 104.dp; TileSize.LARGE -> 190.dp })
             .clip(MaterialTheme.shapes.large)
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f), MaterialTheme.shapes.large)
-            .combinedClickable(role = Role.Button, onClick = onClick,
-                onLongClick = onLongClick?.let { { haptics.performHapticFeedback(HapticFeedbackType.LongPress); it() } }),
+            .combinedClickable(role = Role.Button, onClickLabel = stringResource(if (onLongClick != null) R.string.action_open else R.string.device_tile_size), onClick = onClick,
+                onLongClickLabel = stringResource(R.string.a11y_options), onLongClick = onLongClick?.let { { haptics.performHapticFeedback(HapticFeedbackType.LongPress); it() } }),
     ) {
         // Soft accent wash in the tile corner, picked from the device colour.
-        Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(accent.copy(alpha = 0.14f), Color.Transparent), center = Offset.Zero, radius = 460f)))
+        Box(Modifier.fillMaxSize().background(remember(accent) { Brush.radialGradient(listOf(accent.copy(alpha = 0.14f), Color.Transparent), center = Offset.Zero, radius = 460f) }))
         when (tile) {
-            TileSize.SMALL, TileSize.WIDE -> Row(Modifier.fillMaxSize().padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                DeviceAvatar(look, size = if (tile == TileSize.WIDE) 60.dp else 44.dp)
+            TileSize.SMALL, TileSize.WIDE -> Row(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                DeviceAvatar(look, size = if (tile == TileSize.WIDE) 56.dp else 44.dp)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(d.displayName, style = if (tile == TileSize.WIDE) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleSmall,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    // Names wrap instead of being cut; the size matches the other tiles.
+                    Text(d.displayName, style = if (tile == TileSize.WIDE) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall,
+                        maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 if (d.favorite) Icon(Icons.Filled.Star, stringResource(R.string.favorite), tint = LocalStatusColors.current.warning, modifier = Modifier.size(18.dp))
@@ -121,7 +130,7 @@ fun DeviceTile(
                     if (d.favorite) Icon(Icons.Filled.Star, stringResource(R.string.favorite), tint = LocalStatusColors.current.warning, modifier = Modifier.size(20.dp))
                 }
                 Spacer(Modifier.weight(1f))
-                Text(d.displayName, style = if (tile == TileSize.LARGE) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleMedium,
+                Text(d.displayName, style = if (tile == TileSize.LARGE) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium,
                     maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
@@ -148,7 +157,7 @@ fun ArrangeGrid(
     var start by remember { mutableStateOf(Offset.Zero) }
     var delta by remember { mutableStateOf(Offset.Zero) }
     LazyVerticalGrid(
-        GridCells.Adaptive(150.dp), state = state,
+        GridCells.Adaptive((150 * com.universalir.core.ui.textGrowth().coerceIn(1f, 1.9f)).dp), state = state,
         modifier = modifier.fillMaxSize().padding(horizontal = 16.dp).pointerInput(Unit) {
             detectDragGesturesAfterLongPress(
                 onDragStart = { pos ->
@@ -183,6 +192,15 @@ fun ArrangeGrid(
         items(items.filter { it in byId }, key = { it }, span = { id -> GridItemSpan(byId.getValue(id).settings().tileSize.span(maxLineSpan)) }) { id ->
             val d = byId.getValue(id)
             val isDragged = dragging == d.id
+            // Dragging is impossible with a screen reader or switch control, so moving is also offered as actions.
+            val earlier = stringResource(R.string.a11y_move_earlier)
+            val later = stringResource(R.string.a11y_move_later)
+            fun move(by: Int): Boolean {
+                val from = items.indexOf(id)
+                if (from < 0 || from + by !in items.indices) return false
+                items.add(from + by, items.removeAt(from)); onOrderChanged(items.toList())
+                return true
+            }
             Box(
                 (if (isDragged) Modifier else Modifier.animateItem())
                     .zIndex(if (isDragged) 1f else 0f)
@@ -198,7 +216,8 @@ fun ArrangeGrid(
                     },
             ) {
                 DeviceTile(d, rooms, onClick = { onResize?.invoke(d) }, onLongClick = null,
-                    modifier = Modifier.border(2.dp, MaterialTheme.colorScheme.primary.copy(alpha = if (isDragged) 1f else 0.35f), RoundedCornerShape(24.dp)))
+                    modifier = Modifier.border(2.dp, MaterialTheme.colorScheme.primary.copy(alpha = if (isDragged) 1f else 0.35f), RoundedCornerShape(24.dp))
+                        .semantics { customActions = listOf(CustomAccessibilityAction(earlier) { move(-1) }, CustomAccessibilityAction(later) { move(1) }) })
                 // Edit controls: tap the size pill to cycle the four sizes, the eye to hide from home.
                 Row(Modifier.align(Alignment.TopEnd).padding(8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (onResize != null) SizePill(d.settings().tileSize) { onResize(d) }

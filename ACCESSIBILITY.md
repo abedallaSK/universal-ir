@@ -14,15 +14,17 @@ Universal IR should be usable by everyone, including people who use a screen rea
 |---|---|
 | **Platform** | Android 8.0 (API 26) and newer; phones, tablets and foldables, portrait and landscape |
 | **Screen readers** | TalkBack (Android's built-in screen reader) |
-| **Text size** | Follows the system font size; layouts grow with it |
+| **Text size** | Follows the system font size, plus the app's own 80–200 % setting and bold text; layouts grow with it |
 | **Languages** | 15 languages, including right-to-left Arabic, Hebrew, Persian and Urdu |
-| **Display** | Light, dark and pure-black themes; six accent colours, wallpaper colours or a custom colour |
+| **Display** | Light, dark and pure-black themes; six accent colours, wallpaper colours or a custom colour; high contrast |
 
 ## What the app does
 
 - **Screen reader labels:** every remote key, the D-pad and touchpad arrows, device tiles and icon-only buttons have spoken labels (e.g. "Volume up", "Power"). Coloured keys (red / green / yellow / blue, LED colours) are announced by name, not only shown by colour.
 - **Large text:** tiles, cards and dialogs grow with the system font size instead of cutting text off. Fixed-size controls (remote keys, the AC dial) cap the text scale so labels stay inside the button.
-- **Touch targets:** remote keys are 56–96 dp, and other controls use Material 3 sizes (at least 48 dp). Button size can be set to Small, Medium or Large (Settings → Appearance).
+- **Touch targets:** remote keys are 56–96 dp, and other controls use Material 3 sizes (at least 48 dp). Button size can be set from Small to Extra large (Settings → Accessibility).
+- **Motion:** animations can be reduced to fades or switched off (Settings → Accessibility); Android's "Remove animations" is followed too.
+- **Adjusting without gestures:** the AC temperature dial adjusts like a slider, and tiles being arranged have "Move earlier" / "Move later" actions.
 - **Not by colour alone:** state is also shown with text or icons. For example, the AC shows "On · Cool" as well as the colour, and selected items show a check mark.
 - **Contrast:** text on coloured buttons switches between black and white automatically, including for custom accent colours.
 - **Feedback:** optional haptic feedback and click sound on every key press (Settings → Feedback).
@@ -35,8 +37,7 @@ Universal IR should be usable by everyone, including people who use a screen rea
 We know about these and want to fix them. Help is welcome.
 
 - **Wi-Fi remote screens** have their own text, so in languages other than English, Arabic and Hebrew some of their labels are still shown in English.
-- **Drag-to-rearrange** (home tiles, layout editor) has no TalkBack custom actions such as "move up / move down" yet. Use the key editor or the long-press menu instead.
-- **The AC temperature dial** is a drag gesture; screen-reader users should use the − / + buttons next to it (fully labelled).
+- **Drag-to-rearrange in the layout editor** has no TalkBack custom actions yet. Use the key editor instead.
 - **Home-screen widgets** (Jetpack Glance) have not been fully tested with TalkBack.
 - **Swipe touchpad** is gesture-only by design; switch the D-pad back to buttons for screen readers or switch access.
 - **The app has not had a formal accessibility audit.** Testing so far has been on a limited set of phones.

@@ -85,8 +85,6 @@
     <string name="home_your_devices">Seus dispositivos</string>
     <string name="empty_devices_title">Nenhum controle ainda</string>
     <string name="empty_devices_body">Adicione um controle para seu ar, TV, TV box, luzes e mais — ou encontre dispositivos Wi-Fi na sua rede.</string>
-    <string name="empty_fav_title">Nenhum favorito ainda</string>
-    <string name="empty_fav_body">Marque um dispositivo com estrela, toque e segure um botão ou salve um estado do ar para vê-lo aqui.</string>
     <string name="empty_rooms_title">Nenhum cômodo ainda</string>
     <string name="empty_rooms_body">Os cômodos ajudam você a organizar os dispositivos.</string>
     <string name="add_title">Adicionar dispositivo</string>
@@ -226,7 +224,7 @@
     <string name="remote_long_press_hint">Toque e segure um botão para adicioná-lo aos favoritos.</string>
     <string name="fav_added">Adicionado aos favoritos</string>
     <string name="fav_devices">Dispositivos favoritos</string>
-    <string name="fav_commands">Comandos e estados do ar favoritos</string>
+    <string name="fav_commands">Meus atalhos</string>
     <string name="devices_copy_suffix">(cópia)</string>
     <string name="devices_delete_title">Excluir dispositivo?</string>
     <string name="devices_delete_body">%1$s e seus favoritos serão removidos deste celular.</string>
@@ -401,7 +399,6 @@
     <string name="home_greet_afternoon">Boa tarde</string>
     <string name="home_greet_evening">Boa noite</string>
     <string name="home_customize">Personalizar início</string>
-    <string name="home_title_field">Nome da casa</string>
     <string name="home_layout">Layout</string>
     <string name="layout_grid">Blocos</string>
     <string name="layout_list">Lista</string>

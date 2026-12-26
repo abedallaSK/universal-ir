@@ -57,6 +57,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.os.LocaleListCompat
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import com.universalir.R
 import com.universalir.core.ui.pressBounce
 import com.universalir.core.ui.AppIcons
@@ -123,7 +127,7 @@ private fun LanguageRow(title: String, subtitle: String?, badge: String, selecte
     Surface(
         onClick = onClick, shape = MaterialTheme.shapes.large,
         color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
-        border = if (selected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null, modifier = Modifier.pressBounce().fillMaxWidth(),
+        border = if (selected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null, modifier = Modifier.pressBounce().fillMaxWidth().semantics { this.selected = selected },
     ) {
         Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(40.dp).clip(CircleShape).background(if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest),
@@ -155,25 +159,35 @@ fun AccentPicker(selected: AccentTheme, custom: Long, onPick: (AccentTheme) -> U
         Spacer(Modifier.height(12.dp))
         @OptIn(ExperimentalLayoutApi::class)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            accentPresets.forEach { (a, c) -> Swatch(Brush.linearGradient(listOf(c, c)), a == selected, null) { onPick(a) } }
+            accentPresets.forEach { (a, c) -> Swatch(Brush.linearGradient(listOf(c, c)), a == selected, null, stringResource(accentName(a))) { onPick(a) } }
             if (android.os.Build.VERSION.SDK_INT >= 31) {
                 Swatch(Brush.sweepGradient(listOf(Color(0xFF2F6BFF), Color(0xFF2B8A3E), Color(0xFFE8590C), Color(0xFFD6336C), Color(0xFF2F6BFF))),
-                    selected == AccentTheme.DYNAMIC, Icons.Filled.Palette) { onPick(AccentTheme.DYNAMIC) }
+                    selected == AccentTheme.DYNAMIC, Icons.Filled.Palette, stringResource(R.string.color_wallpaper)) { onPick(AccentTheme.DYNAMIC) }
             }
             // Custom: shows the chosen colour once there is one, with an eyedropper to change it.
             val c = Color(custom)
             Swatch(if (selected == AccentTheme.CUSTOM) Brush.linearGradient(listOf(c, c))
                 else Brush.sweepGradient(listOf(Color.Red, Color.Yellow, Color.Green, Color.Cyan, Color.Blue, Color.Magenta, Color.Red)),
-                selected == AccentTheme.CUSTOM, Icons.Filled.Colorize, onClick = onCustom)
+                selected == AccentTheme.CUSTOM, Icons.Filled.Colorize, stringResource(R.string.color_custom), onClick = onCustom)
         }
     }
 }
 
+private fun accentName(a: AccentTheme): Int = when (a) {
+    AccentTheme.TEAL -> R.string.color_teal
+    AccentTheme.VIOLET -> R.string.color_violet
+    AccentTheme.ORANGE -> R.string.color_orange
+    AccentTheme.ROSE -> R.string.color_rose
+    AccentTheme.GREEN -> R.string.color_green
+    else -> R.string.color_blue
+}
+
 @Composable
-private fun Swatch(brush: Brush, selected: Boolean, icon: androidx.compose.ui.graphics.vector.ImageVector?, onClick: () -> Unit) {
+private fun Swatch(brush: Brush, selected: Boolean, icon: androidx.compose.ui.graphics.vector.ImageVector?, name: String, onClick: () -> Unit) {
     Box(
         Modifier.pressBounce(0.86f).size(44.dp).clip(CircleShape).background(brush)
-            .border(if (selected) 3.dp else 0.dp, MaterialTheme.colorScheme.onSurface, CircleShape).clickable(onClick = onClick),
+            .border(if (selected) 3.dp else 0.dp, MaterialTheme.colorScheme.onSurface, CircleShape)
+            .semantics { contentDescription = name; this.selected = selected }.clickable(role = Role.RadioButton, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         if (selected) Icon(Icons.Filled.Check, null, tint = Color.White, modifier = Modifier.size(22.dp))
@@ -227,9 +241,10 @@ fun ColorPickerSheet(initial: Long, onSave: (Long) -> Unit, onDismiss: () -> Uni
             }
             Spacer(Modifier.height(18.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                paletteColors.forEach { argb ->
+                paletteColors.forEachIndexed { i, argb ->
+                    val name = stringResource(R.string.a11y_color, i + 1)
                     val c = Color(argb)
-                    Box(Modifier.pressBounce(0.86f).size(36.dp).clip(CircleShape).background(c).clickable {
+                    Box(Modifier.pressBounce(0.86f).size(36.dp).clip(CircleShape).background(c).semantics { contentDescription = name }.clickable(role = Role.Button) {
                         val f = FloatArray(3); android.graphics.Color.colorToHSV(argb.toInt(), f); hue = f[0]; sat = f[1]; value = f[2]
                     })
                 }
@@ -259,7 +274,7 @@ fun ThemePreview() {
     Surface(shape = MaterialTheme.shapes.large, color = scheme.background, border = BorderStroke(1.dp, scheme.outlineVariant),
         modifier = Modifier.fillMaxWidth().padding(12.dp)) {
         Column(Modifier.padding(14.dp)) {
-            Text(stringResource(R.string.home_title_default), style = MaterialTheme.typography.titleLarge, color = scheme.onBackground)
+            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge, color = scheme.onBackground)
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Box(Modifier.clip(RoundedCornerShape(50)).background(scheme.secondaryContainer).padding(horizontal = 12.dp, vertical = 6.dp)) {

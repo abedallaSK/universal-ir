@@ -130,8 +130,11 @@ class AcTable(keys: Set<String>) {
     /** Blade settings the table has besides the plain key: "auto", "h_auto", "both", or a position ("highest" … "lowest"). */
     val swings: Set<String> = keys.mapNotNull { k -> k.split('/').takeIf { it.size == 4 && parse(k.substringBeforeLast('/')) != null }?.last() }.toSet()
     val modes: Set<AcMode> = entries.map { it.first }.toSet()
-    fun fans(mode: AcMode): Set<FanSpeed> = entries.filter { it.first == mode }.map { it.second }.toSet()
-    fun temps(mode: AcMode, fan: FanSpeed): List<Int> = entries.filter { it.first == mode && it.second == fan }.map { it.third }.sorted()
+    // Grouped once: screens ask for these on every redraw.
+    private val temps: Map<AcMode, Map<FanSpeed, List<Int>>> = entries.groupBy { it.first }
+        .mapValues { (_, l) -> l.groupBy({ it.second }, { it.third }).mapValues { it.value.sorted() } }
+    fun fans(mode: AcMode): Set<FanSpeed> = temps[mode]?.keys.orEmpty()
+    fun temps(mode: AcMode, fan: FanSpeed): List<Int> = temps[mode]?.get(fan).orEmpty()
 
     companion object {
         fun key(state: AcState): String =

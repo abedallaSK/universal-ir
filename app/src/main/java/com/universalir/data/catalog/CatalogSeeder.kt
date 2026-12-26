@@ -62,15 +62,22 @@ class CatalogSeeder @Inject constructor(
 
     suspend fun seedIfNeeded(): SeedResult = withContext(Dispatchers.IO) {
         try {
+            if (isUpToDate()) return@withContext SeedResult.UpToDate
             val catalog = readCatalog()
             val version = catalog.version * 1000 + SEED_LOGIC_VERSION
-            if (settings.current().catalogSeedVersion == version) return@withContext SeedResult.UpToDate
             val result = seed(catalog)
             settings.setCatalogSeedVersion(version)
             result
         } catch (e: Exception) {
             SeedResult.Failed(e.message ?: e.javaClass.simpleName)
         }
+    }
+
+    /** Compares versions from the first bytes of the catalogue; the whole file (thousands of entries) is only read to seed. */
+    suspend fun isUpToDate(): Boolean = withContext(Dispatchers.IO) {
+        val head = runCatching { context.assets.open("catalog/catalog.json").bufferedReader().use { r -> CharArray(400).let { String(it, 0, r.read(it).coerceAtLeast(0)) } } }.getOrDefault("")
+        val bundled = catalogVersionOf(head) ?: return@withContext false
+        settings.current().catalogSeedVersion == bundled * 1000 + SEED_LOGIC_VERSION
     }
 
     fun readCatalog(): BundledCatalog =
@@ -169,6 +176,9 @@ class CatalogSeeder @Inject constructor(
     companion object {
         /** Bump when seeding logic changes so existing installs re-seed. */
         const val SEED_LOGIC_VERSION = 2
+
+        /** `"version": N` from the start of catalog.json. */
+        fun catalogVersionOf(head: String): Int? = Regex("\"version\"\\s*:\\s*(\\d+)").find(head)?.groupValues?.get(1)?.toIntOrNull()
 
         private fun titlePrefix(e: BundledEntry): String {
             val n = e.id.substringAfterLast('-')

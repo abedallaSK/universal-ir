@@ -85,8 +85,6 @@
     <string name="home_your_devices">آپ کے آلات</string>
     <string name="empty_devices_title">ابھی کوئی ریموٹ نہیں</string>
     <string name="empty_devices_body">اپنے AC، TV، TV باکس، لائٹس وغیرہ کے لیے ریموٹ شامل کریں — یا اپنے نیٹ ورک پر Wi-Fi آلات تلاش کریں۔</string>
-    <string name="empty_fav_title">ابھی کوئی پسندیدہ نہیں</string>
-    <string name="empty_fav_body">کسی آلے کو ستارہ دیں، ریموٹ بٹن کو دیر تک دبائیں یا AC کی حالت محفوظ کریں تاکہ وہ یہاں نظر آئے۔</string>
     <string name="empty_rooms_title">ابھی کوئی کمرہ نہیں</string>
     <string name="empty_rooms_body">کمرے آلات کو منظم کرنے میں مدد دیتے ہیں۔</string>
     <string name="add_title">آلہ شامل کریں</string>
@@ -226,7 +224,7 @@
     <string name="remote_long_press_hint">کسی بٹن کو پسندیدہ میں شامل کرنے کے لیے اسے دیر تک دبائیں۔</string>
     <string name="fav_added">پسندیدہ میں شامل کر دیا گیا</string>
     <string name="fav_devices">پسندیدہ آلات</string>
-    <string name="fav_commands">پسندیدہ کمانڈز اور AC حالتیں</string>
+    <string name="fav_commands">میرے شارٹ کٹس</string>
     <string name="devices_copy_suffix">(کاپی)</string>
     <string name="devices_delete_title">آلہ حذف کریں؟</string>
     <string name="devices_delete_body">%1$s اور اس کے پسندیدہ اس فون سے ہٹا دیے جائیں گے۔</string>
@@ -401,7 +399,6 @@
     <string name="home_greet_afternoon">سہ پہر بخیر</string>
     <string name="home_greet_evening">شام بخیر</string>
     <string name="home_customize">ہوم کو حسبِ منشا بنائیں</string>
-    <string name="home_title_field">گھر کا نام</string>
     <string name="home_layout">لے آؤٹ</string>
     <string name="layout_grid">ٹائلز</string>
     <string name="layout_list">فہرست</string>

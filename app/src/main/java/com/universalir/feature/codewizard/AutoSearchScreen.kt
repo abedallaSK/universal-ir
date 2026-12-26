@@ -187,7 +187,7 @@ fun AutoSearchScreen(onSaved: (Long) -> Unit, onBack: () -> Unit, vm: AutoSearch
         }
     }
     saving?.let { code ->
-        val name = listOf(code.summary.brandName, stringResource(categoryName(vm.category))).joinToString(" ")
+        val name = listOf(code.summary.brandName, stringResource(com.universalir.core.ui.deviceWord(vm.category))).joinToString(" ")
         SaveDeviceDialog(name, rooms, onSave = { n, r -> saving = null; vm.save(code, n, r, onSaved) }, onDismiss = { saving = null }, category = vm.category)
     }
 }

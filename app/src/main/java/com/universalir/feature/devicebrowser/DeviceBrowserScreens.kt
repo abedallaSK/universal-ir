@@ -448,7 +448,7 @@ fun ModelSelectionScreen(
         } else {
             SaveDeviceDialog(
                 category = vm.category,
-                defaultName = listOf(s.brandName, stringResource(categoryName(vm.category))).joinToString(" "),
+                defaultName = listOf(s.brandName, stringResource(com.universalir.core.ui.deviceWord(vm.category))).joinToString(" "),
                 rooms = rooms,
                 onSave = { name, room -> vm.save(s, name, room, onSaved); pending = null },
                 onDismiss = { pending = null },

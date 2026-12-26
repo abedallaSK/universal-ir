@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.2.9
+
+### New
+- **Accessibility page in Settings**: text size (80–200 %), bold text, high contrast, button size up to Extra large, and animations On / Fades only / Off.
+- **Search in Settings**, in English, Arabic and Hebrew, including everyday names ("font", "vibration").
+- **Screen readers**: headings, device actions, the AC temperature dial (adjust like a slider), selected modes, colour names, D-pad in your language, and move actions when arranging tiles.
+- **Foldables, dual screens and tablets**: Settings and the AC remote use two panes, split at the hinge; remotes keep to one side of it.
+- **New app icon and opening animation.**
+
+### Changed
+- "Favorite commands and AC states" is now **My shortcuts**, with a clearer explanation of how to fill it.
+- The home page title is the app's name unless you chose your own.
+- Device names wrap to two lines in a smaller size instead of being cut; new air conditioners get a short name ("Samsung AC").
+
+### Fixed
+- Pressing Back twice quickly during a page change left an empty screen.
+- Uneven animations: shorter, lighter page changes, no endless animation in Settings, less work while scrolling.
+- Every start read the whole code catalogue; it is now read only after an install or update.
+- Captured air conditioner remotes use much less memory.
+
 ## 0.2.8
 
 ### New

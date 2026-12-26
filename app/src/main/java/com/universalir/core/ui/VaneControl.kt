@@ -32,6 +32,9 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.universalir.R
 import com.universalir.ir.protocol.ac.VanePosition
@@ -63,7 +66,8 @@ fun VaneControl(
                         position != null -> vaneName(position)
                         else -> R.string.ac_vane_still
                     }),
-                    style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
                 )
                 if (positions.isNotEmpty()) {
                     RemoteButton(AppIcons.Up, stringResource(R.string.ac_vane_up), size = 56.dp, onClick = { nextVane(position, positions, up = true)?.let(onPosition) })
