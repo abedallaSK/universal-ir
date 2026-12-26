@@ -63,6 +63,39 @@ class BundledCatalogTest {
     }
 
     @Test
+    fun climateTablesOfferTheirBladeSettings() {
+        // Tadiran: static, swing, top and bottom. The captured blade nibble (second Gree block) is 2 for top and 6 for bottom.
+        val set = load("smartir-up-climate-1344").codeSet!!
+        fun nibbles(setting: String) = set.commands.filter { it.name.endsWith("/$setting") }.map { c ->
+            val t = c.timings!!
+            (0 until 4).sumOf { i -> if (t[2 + 35 * 2 + 2 + 2 * i + 1] > 1000) 1 shl i else 0 }
+        }
+        assertTrue(nibbles("highest").count { it == 2 } > 100)
+        assertTrue(nibbles("lowest").count { it == 6 } > 100)
+        assertTrue(nibbles("auto").all { it == 1 })
+        // The plain Samsung code is the one that does not swing.
+        val samsung = load("smartir-climate-1401").codeSet!!.commands.associateBy { it.name }
+        val plain = samsung.keys.first { it.startsWith("cool/") && it.count { c -> c == '/' } == 2 }
+        assertTrue(samsung.getValue(plain).timings != samsung.getValue("$plain/auto").timings)
+        // A preset level above the fan speeds must not be read as blade positions.
+        assertTrue(load("smartir-lw-climate-1706").codeSet!!.commands.none { it.name.endsWith("/low") || it.name.endsWith("/high") && it.name.count { c -> c == '/' } == 3 })
+    }
+
+    @Test
+    fun bladePositionsReachTheTableAndFallBack() {
+        val codes = load("smartir-up-climate-1344").codeSet!!
+        val table = com.universalir.domain.model.LoadedCodeSet.AcTableSet("t", "t", codes)
+        val (caps, temps) = com.universalir.domain.usecase.AcStateRules.capabilitiesOf(table)!!
+        assertEquals(listOf(com.universalir.ir.protocol.ac.VanePosition.HIGHEST, com.universalir.ir.protocol.ac.VanePosition.LOWEST), caps.vanePositions)
+        val asked = com.universalir.ir.protocol.ac.AcState(power = true, verticalSwing = com.universalir.ir.protocol.ac.SwingMode.POSITION, vane = com.universalir.ir.protocol.ac.VanePosition.LOWEST)
+        val s = com.universalir.domain.usecase.AcStateRules.coerce(asked, caps, temps)
+        assertEquals(com.universalir.ir.protocol.ac.VanePosition.LOWEST, s.vane)
+        assertTrue(com.universalir.domain.model.AcTable.swingKey(s)!!.endsWith("/lowest"))
+        val middle = com.universalir.domain.usecase.AcStateRules.coerce(asked.copy(vane = com.universalir.ir.protocol.ac.VanePosition.MIDDLE), caps, temps)
+        assertEquals(com.universalir.ir.protocol.ac.SwingMode.OFF, middle.verticalSwing); assertEquals(null, middle.vane)
+    }
+
+    @Test
     fun fujicomCandidatesAreUnverifiedCopiesOfAndroidTvAndLgSets() {
         val androidTv = catalog.entries.filter { "Generic Android TV" in it.extraBrands }
         assertTrue(androidTv.size >= 5)

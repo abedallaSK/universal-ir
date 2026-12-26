@@ -118,7 +118,8 @@ object GreePackets {
             mode = v["Mod"] ?: 1,
             temperature = v["SetTem"] ?: 24,
             fan = v["WdSpd"] ?: 0,
-            swing = (v["SwUpDn"] ?: 0) != 0,
+            swing = (v["SwUpDn"] ?: 0).let { it == 1 || it > 6 },
+            blade = v["SwUpDn"] ?: 0,
             fahrenheitDisplay = v["TemUn"] == 1,
         )
     }

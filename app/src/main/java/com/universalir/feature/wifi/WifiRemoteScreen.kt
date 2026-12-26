@@ -306,7 +306,8 @@ class WifiRemoteViewModel @Inject constructor(
     fun togglePower() = acUpdate { it.copy(power = !it.power) }
     fun setMode(m: WifiAcMode) = acUpdate { it.copy(mode = m, power = true) }
     fun setFan(f: WifiFan) = acUpdate { it.copy(fan = f) }
-    fun toggleSwing() = acUpdate { it.copy(swing = !it.swing) }
+    fun setSwing(on: Boolean) = acUpdate { it.copy(swing = on, vane = null) }
+    fun setVane(v: com.universalir.ir.protocol.ac.VanePosition) = acUpdate(debounceMs = 450) { it.copy(swing = false, vane = v) }
     fun changeTemp(delta: Int) = acUpdate(debounceMs = 450) { it.copy(targetC = it.targetC + delta) }
 
     /** Optimistic update, send the complete state, then re-read the unit so the screen ends on the real state. */
@@ -754,11 +755,10 @@ private fun AcRemote(st: WifiAcStatus, vm: WifiRemoteViewModel) {
         }
         Spacer(Modifier.height(12.dp))
     }
-    if (caps.swing) {
-        Row(Modifier.fillMaxWidth()) {
-            FilterChip(selected = s.swing, onClick = { vm.toggleSwing() }, label = { Text(WifiText.swing) },
-                leadingIcon = { Icon(AppIcons.Swing, null, Modifier.size(18.dp)) })
-        }
+    if (caps.swing || caps.vanes.isNotEmpty()) {
+        Text(androidx.compose.ui.res.stringResource(com.universalir.R.string.ac_vane), style = MaterialTheme.typography.labelLarge, modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp))
+        com.universalir.core.ui.VaneControl(s.vane, s.swing, caps.vanes, modeColor, onPosition = { vm.setVane(it) },
+            onSwing = if (caps.swing) ({ vm.setSwing(true) }) else null, onStop = { vm.setSwing(false) })
     }
     Spacer(Modifier.height(24.dp))
 }

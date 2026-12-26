@@ -1,5 +1,7 @@
 package com.universalir.data.wifi
 
+import com.universalir.ir.protocol.ac.VanePosition
+
 // Shared model for every Wi-Fi air conditioner (Gree/Tadiran LAN, Daikin LAN, Electra Smart cloud, Sensibo cloud),
 // so one AC screen drives them all. Pure Kotlin except where noted.
 
@@ -13,6 +15,8 @@ data class WifiAcState(
     val targetC: Int = 24,
     val fan: WifiFan = WifiFan.AUTO,
     val swing: Boolean = false,
+    /** Fixed blade position, when the unit reports one. */
+    val vane: VanePosition? = null,
 )
 
 data class WifiAcCaps(
@@ -20,6 +24,8 @@ data class WifiAcCaps(
     val fans: List<WifiFan> = WifiFan.entries,
     val tempRange: IntRange = 16..30,
     val swing: Boolean = true,
+    /** Fixed blade positions the unit takes, top first. */
+    val vanes: List<VanePosition> = emptyList(),
     /** Modes where the set point doesn't apply (shown as "--"). */
     val tempIgnoredIn: Set<WifiAcMode> = setOf(WifiAcMode.FAN),
 )
@@ -41,6 +47,7 @@ object WifiAcRules {
         targetC = if (caps.tempRange.isEmpty()) s.targetC else s.targetC.coerceIn(caps.tempRange),
         fan = if (s.fan in caps.fans || caps.fans.isEmpty()) s.fan else caps.fans.first(),
         swing = s.swing && caps.swing,
+        vane = s.vane.takeIf { !s.swing && it in caps.vanes },
     )
 }
 
@@ -48,7 +55,7 @@ object WifiAcRules {
 
 /** Gree-module ACs (also sold as Tadiran, Cooper&Hunter, Sinclair…). Mod 0 auto,1 cool,2 dry,3 fan,4 heat; fan 0/1/3/5. */
 class GreeAcController(private val gree: GreeController) : WifiAcController {
-    private val caps = WifiAcCaps(tempRange = GreeController.TEMP_RANGE)
+    private val caps = WifiAcCaps(tempRange = GreeController.TEMP_RANGE, vanes = VanePosition.entries)
 
     override suspend fun read(): WifiResult<WifiAcStatus> = when (val r = gree.status()) {
         is WifiResult.Err -> r
@@ -60,7 +67,7 @@ class GreeAcController(private val gree: GreeController) : WifiAcController {
         GreeController.MOD to modeToGree(state.mode),
         GreeController.SET_TEM to state.targetC.coerceIn(GreeController.TEMP_RANGE),
         GreeController.WD_SPD to fanToGree(state.fan),
-        GreeController.SW_UP_DN to if (state.swing) 1 else 0,
+        GreeController.SW_UP_DN to if (state.swing) 1 else state.vane?.let { 2 + it.ordinal } ?: 0, // 1 swing, 2 top .. 6 bottom
     ))
 
     companion object {
@@ -70,6 +77,7 @@ class GreeAcController(private val gree: GreeController) : WifiAcController {
             targetC = g.temperature,
             fan = when (g.fan) { 0 -> WifiFan.AUTO; 1, 2 -> WifiFan.LOW; 3, 4 -> WifiFan.MEDIUM; else -> WifiFan.HIGH },
             swing = g.swing,
+            vane = VanePosition.entries.getOrNull(g.blade - 2),
         )
 
         fun modeToGree(m: WifiAcMode) = when (m) { WifiAcMode.AUTO -> 0; WifiAcMode.COOL -> 1; WifiAcMode.DRY -> 2; WifiAcMode.FAN -> 3; WifiAcMode.HEAT -> 4 }
