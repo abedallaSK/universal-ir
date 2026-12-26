@@ -35,20 +35,6 @@ jobs:
           chmod +x gradlew
           ./gradlew :ir-core:test :app:testDebugUnitTest --stacktrace
 
-      - name: TEMP screenshots in log
-        if: always()
-        run: |
-          pip install -q pillow
-          python3 - <<'PY'
-          import glob,io,base64
-          from PIL import Image
-          fs=sorted(glob.glob('app/build/screenshots/*.png'))
-          for f in fs:
-              im=Image.open(f).convert('RGB'); im.thumbnail((640,900)); b=io.BytesIO(); im.save(b,'JPEG',quality=72)
-              e=base64.b64encode(b.getvalue()).decode()
-              for i in range(0,len(e),4000): print('IMG',f.split('/')[-1],e[i:i+4000])
-          PY
-
       - name: Build test APK
         if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
         run: |
