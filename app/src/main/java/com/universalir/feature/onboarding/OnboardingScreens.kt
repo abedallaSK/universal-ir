@@ -37,8 +37,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
@@ -146,7 +148,11 @@ fun AppMark(size: Dp, animated: Boolean = true) {
         Modifier.size(size).shadow(12.dp, RoundedCornerShape(size * 0.28f)).clip(RoundedCornerShape(size * 0.28f))
             .background(Brush.linearGradient(listOf(Color(0xFF4C7DFF), Color(0xFF1B2FA8)))),
         contentAlignment = Alignment.Center,
-    ) { IrWaves(Modifier.size(size * 0.7f), Color.White, animated) }
+    ) {
+        // Standing still it is the launcher icon itself (its outer third is the adaptive icon's margin).
+        if (animated) IrWaves(Modifier.size(size * 0.7f), Color.White)
+        else Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_launcher_foreground), null, Modifier.requiredSize(size * 1.5f), tint = Color.Unspecified)
+    }
 }
 
 /** Subtle animated logo: three arcs pulsing outward from a remote. */
@@ -261,12 +267,12 @@ fun OnboardingScreen(onDone: () -> Unit, vm: OnboardingViewModel = hiltViewModel
             }
         }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            if (pager.currentPage > 0) OutlinedButton(onClick = { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } }, Modifier.height(54.dp)) {
+            if (pager.currentPage > 0) OutlinedButton(onClick = { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } }, Modifier.heightIn(min = 54.dp)) {
                 Text(stringResource(R.string.action_back))
             }
             Spacer(Modifier.weight(1f))
             Button(onClick = { if (!last) scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } else vm.finish(onDone) },
-                Modifier.height(54.dp).widthIn(min = 150.dp)) {
+                Modifier.heightIn(min = 54.dp).widthIn(min = 150.dp)) {
                 Text(stringResource(if (!last) R.string.action_next else R.string.action_get_started), style = MaterialTheme.typography.titleMedium)
             }
         }

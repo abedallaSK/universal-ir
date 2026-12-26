@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -521,7 +522,7 @@ private fun AtvPairingPanel(p: AtvPairingUi, onSubmit: (String) -> Unit, onResta
             )
         }
         Spacer(Modifier.height(16.dp))
-        Button(onClick = { onSubmit(code) }, enabled = code.length == 6 && !verifying, modifier = Modifier.fillMaxWidth().height(52.dp)) {
+        Button(onClick = { onSubmit(code) }, enabled = code.length == 6 && !verifying, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
             if (verifying) {
                 CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
                 Spacer(Modifier.width(12.dp)); Text(WifiText.pairTvVerifying)

@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -542,7 +543,7 @@ private fun UpdateRow(checking: Boolean, update: AppUpdateResult?, onCheck: () -
                 }
             }
             Spacer(Modifier.height(10.dp))
-            Button(onClick = { onDownload(update.manifest.url) }, Modifier.fillMaxWidth().height(50.dp)) {
+            Button(onClick = { onDownload(update.manifest.url) }, Modifier.fillMaxWidth().heightIn(min = 50.dp)) {
                 Icon(Icons.Filled.SystemUpdate, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.upd_download))
             }
         }
@@ -557,7 +558,7 @@ private fun UpdateRow(checking: Boolean, update: AppUpdateResult?, onCheck: () -
                     color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(bottom = 10.dp))
                 else -> {}
             }
-            OutlinedButton(onClick = onCheck, Modifier.fillMaxWidth().height(48.dp)) {
+            OutlinedButton(onClick = onCheck, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                 Icon(Icons.Filled.SystemUpdate, null, Modifier.size(20.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.set_check_updates))
             }
         }

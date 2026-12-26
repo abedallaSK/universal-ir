@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.Offset
@@ -345,7 +346,7 @@ fun AcRemoteScreen(onBack: () -> Unit, onDiagnostics: (String?) -> Unit, vm: AcR
 private fun AcContent(ui: AcUiState, expanded: Boolean, unit: TemperatureUnit, vm: AcRemoteViewModel, modifier: Modifier) {
     val caps = ui.caps!!
     val s = ui.state
-    val modeColor by animateColorAsState(if (s.power) acModeColor(s.mode) else MaterialTheme.colorScheme.outline, label = "modeColor")
+    val modeColor by animateColorAsState(if (s.power) acModeColor(s.mode) else MaterialTheme.colorScheme.onSurfaceVariant, label = "modeColor")
     val tempsForMode = ui.tableTemps?.invoke(s.mode, s.fanSpeed)
     val ignored = s.mode in caps.temperatureIgnoredIn
     val range = caps.temperatureRange
@@ -573,7 +574,7 @@ private fun TileRow(count: Int, cell: @Composable (Int) -> Unit) {
 private fun AcTile(label: String, selected: Boolean, color: Color, onClick: () -> Unit, icon: @Composable () -> Unit) {
     val feedback = rememberFeedback()
     val bg by animateColorAsState(if (selected) color else MaterialTheme.colorScheme.surfaceContainerHigh, label = "tileBg")
-    val fg = if (selected) Color.White else MaterialTheme.colorScheme.onSurface
+    val fg = if (selected) (if (color.luminance() > 0.45f) Color(0xFF101418) else Color.White) else MaterialTheme.colorScheme.onSurface
     Surface(onClick = { feedback.click(); onClick() }, shape = MaterialTheme.shapes.large, color = bg, contentColor = fg, modifier = Modifier.pressBounce().fillMaxWidth().semantics { this.selected = selected }) {
         Column(Modifier.padding(vertical = 14.dp, horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             icon()

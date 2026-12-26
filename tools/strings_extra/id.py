@@ -398,7 +398,6 @@ K = {
     "nav_wifi": "Perangkat Wi-Fi",
     "quick_add_ir": "Tambah remote",
     "quick_custom": "Remote kustom",
-    "home_title_default": "Rumahku",
     "home_greet_morning": "Selamat pagi",
     "home_greet_afternoon": "Selamat siang",
     "home_greet_evening": "Selamat malam",

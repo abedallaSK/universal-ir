@@ -260,7 +260,7 @@ fun ColorPickerSheet(initial: Long, onSave: (Long) -> Unit, onDismiss: () -> Uni
             Text(stringResource(R.string.color_brightness), style = MaterialTheme.typography.labelLarge)
             Slider(value, { value = it }, valueRange = 0.35f..1f, colors = SliderDefaults.colors(thumbColor = color, activeTrackColor = color))
             Spacer(Modifier.height(12.dp))
-            Button(onClick = { onSave(color.toArgb().toLong() and 0xFFFFFFFFL); onDismiss() }, Modifier.fillMaxWidth().height(52.dp)) {
+            Button(onClick = { onSave(color.toArgb().toLong() and 0xFFFFFFFFL); onDismiss() }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
                 Text(stringResource(R.string.action_save))
             }
         }

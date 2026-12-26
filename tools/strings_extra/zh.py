@@ -396,7 +396,6 @@ K = {
     "nav_wifi": "Wi-Fi 设备",
     "quick_add_ir": "添加遥控器",
     "quick_custom": "自定义遥控器",
-    "home_title_default": "我的家",
     "home_greet_morning": "早上好",
     "home_greet_afternoon": "下午好",
     "home_greet_evening": "晚上好",

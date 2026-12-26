@@ -396,7 +396,6 @@ K = {
     "nav_wifi": "Appareils Wi-Fi",
     "quick_add_ir": "Ajouter une télécommande",
     "quick_custom": "Télécommande perso",
-    "home_title_default": "Ma maison",
     "home_greet_morning": "Bonjour",
     "home_greet_afternoon": "Bon après-midi",
     "home_greet_evening": "Bonsoir",

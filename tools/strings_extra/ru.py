@@ -398,7 +398,6 @@ K = {
     "nav_wifi": "Wi-Fi-устройства",
     "quick_add_ir": "Добавить пульт",
     "quick_custom": "Свой пульт",
-    "home_title_default": "Мой дом",
     "home_greet_morning": "Доброе утро",
     "home_greet_afternoon": "Добрый день",
     "home_greet_evening": "Добрый вечер",

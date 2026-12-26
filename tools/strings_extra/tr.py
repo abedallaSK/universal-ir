@@ -398,7 +398,6 @@ K = {
     "nav_wifi": "Wi-Fi cihazları",
     "quick_add_ir": "Kumanda ekle",
     "quick_custom": "Özel kumanda",
-    "home_title_default": "Evim",
     "home_greet_morning": "Günaydın",
     "home_greet_afternoon": "İyi günler",
     "home_greet_evening": "İyi akşamlar",

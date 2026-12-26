@@ -396,7 +396,6 @@ K = {
     "nav_wifi": "Wi-Fi-Geräte",
     "quick_add_ir": "Fernbedienung hinzufügen",
     "quick_custom": "Eigene Fernbedienung",
-    "home_title_default": "Mein Zuhause",
     "home_greet_morning": "Guten Morgen",
     "home_greet_afternoon": "Guten Tag",
     "home_greet_evening": "Guten Abend",

@@ -394,7 +394,6 @@
     <string name="nav_wifi">Wi-Fi-Geräte</string>
     <string name="quick_add_ir">Fernbedienung hinzufügen</string>
     <string name="quick_custom">Eigene Fernbedienung</string>
-    <string name="home_title_default">Mein Zuhause</string>
     <string name="home_greet_morning">Guten Morgen</string>
     <string name="home_greet_afternoon">Guten Tag</string>
     <string name="home_greet_evening">Guten Abend</string>

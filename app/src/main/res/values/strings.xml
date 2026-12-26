@@ -478,7 +478,6 @@
     <string name="nav_wifi">Wi-Fi devices</string>
     <string name="quick_add_ir">Add remote</string>
     <string name="quick_custom">Custom remote</string>
-    <string name="home_title_default">My Home</string>
     <string name="home_greet_morning">Good morning</string>
     <string name="home_greet_afternoon">Good afternoon</string>
     <string name="home_greet_evening">Good evening</string>

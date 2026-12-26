@@ -396,7 +396,6 @@ K = {
     "nav_wifi": "Wi-Fi डिवाइस",
     "quick_add_ir": "रिमोट जोड़ें",
     "quick_custom": "कस्टम रिमोट",
-    "home_title_default": "मेरा घर",
     "home_greet_morning": "सुप्रभात",
     "home_greet_afternoon": "नमस्कार",
     "home_greet_evening": "शुभ संध्या",

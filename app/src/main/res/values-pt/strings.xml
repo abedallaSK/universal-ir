@@ -394,7 +394,6 @@
     <string name="nav_wifi">Dispositivos Wi-Fi</string>
     <string name="quick_add_ir">Adicionar controle</string>
     <string name="quick_custom">Controle personalizado</string>
-    <string name="home_title_default">Minha casa</string>
     <string name="home_greet_morning">Bom dia</string>
     <string name="home_greet_afternoon">Boa tarde</string>
     <string name="home_greet_evening">Boa noite</string>

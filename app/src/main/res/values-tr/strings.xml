@@ -394,7 +394,6 @@
     <string name="nav_wifi">Wi-Fi cihazları</string>
     <string name="quick_add_ir">Kumanda ekle</string>
     <string name="quick_custom">Özel kumanda</string>
-    <string name="home_title_default">Evim</string>
     <string name="home_greet_morning">Günaydın</string>
     <string name="home_greet_afternoon">İyi günler</string>
     <string name="home_greet_evening">İyi akşamlar</string>

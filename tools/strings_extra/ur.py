@@ -396,7 +396,6 @@ K = {
     "nav_wifi": "Wi-Fi آلات",
     "quick_add_ir": "ریموٹ شامل کریں",
     "quick_custom": "کسٹم ریموٹ",
-    "home_title_default": "میرا گھر",
     "home_greet_morning": "صبح بخیر",
     "home_greet_afternoon": "سہ پہر بخیر",
     "home_greet_evening": "شام بخیر",

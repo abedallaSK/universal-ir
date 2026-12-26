@@ -396,7 +396,6 @@ K = {
     "nav_wifi": "Dispositivos Wi-Fi",
     "quick_add_ir": "Adicionar controle",
     "quick_custom": "Controle personalizado",
-    "home_title_default": "Minha casa",
     "home_greet_morning": "Bom dia",
     "home_greet_afternoon": "Boa tarde",
     "home_greet_evening": "Boa noite",

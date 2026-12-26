@@ -396,7 +396,6 @@ K = {
     "nav_wifi": "Dispositivos Wi-Fi",
     "quick_add_ir": "Añadir mando",
     "quick_custom": "Mando personalizado",
-    "home_title_default": "Mi casa",
     "home_greet_morning": "Buenos días",
     "home_greet_afternoon": "Buenas tardes",
     "home_greet_evening": "Buenas noches",

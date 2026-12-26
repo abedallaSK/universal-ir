@@ -394,7 +394,6 @@
     <string name="nav_wifi">Appareils Wi-Fi</string>
     <string name="quick_add_ir">Ajouter une télécommande</string>
     <string name="quick_custom">Télécommande perso</string>
-    <string name="home_title_default">Ma maison</string>
     <string name="home_greet_morning">Bonjour</string>
     <string name="home_greet_afternoon">Bon après-midi</string>
     <string name="home_greet_evening">Bonsoir</string>

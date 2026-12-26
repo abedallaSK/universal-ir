@@ -396,7 +396,6 @@ K = {
     "nav_wifi": "دستگاه‌های Wi-Fi",
     "quick_add_ir": "افزودن کنترل",
     "quick_custom": "کنترل سفارشی",
-    "home_title_default": "خانه من",
     "home_greet_morning": "صبح بخیر",
     "home_greet_afternoon": "ظهر بخیر",
     "home_greet_evening": "عصر بخیر",

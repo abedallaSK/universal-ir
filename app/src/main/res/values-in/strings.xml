@@ -394,7 +394,6 @@
     <string name="nav_wifi">Perangkat Wi-Fi</string>
     <string name="quick_add_ir">Tambah remote</string>
     <string name="quick_custom">Remote kustom</string>
-    <string name="home_title_default">Rumahku</string>
     <string name="home_greet_morning">Selamat pagi</string>
     <string name="home_greet_afternoon">Selamat siang</string>
     <string name="home_greet_evening">Selamat malam</string>

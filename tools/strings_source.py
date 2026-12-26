@@ -614,7 +614,6 @@ S = {
     "nav_wifi": ('Wi-Fi devices', 'أجهزة Wi-Fi', 'מכשירי Wi-Fi'),
     "quick_add_ir": ('Add remote', 'إضافة جهاز تحكم', 'הוספת שלט'),
     "quick_custom": ('Custom remote', 'جهاز تحكم مخصص', 'שלט מותאם'),
-    "home_title_default": ('My Home', 'منزلي', 'הבית שלי'),
     "home_greet_morning": ('Good morning', 'صباح الخير', 'בוקר טוב'),
     "home_greet_afternoon": ('Good afternoon', 'مساء الخير', 'צהריים טובים'),
     "home_greet_evening": ('Good evening', 'مساء الخير', 'ערב טוב'),

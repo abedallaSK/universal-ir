@@ -394,7 +394,6 @@
     <string name="nav_wifi">Wi-Fi-устройства</string>
     <string name="quick_add_ir">Добавить пульт</string>
     <string name="quick_custom">Свой пульт</string>
-    <string name="home_title_default">Мой дом</string>
     <string name="home_greet_morning">Доброе утро</string>
     <string name="home_greet_afternoon">Добрый день</string>
     <string name="home_greet_evening">Добрый вечер</string>

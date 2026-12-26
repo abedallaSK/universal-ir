@@ -398,7 +398,6 @@ K = {
     "nav_wifi": "Dispositivi Wi-Fi",
     "quick_add_ir": "Aggiungi telecomando",
     "quick_custom": "Telecomando personalizzato",
-    "home_title_default": "Casa mia",
     "home_greet_morning": "Buongiorno",
     "home_greet_afternoon": "Buon pomeriggio",
     "home_greet_evening": "Buonasera",
