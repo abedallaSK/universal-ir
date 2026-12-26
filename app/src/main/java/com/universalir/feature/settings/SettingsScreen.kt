@@ -178,7 +178,7 @@ class SettingsViewModel @Inject constructor(
 @Composable
 fun SettingsScreen(
     onBack: () -> Unit, onDiagnostics: () -> Unit, onDatabase: () -> Unit, onAbout: () -> Unit,
-    onProtocols: () -> Unit, onOnboarding: () -> Unit, onExplorer: () -> Unit, vm: SettingsViewModel = hiltViewModel(),
+    onProtocols: () -> Unit, onOnboarding: () -> Unit, onExplorer: () -> Unit, onBluetooth: () -> Unit, vm: SettingsViewModel = hiltViewModel(),
 ) {
     val s by vm.settings.collectAsStateWithLifecycle()
     val checking by vm.checking.collectAsStateWithLifecycle()
@@ -209,6 +209,7 @@ fun SettingsScreen(
         when (e.target) {
             "onboarding" -> onOnboarding()
             "hardware" -> onDiagnostics()
+            "bluetooth" -> onBluetooth()
             "database" -> onDatabase()
             "explorer" -> onExplorer()
             "protocols" -> onProtocols()
@@ -494,6 +495,7 @@ private val settingEntries: List<SettingEntry> by lazy {
         SettingEntry(R.string.set_volume_keys, AppIcons.VolumeUp, "buttons", "sound phone صوت هاتف ווליום קול"),
         SettingEntry(R.string.set_language, Icons.Filled.Language, "language", "translate arabic hebrew english عربي عبري انجليزي ترجمة ערבית עברית אנגלית"),
         SettingEntry(R.string.set_remote_type, Icons.Filled.Wifi, "connection", "infrared ir wifi wi-fi اشعة تحت الحمراء واي فاي אינפרא אדום"),
+        SettingEntry(R.string.nav_bluetooth, AppIcons.Mouse, "bluetooth", "mouse keyboard ماوس فارة كيبورد بلوتوث لوحة مفاتيح עכבר מקלדת בלוטות"),
         SettingEntry(R.string.set_ir_repeat, AppIcons.Remote, "connection", "repeat signal strong تكرار اشارة חזרה אות"),
         SettingEntry(R.string.set_units, Icons.Filled.Thermostat, "ac", "celsius fahrenheit degree مئوية فهرنهايت حرارة צלזיוס פרנהייט"),
         SettingEntry(R.string.set_default_ac, Icons.Filled.Thermostat, "ac", "air conditioner cool heat مكيف تبريد تدفئة מזגן קירור חימום"),

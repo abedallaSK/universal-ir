@@ -36,6 +36,7 @@ import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.material3.Button
@@ -150,6 +151,8 @@ data class WifiRemoteUi(
     val device: SavedWifiDevice? = null,
     val conn: WifiConn = WifiConn.Connecting,
     val supported: Set<TvKey> = emptySet(),
+    val hasPointer: Boolean = false,
+    val canType: Boolean = false,
     val apps: Set<TvApp> = emptySet(),
     val tvStatus: TvStatus? = null,
     val ac: WifiAcStatus? = null,
@@ -179,7 +182,7 @@ class WifiRemoteViewModel @Inject constructor(
         viewModelScope.launch {
             val d = store.device(wifiId) ?: return@launch _ui.update { it.copy(loading = false, missing = true) }
             tv = controllers.tv(d); ac = controllers.ac(d)
-            _ui.update { it.copy(loading = false, device = d, supported = tv?.supported.orEmpty(), apps = tv?.apps.orEmpty()) }
+            _ui.update { it.copy(loading = false, device = d, supported = tv?.supported.orEmpty(), hasPointer = tv?.hasPointer == true, canType = tv?.canType == true, apps = tv?.apps.orEmpty()) }
             if (tv == null && ac == null) return@launch _ui.update { it.copy(conn = WifiConn.Offline(WifiError.UNSUPPORTED)) }
             tv?.status?.let { flow -> launch { flow.collect { s -> _ui.update { it.copy(tvStatus = s) } } } }
             connect()
@@ -241,6 +244,27 @@ class WifiRemoteViewModel @Inject constructor(
     fun press(key: TvKey) {
         val c = tv ?: return
         viewModelScope.launch { onResult(c.press(key)) }
+    }
+
+    private val pointer = com.universalir.core.ui.PointerStream(viewModelScope) { dx, dy, scroll ->
+        val c = tv ?: return@PointerStream
+        val r = if (scroll != 0) c.scroll(scroll) else c.move(dx, dy)
+        if (r is WifiResult.Err) onResult(r)
+    }
+    fun movePointer(dx: Float, dy: Float) = pointer.move(dx, dy)
+    fun scrollPointer(dy: Float) = pointer.scroll(dy)
+    fun clickPointer() { val c = tv ?: return; viewModelScope.launch { onResult(c.click()) } }
+    fun typeText(text: String) { val c = tv ?: return; viewModelScope.launch { onResult(c.type(text)) } }
+
+    /** Sony: stores the key the user set on the TV and connects with it. */
+    fun setKey(key: String) = viewModelScope.launch {
+        val id = _ui.value.device?.id ?: return@launch
+        store.update(id) { it.copy(apiKey = key.trim()) }
+        // The key may be impossible to store (no KeyStore); it still works until the screen closes.
+        val d = (store.device(id) ?: return@launch).copy(apiKey = key.trim())
+        tv?.close(); tv = controllers.tv(d)
+        _ui.update { it.copy(device = d) }
+        connect()
     }
 
     fun launchApp(app: TvApp) {
@@ -392,6 +416,8 @@ fun WifiRemoteScreen(onBack: () -> Unit, vm: WifiRemoteViewModel = hiltViewModel
                     conn == WifiConn.Pairing -> PromptPairingPanel(d.kind)
                     conn is WifiConn.Offline && conn.error == WifiError.DENIED ->
                         StatusPanel(Icons.Filled.Block, WifiText.deniedTitle, WifiText.deniedBody, actionLabel = WifiText.retry, onAction = vm::connect)
+                    d.protocol == WifiProtocol.SONY && conn is WifiConn.Offline && (conn.error == WifiError.NOT_PAIRED || conn.error == WifiError.AUTH) ->
+                        KeyPanel(rejected = conn.error == WifiError.AUTH, onSubmit = { vm.setKey(it) })
                     d.protocol.isAc -> {
                         val ac = ui.ac
                         when {
@@ -406,7 +432,9 @@ fun WifiRemoteScreen(onBack: () -> Unit, vm: WifiRemoteViewModel = hiltViewModel
                             }
                         }
                     }
-                    else -> TvRemote(ui.supported, ui.apps, vm::press, vm::launchApp)
+                    else -> TvRemote(ui.supported, ui.apps, vm::press, vm::launchApp,
+                        mouse = if (ui.hasPointer) ({ com.universalir.core.ui.MousePad(vm::movePointer, vm::clickPointer, vm::scrollPointer) }) else null,
+                        onType = if (ui.canType) vm::typeText else null)
                 }
             }
         }
@@ -458,6 +486,23 @@ private fun ConnectionChip(conn: WifiConn) {
             Spacer(Modifier.width(8.dp))
             Text(text, style = MaterialTheme.typography.labelLarge, color = color)
         }
+    }
+}
+
+/** Sony: the key the user chose in the TV's IP-control settings. */
+@Composable
+private fun KeyPanel(rejected: Boolean, onSubmit: (String) -> Unit) {
+    var key by rememberSaveable { mutableStateOf("") }
+    Column(Modifier.fillMaxWidth().padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(WifiText.pskTitle, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(8.dp))
+        Text(WifiText.pskBody, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(16.dp))
+        OutlinedTextField(key, { key = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(WifiText.pskLabel) }, isError = rejected,
+            supportingText = { if (rejected) Text(WifiText.keyRejected) }, keyboardActions = KeyboardActions(onDone = { if (key.isNotBlank()) onSubmit(key) }),
+            keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Ascii, imeAction = ImeAction.Done))
+        Spacer(Modifier.height(12.dp))
+        Button(onClick = { onSubmit(key) }, enabled = key.isNotBlank(), modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(WifiText.connect) }
     }
 }
 
@@ -541,15 +586,36 @@ private fun Key(key: TvKey, icon: ImageVector?, label: String, supported: Set<Tv
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun TvRemote(supported: Set<TvKey>, apps: Set<TvApp>, press: (TvKey) -> Unit, launch: (TvApp) -> Unit) {
+internal fun TvRemote(
+    supported: Set<TvKey>, apps: Set<TvApp>, press: (TvKey) -> Unit, launch: (TvApp) -> Unit,
+    mouse: (@Composable () -> Unit)? = null, onType: ((String) -> Unit)? = null,
+) {
+    var mouseOn by rememberSaveable { mutableStateOf(false) }
+    var typing by rememberSaveable { mutableStateOf(false) }
+    if (typing && onType != null) com.universalir.core.ui.TextInputDialog(androidx.compose.ui.res.stringResource(com.universalir.R.string.remote_type), "",
+        androidx.compose.ui.res.stringResource(com.universalir.R.string.remote_type_label), onConfirm = onType, onDismiss = { typing = false })
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
         Key(TvKey.POWER, AppIcons.Power, WifiText.power, supported, press, emphasized = true)
         Key(TvKey.INPUT, AppIcons.Input, WifiText.input, supported, press)
         Key(TvKey.SETTINGS, Icons.Filled.Settings, WifiText.settings, supported, press)
         Key(TvKey.MUTE, AppIcons.Mute, WifiText.mute, supported, press)
     }
+    if (mouse != null || onType != null) {
+        Spacer(Modifier.height(16.dp))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (mouse != null) {
+                FilterChip(!mouseOn, { mouseOn = false }, { Text(androidx.compose.ui.res.stringResource(com.universalir.R.string.remote_arrows)) },
+                    leadingIcon = { Icon(AppIcons.Arrange, null, Modifier.size(18.dp)) })
+                FilterChip(mouseOn, { mouseOn = true }, { Text(androidx.compose.ui.res.stringResource(com.universalir.R.string.btn_mouse)) },
+                    leadingIcon = { Icon(AppIcons.Mouse, null, Modifier.size(18.dp)) })
+            }
+            if (onType != null) androidx.compose.material3.AssistChip({ typing = true }, { Text(androidx.compose.ui.res.stringResource(com.universalir.R.string.remote_type)) },
+                leadingIcon = { Icon(Icons.Filled.Keyboard, null, Modifier.size(18.dp)) })
+        }
+    }
     Spacer(Modifier.height(20.dp))
-    if (listOf(TvKey.UP, TvKey.DOWN, TvKey.LEFT, TvKey.RIGHT, TvKey.OK).any { it in supported }) {
+    if (mouseOn && mouse != null) { mouse(); Spacer(Modifier.height(16.dp)) }
+    else if (listOf(TvKey.UP, TvKey.DOWN, TvKey.LEFT, TvKey.RIGHT, TvKey.OK).any { it in supported }) {
         Box(Modifier.size(LocalRemoteMetrics.current.padSize).clip(CircleShape), contentAlignment = Alignment.Center) {
             Surface(Modifier.fillMaxSize(), shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHigh) {}
             Box(Modifier.align(Alignment.TopCenter).padding(6.dp)) { Key(TvKey.UP, AppIcons.Up, WifiText.up, supported, press) }

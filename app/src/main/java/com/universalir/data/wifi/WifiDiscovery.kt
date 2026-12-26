@@ -37,7 +37,7 @@ import javax.inject.Singleton
 import kotlin.coroutines.resume
 
 /** Device types offered by "Add by IP". */
-enum class ManualKind { ANDROID_TV, SAMSUNG, LG, ROKU, GREE, DAIKIN }
+enum class ManualKind { ANDROID_TV, SAMSUNG, LG, ROKU, SONY, PHILIPS, PANASONIC, KODI, ENIGMA2, GREE, DAIKIN }
 
 /**
  * LAN discovery: SSDP (Samsung/LG/Roku/DIAL), mDNS via NsdManager (Cast, Android TV, AirPlay, HomeKit) and the Gree
@@ -46,7 +46,7 @@ enum class ManualKind { ANDROID_TV, SAMSUNG, LG, ROKU, GREE, DAIKIN }
 @Singleton
 class WifiDiscovery @Inject constructor(@ApplicationContext private val context: Context) {
 
-    private val mdnsTypes = listOf("_googlecast._tcp", "_androidtvremote2._tcp", "_airplay._tcp", "_hap._tcp")
+    private val mdnsTypes = listOf("_googlecast._tcp", "_androidtvremote2._tcp", "_airplay._tcp", "_hap._tcp", "_xbmc-jsonrpc._tcp", "_philipstv_rpc._tcp")
 
     /** True when the phone has a Wi-Fi (or Ethernet) network, so multicast/broadcast can reach the LAN. */
     @Suppress("DEPRECATION")
@@ -120,6 +120,7 @@ class WifiDiscovery @Inject constructor(@ApplicationContext private val context:
                         WifiProtocol.SAMSUNG_TIZEN -> 8002
                         WifiProtocol.LG_WEBOS -> 3000
                         WifiProtocol.ANDROID_TV -> AtvRemoteProtocol.PORT
+                        WifiProtocol.PHILIPS, WifiProtocol.PANASONIC, WifiProtocol.SONY -> 0 // fixed per protocol
                         else -> Ssdp.portOf(r.location).coerceAtLeast(0)
                     }
                     val stable = r.uuid ?: ip
@@ -221,6 +222,11 @@ class WifiDiscovery @Inject constructor(@ApplicationContext private val context:
             ManualKind.ANDROID_TV -> WifiResult.Ok(DiscoveredDevice("androidtv-ip-$safe", addr, "Android TV", WifiDeviceKind.TV_ANDROID, WifiProtocol.ANDROID_TV, AtvRemoteProtocol.PORT))
             ManualKind.SAMSUNG -> WifiResult.Ok(DiscoveredDevice("samsung_tizen-ip-$safe", addr, "Samsung TV", WifiDeviceKind.TV_SAMSUNG, WifiProtocol.SAMSUNG_TIZEN, 8002))
             ManualKind.LG -> WifiResult.Ok(DiscoveredDevice("lg_webos-ip-$safe", addr, "LG TV", WifiDeviceKind.TV_LG, WifiProtocol.LG_WEBOS, 3000))
+            ManualKind.SONY -> WifiResult.Ok(DiscoveredDevice("sony-ip-$safe", addr, "Sony TV", WifiDeviceKind.TV_SONY, WifiProtocol.SONY))
+            ManualKind.PHILIPS -> checked(PhilipsController(addr), DiscoveredDevice("philips-ip-$safe", addr, "Philips TV", WifiDeviceKind.TV_PHILIPS, WifiProtocol.PHILIPS))
+            ManualKind.PANASONIC -> checked(PanasonicController(addr), DiscoveredDevice("panasonic-ip-$safe", addr, "Panasonic TV", WifiDeviceKind.TV_PANASONIC, WifiProtocol.PANASONIC))
+            ManualKind.KODI -> checked(KodiController(addr), DiscoveredDevice("kodi-ip-$safe", addr, "Kodi", WifiDeviceKind.KODI, WifiProtocol.KODI, 9090))
+            ManualKind.ENIGMA2 -> checked(Enigma2Controller(addr), DiscoveredDevice("enigma2-ip-$safe", addr, "Enigma2", WifiDeviceKind.ENIGMA2, WifiProtocol.ENIGMA2, 80))
             ManualKind.ROKU -> wifiCatching {
                 val (code, body) = LanHttp.request("http://$addr:8060/query/device-info", timeoutMs = 3000)
                 if (code !in 200..299) throw WifiException(WifiError.PROTOCOL, "HTTP $code")
@@ -235,6 +241,9 @@ class WifiDiscovery @Inject constructor(@ApplicationContext private val context:
             ManualKind.GREE -> wifiCatching { greeUnicast(addr) }
         }
     }
+
+    private suspend fun checked(c: TvController, d: DiscoveredDevice): WifiResult<DiscoveredDevice> =
+        try { c.connect().let { if (it is WifiResult.Err) it else WifiResult.Ok(d) } } finally { c.close() }
 
     private suspend fun greeUnicast(addr: String): DiscoveredDevice = runInterruptible(Dispatchers.IO) {
         DatagramSocket().use { socket ->
@@ -361,8 +370,12 @@ class WifiDiscovery @Inject constructor(@ApplicationContext private val context:
         val type = r.info.serviceType.lowercase()
         val txt = runCatching { r.info.attributes.mapValues { (_, v) -> v?.toString(Charsets.UTF_8) } }.getOrDefault(emptyMap())
         val atv = "androidtvremote" in type
+        val kodi = "xbmc-jsonrpc" in type
+        val philips = "philipstv" in type
         val kind = when {
             atv -> WifiDeviceKind.TV_ANDROID
+            kodi -> WifiDeviceKind.KODI
+            philips -> WifiDeviceKind.TV_PHILIPS
             "googlecast" in type -> WifiDeviceKind.CAST
             else -> WifiDeviceKind.OTHER
         }
@@ -370,9 +383,13 @@ class WifiDiscovery @Inject constructor(@ApplicationContext private val context:
         val model = txt["md"] ?: txt["model"] ?: txt["am"]
         val manufacturer = txt["manufacturer"] ?: if (kind == WifiDeviceKind.CAST) "Google Cast" else null
         return DiscoveredDevice(
-            id = if (atv) "androidtv-${LanMath.safeId(r.info.serviceName)}" else "mdns-${LanMath.safeId(ip)}",
-            ip = ip, name = name, kind = kind, protocol = if (atv) WifiProtocol.ANDROID_TV else WifiProtocol.NONE,
-            port = if (atv) (r.info.port.takeIf { it > 0 } ?: AtvRemoteProtocol.PORT) else r.info.port, manufacturer = manufacturer, model = model, sources = setOf(DiscoverySource.MDNS),
+            id = when {
+                atv -> "androidtv-${LanMath.safeId(r.info.serviceName)}"
+                kodi -> "kodi-${LanMath.safeId(r.info.serviceName)}"
+                else -> "mdns-${LanMath.safeId(ip)}"
+            },
+            ip = ip, name = name, kind = kind, protocol = when { atv -> WifiProtocol.ANDROID_TV; kodi -> WifiProtocol.KODI; philips -> WifiProtocol.PHILIPS; else -> WifiProtocol.NONE },
+            port = if (atv) (r.info.port.takeIf { it > 0 } ?: AtvRemoteProtocol.PORT) else if (philips) 0 else r.info.port, manufacturer = manufacturer, model = model, sources = setOf(DiscoverySource.MDNS),
         )
     }
 
@@ -380,6 +397,9 @@ class WifiDiscovery @Inject constructor(@ApplicationContext private val context:
         WifiDeviceKind.TV_SAMSUNG -> "Samsung TV"
         WifiDeviceKind.TV_LG -> "LG TV"
         WifiDeviceKind.TV_ROKU -> "Roku"
+        WifiDeviceKind.TV_SONY -> "Sony TV"
+        WifiDeviceKind.TV_PHILIPS -> "Philips TV"
+        WifiDeviceKind.TV_PANASONIC -> "Panasonic TV"
         else -> manufacturer
     }
 }

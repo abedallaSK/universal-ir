@@ -1,7 +1,7 @@
 # CLAUDE.md — Universal IR (Android)
 
-Native Kotlin / Jetpack Compose universal remote. Controls devices two ways:
-**infrared** (phone's built-in IR emitter, offline) and **Wi-Fi** (TVs and Gree-protocol ACs on the same network).
+Native Kotlin / Jetpack Compose universal remote. Controls devices three ways:
+**infrared** (phone's built-in IR emitter, offline), **Wi-Fi** (TVs, boxes and ACs on the same network) and **Bluetooth** (the phone acts as a mouse + keyboard).
 
 ## Build & test (bash, from the repo root)
 
@@ -76,6 +76,10 @@ docs/                 RESEARCH.md, COMPATIBILITY.md, HARDWARE_TESTING.md.
 - Discovery: SSDP (with MulticastLock), mDNS (NsdManager), Gree UDP scan on port 7000; ~6 s; dedupe by IP.
 - Control: Roku ECP (HTTP 8060), Samsung Tizen (wss 8002 token / ws 8001), LG webOS (ws 3000 / wss 3001,
   client-key pairing), Gree-protocol ACs (AES, reads the real state), Android TV (see below). Cast is listed but not controllable.
+- `MoreTvControllers.kt`: Philips jointSPACE (HTTP 1925), Panasonic Viera SOAP (HTTP 55000, unencrypted models), Sony IRCC with a pre-shared key
+  (stored in `apiKey`; key codes read from the TV), Kodi JSON-RPC (ws 9090), Enigma2 OpenWebif (HTTP 80, Linux key codes).
+- `TvController.hasPointer` / `canType`: mouse and text. LG uses the pointer-input socket (`type:move|click|scroll`), Samsung `ProcessMouseDevice` / `SendInputString`.
+  Screens draw it with `MousePad` and send through `PointerStream` (core/ui/MousePad.kt), which merges moves so a slow link never lags behind.
 - Self-signed TV certs are trusted only on the Wi-Fi OkHttp client and only for private IPv4 hosts.
 - `usesCleartextTraffic="true"` is required for LAN HTTP/ws.
 - **Android TV / Google TV** (`AndroidTvRemote.kt`, pure protocol in `AtvProtocol.kt`/`AtvCertificate.kt`): Remote v2 —
@@ -89,6 +93,12 @@ docs/                 RESEARCH.md, COMPATIBILITY.md, HARDWARE_TESTING.md.
   `SecretVault`) on write and restored on read; never write account credentials in plain text.
 - Wi-Fi screen: top-bar "+" → Add by IP (`WifiDiscovery.probe`) or Add Wi-Fi AC by account (`WifiAccountSheet.kt`);
   long-press a saved Wi-Fi device → options sheet. Tests: `AndroidTvProtocolTest`, `WifiAcCodecTest`.
+
+## Bluetooth remote (data/bluetooth, feature/bluetooth)
+
+- `BluetoothRemote` registers the phone as a HID device (`BluetoothHidDevice`, API 28+; keep every reference behind the version check). Android allows it only
+  while the app is in front, so the screen starts/stops it with its lifecycle. `HidReports` = descriptor, reports, key and US-keyboard maps (pure, `MoreRemotesTest`).
+- No scanning (so no location permission): the TV finds the phone, or the user picks an already paired device. 2.4 GHz USB-dongle remotes can't be supported by a phone.
 
 ## Status
 
