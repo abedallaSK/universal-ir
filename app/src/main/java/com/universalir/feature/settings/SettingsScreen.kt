@@ -411,7 +411,7 @@ fun SettingsScreen(
             // Advanced
             if (page == "advanced") item {
                 Group(stringResource(R.string.set_advanced), Icons.Filled.Code) {
-                    LinkLine(Icons.Filled.Storage, stringResource(R.string.nav_database), stringResource(R.string.set_db_hint), onDatabase)
+                    LinkLine(Icons.Filled.Storage, stringResource(R.string.nav_database), stringResource(R.string.set_db_hint), onClick = onDatabase)
                     Divider()
                     LinkLine(Icons.Filled.ManageSearch, stringResource(R.string.nav_explorer), onClick = onExplorer)
                     Divider()
