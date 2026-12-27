@@ -44,7 +44,7 @@ class CodeUpdaterTest {
         val seeder = CatalogSeeder(files, db, settings)
         val codes = CodeRepository(files, db, settings)
         val updater = CodeUpdater(files, seeder, codes)
-        var asked = java.util.Collections.synchronizedList(mutableListOf<String>())
+        val asked: MutableList<String> = java.util.Collections.synchronizedList(mutableListOf<String>())
         fun serve(server: Map<String, ByteArray>) { updater.fetch = { asked += it; server[it] ?: throw IOException("HTTP 404") } }
         fun update() = runBlocking { updater.update() }
     }
