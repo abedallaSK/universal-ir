@@ -4,7 +4,7 @@ name: Android CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, tmp-profile]
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
@@ -33,7 +33,7 @@ jobs:
       - name: Test
         run: |
           chmod +x gradlew
-          ./gradlew :ir-core:test :app:testDebugUnitTest --stacktrace
+          ./gradlew :app:testDebugUnitTest --tests '*AppScreensTest.profileOpenAndLeave' -i | grep -E 'PROFILE|FAILED|Error|e: ' 
 
       - name: Build test APK
         if: ${{ !startsWith(github.ref, 'refs/tags/v') }}

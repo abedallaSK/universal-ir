@@ -159,4 +159,43 @@ class AppScreensTest {
         rule.waitUntil(120_000) { rule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.SetProgress)).fetchSemanticsNodes().isNotEmpty() }
         shot(s, "unfolded-ac")
     }
+
+    private fun profile(name: String, act: () -> Unit) {
+        val main = android.os.Looper.getMainLooper().thread
+        val leaf = HashMap<String, Int>(); val own = HashMap<String, Int>(); var n = 0
+        var go = true
+        val t = kotlin.concurrent.thread {
+            while (go) {
+                val st = main.stackTrace
+                if (st.isNotEmpty()) {
+                    n++
+                    st.map { it.className.substringBefore('$') + "." + it.methodName }.filter { it.startsWith("com.universalir") && "Test" !in it }.distinct().forEach { leaf.merge(it, 1, Int::plus) }
+                    st.firstOrNull { it.className.startsWith("com.universalir") }?.let { own.merge(it.className.substringBefore('$') + "." + it.methodName + ":" + it.lineNumber, 1, Int::plus) }
+                }
+                Thread.sleep(1)
+            }
+        }
+        val t0 = System.nanoTime(); act(); go = false; t.join()
+        println("PROFILE $name ms=${(System.nanoTime() - t0) / 1_000_000} samples=$n")
+        leaf.entries.sortedByDescending { it.value }.take(25).forEach { println("PROFILE   incl ${it.value} ${it.key}") }
+        own.entries.sortedByDescending { it.value }.take(14).forEach { println("PROFILE   own ${it.value} ${it.key}") }
+    }
+
+    @Test @Config(qualifiers = "w400dp-h860dp-xhdpi")
+    fun profileOpenAndLeave() = launch { s ->
+        val deps = app.widgetDeps()
+        runBlocking {
+            deps.devices().addDevice("Ztv", DeviceCategory.TELEVISION, "Samsung", null, "fullremote-samsung-tv")
+            repeat(8) { deps.devices().addDevice("Dev $it", DeviceCategory.TELEVISION, "LG", null, "fullremote-lg-tv") }
+        }
+        await("Ztv")
+        repeat(6) { round ->
+            for ((dev, kind) in listOf("Ztv" to "tv", "Samsung Air conditioner" to "ac")) {
+                val open = { rule.onAllNodesWithText(dev).onFirst().performClick(); rule.waitForIdle()
+                    rule.waitUntil(60_000) { rule.onAllNodesWithContentDescription(str(R.string.action_back)).fetchSemanticsNodes().isNotEmpty() }; Thread.sleep(150); rule.waitForIdle() }
+                val leave = { back(s); rule.waitForIdle(); await("Ztv") }
+                if (round < 5) { open(); leave() } else { profile("open-$kind", open); profile("leave-$kind", leave) }
+            }
+        }
+    }
 }
