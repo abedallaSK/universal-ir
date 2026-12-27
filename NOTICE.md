@@ -54,7 +54,7 @@ Two keymaps were not converted: `rc-hisi-tv-demo.c` and `rc-zx-irdec.c`. Their s
 - 17 distinct SmartIR AC tables in Fahrenheit (35 files across the three repositories, e.g. `climate/1044`, `1105`, `1163`, `3200`): the AC screen treats table temperatures as Celsius.
 - A later-fork file with the same commands for the same manufacturer, or with the same file number, manufacturer and models (a later revision of an already bundled capture); the build log lists each one.
 - Flipper-IRDB: 110 of the 143 files added after the license commit have at least one commit (or a `--follow` predecessor) that does not descend from `2319685`, so they are not bundled. Among them: `TVs/Crown/Crown_RC647340.ir`, `TVs/Samsung/Samsung_BN59-01330C.ir`, `ACs/Electra/electra_smart.ir`, `ACs/Toshiba/Toshiba_RASB10BKVG-E.ir`. `Projectors/Epson/Epson-EB-X12.ir` is not a Flipper IR file (header "Bruce IR File"). Fireplace, toy, vacuum, VCR and HDMI-switch files are not supported device types.
-- Remote Central and the JP1 / hifi-remote.com file sections: not used. Their files are uploads of individual members, and neither site grants a licence to redistribute them.
+- Remote Central and the JP1 / hifi-remote.com file sections: not used. Their files are uploads of individual members, and no licence to redistribute them was found on either site (Remote Central: "All rights reserved").
 - IRDB (probonopd), LIRC remote files and universal-remote setup-code lists: not bundled (license terms, or no code data).
 
 ### Fujicom
