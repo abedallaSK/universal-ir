@@ -1,11 +1,15 @@
 """Adds remotes that build_captures.py cannot read ("more-*"): newer files, raw captures, and more protocols.
 
-Usage: python -I tools/build_more_captures.py <Flipper-IRDB checkout at 677dcea> <probonopd/irdb checkout at 3d8325f> <app/src/main/assets/catalog>
+Usage: python -I tools/build_more_captures.py <Flipper-IRDB checkout at 677dcea> <probonopd/irdb checkout at 3d8325f>
+           <probonopd/lirc-remotes checkout at e4a7580> <bengtmartensson/GirrLib checkout at 9c1ddcf> <app/src/main/assets/catalog>
 
-Run after build_catalog.py and build_captures.py. Three groups are read:
+Run after build_catalog.py and build_captures.py. Five groups are read:
 - Flipper-IRDB device folders: parsed signals of every protocol the app sends, and raw signals decoded by ir_decode.py;
-- probonopd/irdb tables, including device types and protocols build_captures.py skips;
-- Flipper-IRDB _Converted_/IR_Plus and _Converted_/Pronto (the _Converted_/CSV folder is irdb again).
+- probonopd/irdb tables, including device types and protocols build_captures.py skips, and the LIRC-derived "Unknown_<remote>"
+  tables, whose folder names only the remote: their device type is worked out from the name, the buttons or the brand;
+- Flipper-IRDB _Converted_/IR_Plus and _Converted_/Pronto (the _Converted_/CSV folder is irdb again);
+- probonopd/lirc-remotes: the LIRC remotes database (sourceforge.net/p/lirc-remotes) with every key decoded to protocol values;
+- GirrLib (public domain).
 As in build_captures.py only factual values (protocol, address, command) are stored; no file and no raw timing is bundled.
 
 A remote is kept when it has a power key and at least five keys (three for fans, heaters, lights and ACs, whose remotes are
@@ -22,8 +26,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_captures as bc  # noqa: E402
 import ir_decode as ir  # noqa: E402
 
-FLIPPER_REV, IRDB_REV = "677dcea", "3d8325f"
-CATALOG_VERSION = 14
+FLIPPER_REV, IRDB_REV, LIRC_REV, GIRR_REV = "677dcea", "3d8325f", "e4a7580", "9c1ddcf"
+LIRC_URL, GIRR_URL = "https://github.com/probonopd/lirc-remotes", "https://github.com/bengtmartensson/GirrLib"
+CATALOG_VERSION = 15
 SMALL = {"FAN", "HEATER", "LIGHT", "AIR_CONDITIONER"}
 FOLDERS = dict(bc.FOLDERS, ACs="AIR_CONDITIONER", Clocks="OTHER", Computers="OTHER", KVMs="OTHER", Dust_Collectors="OTHER")
 OTHER_KIND = dict(bc.OTHER_KIND, Clocks="Clock", Computers="Computer", KVMs="KVM switch", Dust_Collectors="Dust collector")
@@ -81,6 +86,52 @@ def kind_by_keys(names):
     return None
 
 
+# LIRC-derived remotes whose type the general rules can't tell, or would get wrong: checked by hand against their buttons.
+REMOTE_KIND = {"schneider/rc202": "TELEVISION",  # teletext keys, picture, AV
+               "schneider/fb2000": "TELEVISION",  # RC5 device 0 (TV) with playback keys on device 5 (VCR)
+               "schneider/rc-193": "MEDIA_PLAYER",  # angle, zoom, subtitle plus radio band and tuning
+               "schneider/rc-116": "AUDIO", "schneider/rc-114": "AUDIO", "schneider/festival2000": "AUDIO", "schneider/music-center": "AUDIO",
+               "schneider/svc568rc": "MEDIA_PLAYER", "schneider/rc206": "TELEVISION",
+               "panasonic/tx-28ck2f": "TELEVISION",
+               "schneider/rc901": "TV_BOX", "schneider/rc902": "TV_BOX"}  # EPG, radio, record, live
+
+
+def plain_name(raw):
+    """LIRC key names without KEY_, and with the direction a "+", "-", "<" or ">" stands for spelled out."""
+    if bc.canon(raw):
+        return raw
+    n = re.sub(r"^(X_)?KEY_", "", raw)
+    if re.fullmatch(r"on_?of+", n, re.I):
+        return "power"
+    m = re.fullmatch(r"(.*?[A-Za-z0-9])[ _]*([+\-<>])", n)
+    return f"{m.group(1)} {'up' if m.group(2) in '+>' else 'down'}" if m else n
+
+
+def kind_of_unknown(brand, model, raw_names, names, brand_kinds, by_signals):
+    """Device type of an irdb "Unknown_<model>" table, or None when nothing points to one."""
+    fixed = REMOTE_KIND.get(f"{brand}/{model}".lower()) or kind_by_words(model, NAME_WORDS) or BRAND_KIND.get(brand.lower())
+    # Another remote of the brand sends the same signals: the strongest hint there is.
+    fixed = fixed or by_signals
+    if fixed:
+        return fixed
+    raw = " ".join(raw_names).lower()
+    has = lambda rx: re.search(rx, raw) is not None  # noqa: E731
+    channels, volume, play = "ch_up" in names, "vol_up" in names, "play" in names
+    if has(r"angle|eject|open|title|disc"):
+        return "MEDIA_PLAYER" if play else None
+    if has(r"epg|guide|\bsat|radio|favou?rite|key_list|pvr|timeshift") and (channels or has(r"key_red|\bred\b")):
+        return "TV_BOX"
+    if has(r"reveal|videotext|teletext|key_text|\bvt\b|\bmix\b|\bhold\b") or (channels and volume and not play):
+        return "TELEVISION"
+    if has(r"tuner|phono|bass|dsp|surround|tape|\bcd\b|band") and volume:
+        return "AUDIO"
+    if len(brand_kinds) == 1:
+        return next(iter(brand_kinds))
+    if play and volume and not channels:
+        return "MEDIA_PLAYER"
+    return None
+
+
 def signals(path):
     """(rows, total) of a Flipper file: rows are (name, protocol, address, command); raw signals are decoded."""
     rows, total, blk = [], 0, {}
@@ -127,7 +178,7 @@ def map_irdb(proto, d, s, f):
     p = proto.strip().upper()
     if p in ("NEC", "NEC1", "NEC2"):
         return ("NEC", d, f) if s < 0 or s == d ^ 0xFF else ("NECext", d | s << 8, f | (f ^ 0xFF) << 8)
-    if p in ("NECX1", "NECX2"):
+    if p in ("NECX", "NECX1", "NECX2"):
         return ("Samsung32", d, f) if s < 0 or s == d else ("SamsungExt", d | s << 8, f)
     if p in ("SONY12", "SONY15", "RC6"):
         return {"SONY12": "SIRC", "SONY15": "SIRC15", "RC6": "RC6"}[p], d, f
@@ -141,7 +192,7 @@ def map_irdb(proto, d, s, f):
         return ("Pioneer", d, f) if s < 0 or s == d ^ 0xFF else None
     if p == "AIWA":
         return ("NEC42", d | s << 8, f) if 0 <= s < 32 else None
-    if p in ("MITSUBISHI", "SHARP", "SHARP{1}", "DENON", "DENON{1}", "G.I.CABLE"):
+    if p in ("MITSUBISHI", "SHARP", "SHARP{1}", "SHARP{2}", "DENON", "DENON{1}", "DENON{2}", "G.I.CABLE", "G.I. CABLE{1}"):
         return {"M": "Mitsubishi", "S": "Sharp", "D": "Denon", "G": "GICable"}[p[0]], d, f
     if p in ("RCA", "RCA-38"):
         return (p.replace("-", ""), ir.rev(d, 4), ir.rev(f, 8)) if 0 <= d < 16 and 0 <= f < 256 else None
@@ -175,6 +226,79 @@ def irdb_rows(path):
     return rows, total
 
 
+def pronto_timings(ccf):
+    """(timings, carrier) of a learned Pronto code: its first sequence, or the repeat when there is none."""
+    w = [int(x, 16) for x in ccf.split()]
+    if len(w) < 8 or w[0] != 0 or not w[1]:
+        return None, 0
+    unit = w[1] * 0.241246
+    body = w[4:4 + 2 * (w[2] or w[3])]
+    return [round(x * unit) for x in body], round(1_000_000 / unit)
+
+
+def lirc_remotes(path):
+    """[(name, rows, total)] of a lirc2xml file. Read with patterns: about 230 files are not well-formed XML."""
+    import html
+    text = open(path, encoding="utf-8", errors="replace").read()
+    for m in re.finditer(r'<remote name="([^"]*)">(.*?)(?=<remote name=|\Z)', text, re.S):
+        rows, codes = [], re.findall(r'<code name="([^"]*)"[^>]*>(.*?)</code>', m.group(2), re.S)
+        for name, body in codes:
+            got = []
+            for d in re.finditer(r'<decoding protocol="([^"]*)" device="(-?\d+)" subdevice="(-?\d+)" obc="(-?\d+)"', body):
+                v = map_irdb(d.group(1), int(d.group(2)), int(d.group(3)), int(d.group(4)))
+                if v and ir.fits(*v):
+                    got.append(v)
+            if not got:
+                c = re.search(r"<ccf>([0-9a-fA-F\s]+)</ccf>", body)
+                t, freq = pronto_timings(c.group(1)) if c else (None, 0)
+                v = ir.decode(t, freq) if t else None
+                got = [v] if v else []
+            if len(set(got)) == 1:
+                rows.append((html.unescape(name),) + got[0])
+        yield html.unescape(m.group(1)), rows, len(codes)
+
+
+GIRR_CLASS = {"tv": "TELEVISION", "projector": "PROJECTOR", "bluray": "MEDIA_PLAYER", "ultra bluray": "MEDIA_PLAYER", "dvd": "MEDIA_PLAYER", "vcr": "MEDIA_PLAYER",
+              "ld": "MEDIA_PLAYER", "laserdisk": "MEDIA_PLAYER", "sat": "TV_BOX", "cable": "TV_BOX", "stb": "TV_BOX", "streamer": "TV_BOX", "video streamer": "TV_BOX",
+              "media player": "TV_BOX", "media streamer": "TV_BOX", "mediacenter": "TV_BOX", "light": "LIGHT", "hvac": "AIR_CONDITIONER"}
+
+
+def girr_remotes(path):
+    """[(brand, model, category, rows, total)] of a Girr file; parameters are inherited from the command set."""
+    import xml.etree.ElementTree as ET
+    try:
+        root = ET.parse(path).getroot()
+    except ET.ParseError:
+        return
+    local = lambda e: e.tag.rsplit("}", 1)[-1]  # noqa: E731
+
+    def params(node, base):
+        got = dict(base)
+        for ps in (c for c in node if local(c) == "parameters"):
+            if ps.get("protocol"):
+                got["protocol"] = ps.get("protocol")
+            for q in ps:
+                if local(q) == "parameter":
+                    got[q.get("name")] = q.get("value")
+        return got
+    for rem in (e for e in root.iter() if local(e) == "remote"):
+        rows, total = [], 0
+        for cs in (e for e in rem.iter() if local(e) == "commandSet"):
+            base = params(cs, {})
+            for cmd in (e for e in cs if local(e) == "command"):
+                total += 1
+                p = params(cmd, base)
+                try:
+                    v = map_irdb(p["protocol"], int(p.get("D", 0)), int(p.get("S", -1)), int(cmd.get("F") or p["F"]))
+                except (KeyError, ValueError):
+                    continue
+                if v and ir.fits(*v):
+                    rows.append((re.sub(r"^cmd_(?=\d)", "", cmd.get("name", "")),) + v)
+        kind = (rem.get("deviceClass") or "").lower()
+        cat = GIRR_CLASS.get(kind) or kind_by_words(kind, KIND_WORDS) or ("AUDIO" if re.search(r"avr|\bha\b|headphone", kind) else None)
+        yield rem.get("manufacturer") or "", rem.get("model") or rem.get("name") or "", cat, rows, total
+
+
 def norm(brand):
     return re.sub(r"[^a-z0-9+]", "", brand.lower())
 
@@ -185,10 +309,12 @@ def pretty(brand, known):
     b = bc.BRAND_NAMES.get(b, b)
     if norm(b) in known:
         return known[norm(b)]
+    if b.islower():
+        return b.upper() if len(b) <= 3 else b.title()
     return " ".join(w.capitalize() if w.isupper() and len(w) > 4 else w for w in b.split())
 
 
-def candidates(flipper, irdb, known):
+def candidates(flipper, irdb, lirc, girr, known):
     """(source, path, category or None, brand, model, rows, total)"""
     for folder, cat in FOLDERS.items():
         for f in sorted(glob.glob(os.path.join(flipper, folder, "**", "*.ir"), recursive=True)):
@@ -206,7 +332,8 @@ def candidates(flipper, irdb, known):
         brand, kind, fname = rel.split("/")
         kind_text = re.sub(r"^Unknown_", "", kind)
         cat = bc.IRDB_TYPES.get(kind) or kind_by_words(kind_text, KIND_WORDS)
-        if not cat or brand.lower() in SKIP_BRANDS:
+        # No type in the folder name: main() works it out from the buttons.
+        if (not cat and not kind.startswith("Unknown_")) or brand.lower() in SKIP_BRANDS:
             continue
         dev, _, sub = os.path.splitext(fname)[0].partition(",")
         code = dev if sub in ("", "-1") else f"{dev}.{sub}"
@@ -221,9 +348,30 @@ def candidates(flipper, irdb, known):
             model = bc.model_of(parts[-1], parts[3])
             cat = kind_by_words(model, NAME_WORDS) or BRAND_KIND.get(brand.lower())
             yield ("flipper", rel, cat, brand, model) + signals(f)
+    for f in sorted(glob.glob(os.path.join(girr, "Girr", "*", "**", "*.girr"), recursive=True)):
+        rel = os.path.relpath(f, girr).replace(os.sep, "/")
+        for brand, model, cat, rows, total in girr_remotes(f):
+            if cat and brand and brand.lower() not in SKIP_BRANDS:
+                yield "girr", rel, cat, pretty(brand, known), bc.model_of(model, brand), rows, total
+    for f in sorted(glob.glob(os.path.join(lirc, "*", "*.xml"))):
+        rel = os.path.relpath(f, lirc).replace(os.sep, "/")
+        folder = rel.split("/")[0]
+        if norm(folder) in {norm(b) for b in SKIP_BRANDS} or folder in LIRC_NOT_BRANDS:
+            continue
+        for name, rows, total in lirc_remotes(f):
+            file = os.path.splitext(os.path.basename(f))[0]
+            # Many remotes are only called after their brand or "remote"; the file name is the model then.
+            if not re.search(r"\d", name) or re.search(r"home|lircd", name, re.I):
+                name = file if norm(name) in ("", norm(folder), "remote", "tv", "vcr", "dvd", "lircdconf") or "home" in name.lower() else name
+            model = re.sub(rf"^{re.escape(folder)}[ _.\-]+", "", name, flags=re.I) or name
+            yield "lirc", rel, None, pretty(folder, known), model, rows, total
 
 
-def main(flipper, irdb, out):
+# Folders of the LIRC database that are receivers, software or collections, not the maker of a remote.
+LIRC_NOT_BRANDS = {"images", "atiusb", "devinput", "creative_infracd", "imon", "tools", "misc", "mceusb", "streamzap", "serial", "macmini", "userspace"}
+
+
+def main(flipper, irdb, lirc, girr, out):
     cat_path = os.path.join(out, "catalog.json")
     cat = json.load(open(cat_path, encoding="utf-8"))
     entries = [e for e in cat["entries"] if not e["id"].startswith("more-")]
@@ -240,9 +388,16 @@ def main(flipper, irdb, out):
         for b in [e["brand"]] + e.get("extraBrands", []):
             have.setdefault((norm(b), e["category"]), set()).update(sig)
 
-    ready = []
-    for src, rel, kind, brand, model, rows, total in candidates(flipper, irdb, known):
+    have0 = {k: set(v) for k, v in have.items()}
+    brand_kinds = {}
+    for e in entries:
+        brand_kinds.setdefault(norm(e["brand"]), set()).add(e["category"])
+    ready, untyped = [], 0
+    for src, rel, kind, brand, model, rows, total in candidates(flipper, irdb, lirc, girr, known):
         cmds, names, frames = [], set(), set()
+        unknown = src in ("irdb", "lirc") and not kind
+        if unknown:  # KEY_TUNER -> tuner; typed tables keep the names they were published with
+            rows = [(plain_name(x[0]),) + x[1:] for x in rows]
         for raw, p, a, c in rows:
             name = (bc.light_name(raw) if kind == "LIGHT" else None) or bc.canon(raw) or ("key_" + bc.slug(raw).replace("-", "_"))
             if name == "key_" or name in names or (p, a, c) in frames:
@@ -251,28 +406,37 @@ def main(flipper, irdb, out):
             frames.add((p, a, c))
             label = bc.LABEL.get(name) or (name.split(":", 1)[1].replace("_", " ").title() if ":" in name else None) or bc.clean_label(raw)
             cmds.append({"name": name, "label": label, "kind": "parsed", "protocol": p, "address": a, "command": c})
+        if unknown:
+            # Most of the same signals as another remote of the brand: the same type of device.
+            share = {k: len(frames & v) / max(1, len(frames)) for (b, k), v in have0.items() if b == norm(brand)}
+            best = [k for k, v in share.items() if v >= 0.4 and v == max(share.values())]
+            kind = kind_of_unknown(brand, rel.split("/")[1].replace("Unknown_", "", 1) if src == "irdb" else model, {x[0] for x in rows}, names, brand_kinds.get(norm(brand), set()), best[0] if len(best) == 1 else None)
         kind = kind or kind_by_keys(names)
-        if not kind or not total or len(rows) < 0.6 * total or len(cmds) < (3 if kind in SMALL else 5):
+        untyped += not kind
+        if not kind or not total or len(rows) < 0.6 * total or len(cmds) < (3 if kind in SMALL or f"{brand}/{model}".lower() in REMOTE_KIND else 5):
             continue
         if not ({"power", "power_on"} & names or (kind == "OTHER" and len(cmds) >= 6)):
             continue
-        ready.append((src, rel, kind, brand, model, cmds, frames))
-    # Device folders before converted files (better names), then the fullest remotes first.
-    ready.sort(key=lambda r: ("_Converted_" in r[1], -len(r[5]), r[1]))
+        if model.split(" ·")[0].lower() == "test":
+            continue
+        ready.append((src, rel, kind, brand, model, cmds, frames, unknown))
+    # Typed remotes first, so a guessed one never replaces a set people already use; then device folders before converted
+    # files (better names), then the fullest remotes.
+    ready.sort(key=lambda r: ({"girr": 1, "lirc": 3}.get(r[0], 2 if r[7] else 0), "_Converted_" in r[1], -len(r[5]), r[1]))
 
     gen = os.path.join(out, "generated", "more")
     os.makedirs(gen, exist_ok=True)
     for old in glob.glob(os.path.join(gen, "*.json")):
         os.remove(old)
     new, ids = [], set()
-    for src, rel, kind, brand, model, cmds, frames in ready:
+    for src, rel, kind, brand, model, cmds, frames, _ in ready:
         mine = have.setdefault((norm(brand), kind), set())
         fresh = len(frames - mine)
-        if fresh < (3 if kind in SMALL else 5) or fresh < 0.25 * len(frames):
+        if fresh < (3 if kind in SMALL or len(frames) < 5 else 5) or fresh < 0.25 * len(frames):
             continue
         mine |= frames
         brand = known.setdefault(norm(brand), brand)
-        base = "more-" + ("irdb-" if src == "irdb" else "") + bc.slug(f"{brand}-{model}")
+        base = "more-" + ("" if src == "flipper" else src + "-") + bc.slug(f"{brand}-{model}")
         sid, n = base, 2
         while sid in ids:
             sid, n = f"{base}-{n}", n + 1
@@ -283,6 +447,12 @@ def main(flipper, irdb, out):
         if src == "irdb":
             name, repo = f"probonopd/irdb {IRDB_REV} (codes/{rel})", f"probonopd/irdb {IRDB_REV} (values only"
             base_url, url = bc.IRDB_URL, f"{bc.IRDB_URL}/blob/{IRDB_REV}/codes/{quoted}"
+        elif src == "lirc":
+            name, repo = f"the LIRC remotes database (probonopd/lirc-remotes {LIRC_REV}, {rel})", f"probonopd/lirc-remotes {LIRC_REV} (values only"
+            base_url, url = LIRC_URL, f"{LIRC_URL}/blob/{LIRC_REV}/{quoted}"
+        elif src == "girr":
+            name, repo = f"GirrLib {GIRR_REV} ({rel})", f"bengtmartensson/GirrLib {GIRR_REV} (values only"
+            base_url, url = GIRR_URL, f"{GIRR_URL}/blob/{GIRR_REV}/{quoted}"
         else:
             name, repo = f"Flipper-IRDB {FLIPPER_REV} ({rel})", f"Flipper-IRDB {FLIPPER_REV} (values only"
             base_url, url = bc.URL, f"{bc.URL}/blob/{FLIPPER_REV}/{quoted}"
@@ -303,8 +473,8 @@ def main(flipper, irdb, out):
     by = {}
     for e in new:
         by[e["category"]] = by.get(e["category"], 0) + 1
-    print(len(new), "remotes", dict(sorted(by.items())), "| new brands", len({norm(e["brand"]) for e in new} - before))
+    print(len(new), "remotes", dict(sorted(by.items())), "| new brands", len({norm(e["brand"]) for e in new} - before), "| type unknown, skipped:", untyped)
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2], sys.argv[3])
+    main(*sys.argv[1:6])

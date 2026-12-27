@@ -523,7 +523,8 @@ TV_REMOTES = [
     },
     {
         "id": 'fullremote-vestel-tv', "category": 'TELEVISION', "brand": 'Vestel', "models": ['All Vestel-made TVs (full remote)'],
-        "extraBrands": ['Bush', 'Continental Edison', 'Digihome', 'EdenWood', 'Finlux', 'Gogen', 'JVC', 'Medion', 'Technika', 'Telefunken', 'Toshiba'],
+        # Schneider: shops list the Vestel RC4390 as a replacement for some of its LED TVs; no capture confirms it.
+        "extraBrands": ['Bush', 'Continental Edison', 'Digihome', 'EdenWood', 'Finlux', 'Gogen', 'JVC', 'Medion', 'Schneider', 'Technika', 'Telefunken', 'Toshiba'],
         "commands": [
             ('power', 'Power', 'RC5', 0x01, 0x0C), ('input', 'Source', 'RC5', 0x01, 0x38), ('mute', 'Mute', 'RC5', 0x01, 0x0D),
             ('vol_up', 'Volume +', 'RC5', 0x01, 0x10), ('vol_down', 'Volume -', 'RC5', 0x01, 0x11), ('ch_up', 'Channel +', 'RC5', 0x01, 0x20),

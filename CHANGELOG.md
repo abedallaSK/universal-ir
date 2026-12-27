@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.11
+
+### New
+- **550 more remotes and 127 new brands**, now also from the LIRC remotes database and GirrLib. Among them Schneider, Nokia, Siemens, Konka, Goodmans, Fagor, Technotrend, Starsat, Foxtel and Multichoice.
+- **Schneider**: 10 remotes (RC202, RC206, FB2000, RC901, RC902, RC-193, RC-114, RC-116, Festival 2000, Music Center). The full Vestel remote is also offered for newer Schneider LED TVs.
+
 ## 0.2.10
 
 ### New
