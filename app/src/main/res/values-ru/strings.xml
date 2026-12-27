@@ -534,6 +534,9 @@
     <string name="upd_available">Доступна версия %1$s</string>
     <string name="upd_download">Скачать обновление</string>
     <string name="upd_failed">Не удалось проверить обновления. Попробуй позже.</string>
+    <string name="bt_start_failed_title">Bluetooth-пульт не запустился</string>
+    <string name="bt_start_failed_body">Закрой другие приложения, которые используют телефон как мышь или клавиатуру, или выключи и включи Bluetooth. Затем попробуй снова.</string>
+    <string name="bt_retry">Повторить</string>
     <string name="set_update_codes">Обновить коды</string>
     <string name="codes_updating">Загрузка новых кодов…</string>
     <string name="codes_latest">У тебя последние коды</string>

@@ -188,7 +188,7 @@ class OnboardingViewModel @Inject constructor(
     private val _hw = MutableStateFlow<HardwareStatus?>(null)
     val hardware = _hw.asStateFlow()
 
-    fun check() { _hw.value = transmitter.checkHardwareSupport() }
+    fun check() = viewModelScope.launch { _hw.value = transmitter.checkHardwareSupport() }
     val prefs = settings.settings
     fun theme(t: com.universalir.data.repository.ThemeMode) = viewModelScope.launch { settings.setTheme(t) }
     fun accent(a: com.universalir.data.repository.AccentTheme) = viewModelScope.launch { settings.setAccent(a) }

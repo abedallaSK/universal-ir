@@ -58,8 +58,6 @@ object Routes {
     const val WIZARD = "wizard/{category}/{brandId}?modelId={modelId}"
     const val AUTO_SEARCH = "autosearch/{category}"
     const val REMOTE = "remote/{deviceId}"
-    const val AC_REMOTE = "ac/{deviceId}"
-    const val CMD_REMOTE = "cmd/{deviceId}"
     const val DEVICES = "devices"
     const val ROOMS = "rooms"
     const val LAYOUT = "layout/{deviceId}"
@@ -85,8 +83,6 @@ object Routes {
     fun room(roomId: Long) = "room/$roomId"
     fun layout(deviceId: Long) = "layout/$deviceId"
     fun wifiRemote(id: String) = "wifi/${Uri.encode(id)}"
-    fun acRemote(deviceId: Long) = "ac/$deviceId"
-    fun cmdRemote(deviceId: Long) = "cmd/$deviceId"
     fun designer(deviceId: Long? = null) = "designer" + (deviceId?.let { "?deviceId=$it" } ?: "")
     fun codeSet(id: String) = "codeset/${Uri.encode(id)}"
     fun protocols(protocolId: String? = null) = "protocols" + (protocolId?.let { "?protocolId=${Uri.encode(it)}" } ?: "")
@@ -111,7 +107,7 @@ class ScreenNav(private val controller: NavController, private val entry: NavBac
 private fun NavGraphBuilder.screen(controller: NavController, route: String, arguments: List<NamedNavArgument> = emptyList(), content: @Composable ScreenNav.() -> Unit) =
     composable(route, arguments) { entry -> remember(controller, entry) { ScreenNav(controller, entry) }.content() }
 
-private val passThrough = setOf(Routes.STARTUP, Routes.REMOTE)
+private val passThrough = setOf(Routes.STARTUP)
 
 @Composable
 fun AppNavHost(controller: NavHostController = rememberNavController(), openDevice: Long? = null, onDeviceOpened: () -> Unit = {}) {
@@ -120,14 +116,15 @@ fun AppNavHost(controller: NavHostController = rememberNavController(), openDevi
     LaunchedEffect(openDevice, entry?.destination?.route) {
         val route = entry?.destination?.route
         if (openDevice != null && route != null && route != Routes.STARTUP && route != Routes.ONBOARDING) {
-            controller.navigate(Routes.remote(openDevice)) { launchSingleTop = true }
+            // On top of home, in place of another remote; the one that is already open stays.
+            if (route != Routes.REMOTE || entry?.arguments?.getLong("deviceId") != openDevice) controller.navigate(Routes.remote(openDevice)) { popUpTo(Routes.HOME) }
             onDeviceOpened()
         }
     }
     NavHost(
         navController = controller,
         startDestination = Routes.STARTUP,
-        // Startup and the remote router only pass through to the next screen, so leaving them just fades.
+        // Startup only passes through to the next screen, so leaving it just fades.
         enterTransition = { if (initialState.destination.route in passThrough) fadeIn() else pageEnter(forward = true) },
         exitTransition = { if (initialState.destination.route in passThrough) fadeOut() else pageExit(forward = true) },
         popEnterTransition = { pageEnter(forward = false) },
@@ -183,17 +180,13 @@ fun AppNavHost(controller: NavHostController = rememberNavController(), openDevi
         }
         screen(controller, Routes.REMOTE, listOf(navArgument("deviceId") { type = NavType.LongType })) {
             RemoteRouterScreen(
-                onAc = { id -> nav.navigate(Routes.acRemote(id)) { popUpTo(Routes.REMOTE) { inclusive = true } } },
-                onCommands = { id -> nav.navigate(Routes.cmdRemote(id)) { popUpTo(Routes.REMOTE) { inclusive = true } } },
                 onBack = back,
+                ac = { AcRemoteScreen(onBack = back, onDiagnostics = { nav.navigate(Routes.protocols(it)) }) },
+                commands = {
+                    CommandRemoteScreen(onBack = back, onDesigner = { nav.navigate(Routes.designer(it)) }, onDiagnostics = { nav.navigate(Routes.protocols()) },
+                        onEditLayout = { nav.navigate(Routes.layout(it)) })
+                },
             )
-        }
-        screen(controller, Routes.AC_REMOTE, listOf(navArgument("deviceId") { type = NavType.LongType })) {
-            AcRemoteScreen(onBack = back, onDiagnostics = { nav.navigate(Routes.protocols(it)) })
-        }
-        screen(controller, Routes.CMD_REMOTE, listOf(navArgument("deviceId") { type = NavType.LongType })) {
-            CommandRemoteScreen(onBack = back, onDesigner = { nav.navigate(Routes.designer(it)) }, onDiagnostics = { nav.navigate(Routes.protocols()) },
-                onEditLayout = { nav.navigate(Routes.layout(it)) })
         }
         screen(controller, Routes.DEVICES) { SavedDevicesScreen(onOpen = { nav.navigate(Routes.remote(it)) }, onAdd = { nav.navigate(Routes.ADD) }, onBack = back) }
         screen(controller, Routes.ROOMS) { RoomsScreen(onOpenRoom = { nav.navigate(Routes.room(it)) }, onBack = back) }

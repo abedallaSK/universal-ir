@@ -534,6 +534,9 @@
     <string name="upd_available">La version %1$s est disponible</string>
     <string name="upd_download">Télécharger la mise à jour</string>
     <string name="upd_failed">Impossible de vérifier les mises à jour. Réessaie plus tard.</string>
+    <string name="bt_start_failed_title">La télécommande Bluetooth n\'a pas démarré</string>
+    <string name="bt_start_failed_body">Ferme les autres applis qui utilisent le téléphone comme souris ou clavier, ou désactive puis réactive le Bluetooth. Réessaie ensuite.</string>
+    <string name="bt_retry">Réessayer</string>
     <string name="set_update_codes">Mettre à jour les codes</string>
     <string name="codes_updating">Téléchargement des nouveaux codes…</string>
     <string name="codes_latest">Tu as les derniers codes</string>

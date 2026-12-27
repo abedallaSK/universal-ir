@@ -157,9 +157,9 @@ class HomeViewModel @Inject constructor(
     val catalogHits: StateFlow<List<ModelSearchRow>> = query.flatMapLatest { q ->
         if (TextNormalizer.normalize(q).length < 2) flowOf(emptyList()) else codes.searchDevices(q, limit = 30)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-    val hardware = MutableStateFlow<HardwareStatus?>(null)
+    val hardware = MutableStateFlow(transmitter.knownStatus)
 
-    fun refreshHardware() { hardware.value = transmitter.checkHardwareSupport() }
+    fun refreshHardware() = viewModelScope.launch { hardware.value = transmitter.checkHardwareSupport() }
     fun setTitle(v: String) = viewModelScope.launch { settings.setHomeTitle(v) }
     fun setLayout(v: HomeLayout) = viewModelScope.launch { settings.setHomeLayout(v) }
     fun setSections(s: AppSettings) = viewModelScope.launch { settings.setHomeSections(s.homeShowQuick, s.homeShowFavorites, s.homeShowRecent, s.homeShowRooms) }

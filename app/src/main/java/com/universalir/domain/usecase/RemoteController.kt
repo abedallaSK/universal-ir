@@ -7,6 +7,8 @@ import com.universalir.domain.model.LoadedCodeSet
 import com.universalir.ir.format.CanonicalRenderer
 import com.universalir.ir.protocol.EncodeResult
 import com.universalir.ir.protocol.ac.AcState
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -67,7 +69,7 @@ class RemoteController @Inject constructor(
      */
     suspend fun sendCommand(set: LoadedCodeSet, commandName: String): SendOutcome {
         val times = (settings?.current()?.irRepeat ?: 1).coerceIn(1, 5)
-        val encoded = encodeCommand(set, commandName)
+        val encoded = withContext(Dispatchers.Default) { encodeCommand(set, commandName) }
         var outcome = send(set.title, commandName, encoded)
         repeat(times - 1) {
             if (outcome !is SendOutcome.Success) return outcome
@@ -78,10 +80,10 @@ class RemoteController @Inject constructor(
     }
 
     suspend fun sendAc(set: LoadedCodeSet, state: AcState, previous: AcState?): SendOutcome =
-        send(set.title, AcTable.key(state), encodeAc(set, state, previous))
+        send(set.title, AcTable.key(state), withContext(Dispatchers.Default) { encodeAc(set, state, previous) })
 
     suspend fun sendAcExtra(set: LoadedCodeSet.AcProtocolSet, commandId: String, state: AcState): SendOutcome =
-        send(set.title, commandId, set.protocol.encodeExtra(commandId, state))
+        send(set.title, commandId, withContext(Dispatchers.Default) { set.protocol.encodeExtra(commandId, state) })
 
     suspend fun send(title: String, command: String, encoded: EncodeResult): SendOutcome {
         val now = System.currentTimeMillis()

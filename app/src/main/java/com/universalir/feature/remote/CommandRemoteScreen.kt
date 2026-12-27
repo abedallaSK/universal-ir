@@ -128,6 +128,7 @@ import com.universalir.domain.model.categoryOf
 import com.universalir.domain.usecase.RemoteController
 import com.universalir.domain.usecase.SendOutcome
 import com.universalir.ir.format.CommandNames as N
+import com.universalir.ir.format.SmartIrClimateImporter
 import com.universalir.ir.protocol.DeviceCategory
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -150,29 +151,25 @@ class RemoteRouterViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             val d = devices.device(deviceId) ?: return@launch target.update { "missing" }
-            target.value = when (val r = codes.load(d.codeSetId)) {
-                is LoadResult.Ok -> if (r.set is LoadedCodeSet.CommandSet) "cmd" else "ac"
-                is LoadResult.Error -> "cmd" // the command screen shows the load error with a next action
-            }
+            // The database row says which kind it is; the codes themselves are read by the screen that needs them.
+            target.value = if (codes.codeSetEntity(d.codeSetId)?.let { it.payloadKind == "PROTOCOL" || it.protocolId == SmartIrClimateImporter.PROTOCOL_ID } == true) "ac" else "cmd"
         }
     }
 }
 
+/** A saved device's remote. Both kinds are drawn in this one page, so opening and leaving a remote is a single page change. */
 @Composable
-fun RemoteRouterScreen(onAc: (Long) -> Unit, onCommands: (Long) -> Unit, onBack: () -> Unit, vm: RemoteRouterViewModel = hiltViewModel()) {
+fun RemoteRouterScreen(onBack: () -> Unit, ac: @Composable () -> Unit, commands: @Composable () -> Unit, vm: RemoteRouterViewModel = hiltViewModel()) {
     val target by vm.target.collectAsStateWithLifecycle()
-    LaunchedEffect(target) {
-        when (target) {
-            "ac" -> onAc(vm.deviceId)
-            "cmd" -> onCommands(vm.deviceId)
-        }
-    }
-    if (target == "missing") {
-        AppScaffold("", onBack = onBack) { p ->
+    when (target) {
+        "ac" -> ac()
+        "cmd" -> commands()
+        "missing" -> AppScaffold("", onBack = onBack) { p ->
             StatusPanel(Icons.Filled.ErrorOutline, stringResource(R.string.state_corrupt_title), stringResource(R.string.state_device_missing),
                 Modifier.padding(p), actionLabel = stringResource(R.string.action_back), onAction = onBack)
         }
-    } else LoadingBox()
+        else -> AppScaffold("", onBack = onBack) { p -> LoadingBox(Modifier.padding(p)) }
+    }
 }
 
 // ------------------------------------------------------------------ Command remote (pages 10–13)
@@ -277,7 +274,8 @@ class CommandRemoteViewModel @Inject constructor(
     fun send(command: String) = viewModelScope.launch {
         val set = _ui.value.set ?: return@launch
         val outcome = remote.sendCommand(set, command)
-        _ui.update { it.copy(outcome = outcome) }
+        // A sent key changes nothing on screen; publishing it would redraw the whole remote on every press.
+        _ui.update { it.copy(outcome = outcome.takeIf { o -> o !is SendOutcome.Success }) }
     }
 
     fun toggleHidden(command: String) = saveSettings { s ->
@@ -378,8 +376,9 @@ fun CommandRemoteScreen(onBack: () -> Unit, onDesigner: (Long) -> Unit, onDiagno
             set == null -> StatusPanel(Icons.Filled.ErrorOutline, stringResource(R.string.state_unsupported_title),
                 stringResource(R.string.state_unsupported_body, ui.error ?: ""), Modifier.padding(padding), actionLabel = stringResource(R.string.action_back), onAction = onBack)
             else -> {
-                val available = set.commandNames - ui.settings.hiddenButtons
-                val labelOf: (String) -> String = { name -> set.codes.commands.firstOrNull { it.name == name }?.label ?: name }
+                val available = remember(set, ui.settings.hiddenButtons) { set.commandNames - ui.settings.hiddenButtons }
+                val labels = remember(set) { set.codes.commands.asReversed().associate { it.name to it.label } }
+                val labelOf: (String) -> String = remember(labels) { { name -> labels[name] ?: name } }
                 // Holding a key repeats it like a physical remote. In "pick" mode a tap adds the key to favourites instead.
                 val send: (String) -> Unit = { c ->
                     if (picking) { vm.favorite(c, labelOf(c)); picking = false; scope.launch { snackbar.showSnackbar(favAdded) } } else vm.send(c)
@@ -406,9 +405,9 @@ fun CommandRemoteScreen(onBack: () -> Unit, onDesigner: (Long) -> Unit, onDiagno
                     }
                     Spacer(Modifier.height(20.dp))
                     // Keys the user placed in the editor always show; "hidden" only trims the automatic layout.
-                    val custom = ui.settings.customButtons.filter { it.commandName in set.commandNames }
+                    val custom = remember(set, ui.settings.customButtons) { ui.settings.customButtons.filter { it.commandName in set.commandNames } }
                     val category = categoryOf(ui.device?.category)
-                    val names = set.codes.commands.map { it.name }.filter { it in available }
+                    val names = remember(set, available) { set.codes.commands.map { it.name }.filter { it in available } }
                     val cols = if (custom.isEmpty()) standardColumns(names, category) else ui.settings.layoutColumns.coerceIn(3, 5)
                     // The standard remote is the same smart grid the layout editor starts from.
                     val layout = remember(custom, names, cols, category, ui.settings.layoutOrder) { custom.ifEmpty { defaultLayout(names, labelOf, cols, category, ui.settings.layoutOrder) } }

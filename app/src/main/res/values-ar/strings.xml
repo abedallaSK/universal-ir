@@ -434,6 +434,9 @@
     <string name="bt_connected">متصل بـ %1$s</string>
     <string name="bt_disconnect">قطع الاتصال</string>
     <string name="bt_failed">تعذّر الاتصال. إذا كان مقترنًا من قبل، فاحذف هذا الهاتف من التلفاز واقترن من جديد.</string>
+    <string name="bt_start_failed_title">لم يبدأ ريموت Bluetooth</string>
+    <string name="bt_start_failed_body">أغلق التطبيقات الأخرى التي تجعل الهاتف ماوسًا أو لوحة مفاتيح، أو أوقف Bluetooth ثم شغّله، وحاول مجددًا.</string>
+    <string name="bt_retry">إعادة المحاولة</string>
     <string name="bt_not_typed">لم يُرسل: %1$s. ترسل لوحة مفاتيح Bluetooth الأحرف الإنجليزية فقط.</string>
     <string name="ac_temperature">درجة الحرارة</string>
     <string name="set_xlarge">كبير جدًا</string>

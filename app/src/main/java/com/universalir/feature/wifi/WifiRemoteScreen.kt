@@ -213,6 +213,21 @@ class WifiRemoteViewModel @Inject constructor(
         }
     }
 
+    /** Back in the app: phones drop idle connections in the background, so open it again before the first key press. */
+    fun resume() {
+        val busy = connectJob?.isActive == true || pairJob?.isActive == true || _ui.value.pairing != null
+        if (_ui.value.loading || busy) return
+        if (ac != null) { if (acJob?.isActive != true) connectJob = viewModelScope.launch { refreshAc() }; return }
+        val c = tv ?: return
+        val conn = _ui.value.conn
+        if (conn is WifiConn.Offline && conn.reachable) return // refused or not paired: the user decides, not another prompt on the TV
+        if (conn != WifiConn.Connected) return connect()
+        connectJob = viewModelScope.launch {
+            val r = c.connect {}
+            if (r is WifiResult.Err) { if (r.isUnreachable()) connect() else _ui.update { it.copy(conn = r.toConn()) } }
+        }
+    }
+
     private fun WifiResult<*>.isUnreachable() = this is WifiResult.Err && (error == WifiError.UNREACHABLE || error == WifiError.TIMEOUT)
 
     /**
@@ -392,6 +407,7 @@ fun WifiRemoteScreen(onBack: () -> Unit, vm: WifiRemoteViewModel = hiltViewModel
     val snackbar = remember { SnackbarHostState() }
     LaunchedEffect(ui.messageId) { if (ui.messageId > 0) ui.message?.let { snackbar.showSnackbar(it) } }
     val d = ui.device
+    androidx.lifecycle.compose.LifecycleStartEffect(Unit) { vm.resume(); onStopOrDispose {} }
 
     com.universalir.core.ui.VolumeKeyHandler(d != null && !d.protocol.cloud && com.universalir.core.ui.LocalAppSettings.current.volumeKeys) { up, _ ->
         vm.press(if (up) TvKey.VOL_UP else TvKey.VOL_DOWN)

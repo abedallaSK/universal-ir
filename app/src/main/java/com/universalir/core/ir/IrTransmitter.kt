@@ -5,7 +5,6 @@ import android.content.pm.PackageManager
 import android.hardware.ConsumerIrManager
 import android.os.Build
 import android.os.SystemClock
-import com.universalir.ir.core.IrPattern
 import com.universalir.ir.core.IrTransmission
 import com.universalir.ir.core.PatternIssue
 import com.universalir.ir.core.PatternValidator
@@ -47,9 +46,11 @@ sealed interface TransmitResult {
 }
 
 interface IrTransmitter {
-    fun checkHardwareSupport(): HardwareStatus
-    fun getSupportedCarrierRanges(): List<IntRange>
-    fun validatePattern(pattern: IrPattern): List<PatternIssue>
+    /** Asks the system off the UI thread: its IR service keeps callers waiting while a code is being sent. */
+    suspend fun checkHardwareSupport(): HardwareStatus
+
+    /** Result of the last [checkHardwareSupport], without asking again; null before the first one. */
+    val knownStatus: HardwareStatus?
     suspend fun transmit(transmission: IrTransmission): TransmitResult
 }
 
@@ -58,13 +59,22 @@ class AndroidIrTransmitter @Inject constructor(
     @ApplicationContext private val context: Context,
 ) : IrTransmitter {
 
+    /** A working emitter doesn't go away while the app runs, so it is looked up once. */
+    @Volatile override var knownStatus: HardwareStatus? = null
+        private set
+
+    override suspend fun checkHardwareSupport(): HardwareStatus {
+        (knownStatus as? HardwareStatus.Available)?.let { return it }
+        return withContext(Dispatchers.IO) { askSystem() }.also { knownStatus = it }
+    }
+
     // Transmissions are serialised: the emitter is a single physical LED.
     private val mutex = Mutex()
 
     private fun manager(): ConsumerIrManager? =
         context.getSystemService(Context.CONSUMER_IR_SERVICE) as? ConsumerIrManager
 
-    override fun checkHardwareSupport(): HardwareStatus = try {
+    private fun askSystem(): HardwareStatus = try {
         when {
             !context.packageManager.hasSystemFeature(PackageManager.FEATURE_CONSUMER_IR) -> HardwareStatus.NoFeature
             else -> {
@@ -80,18 +90,12 @@ class AndroidIrTransmitter @Inject constructor(
         HardwareStatus.Error(e.message ?: e.javaClass.simpleName)
     }
 
-    override fun getSupportedCarrierRanges(): List<IntRange> =
-        (checkHardwareSupport() as? HardwareStatus.Available)?.carrierRanges ?: emptyList()
-
     private fun readRanges(m: ConsumerIrManager): List<IntRange> =
         try {
             m.carrierFrequencies?.map { it.minFrequency..it.maxFrequency } ?: emptyList()
         } catch (e: RuntimeException) {
             emptyList()
         }
-
-    override fun validatePattern(pattern: IrPattern): List<PatternIssue> =
-        PatternValidator.validate(pattern, getSupportedCarrierRanges().ifEmpty { null })
 
     override suspend fun transmit(transmission: IrTransmission): TransmitResult {
         val status = checkHardwareSupport()

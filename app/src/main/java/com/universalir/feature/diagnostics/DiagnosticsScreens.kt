@@ -191,7 +191,8 @@ class ProtocolDiagnosticsViewModel @Inject constructor(
         remote.send(p.info.displayName, "diagnostics", p.encodeCompleteState(testState.value, AcState(power = true)))
     }
 
-    fun ranges() = transmitter.getSupportedCarrierRanges()
+    init { viewModelScope.launch { transmitter.checkHardwareSupport() } }
+    fun ranges() = (transmitter.knownStatus as? HardwareStatus.Available)?.carrierRanges.orEmpty()
 }
 
 @Composable

@@ -534,6 +534,9 @@
     <string name="upd_available">%1$s sürümü mevcut</string>
     <string name="upd_download">Güncellemeyi indir</string>
     <string name="upd_failed">Güncellemeler kontrol edilemedi. Daha sonra tekrar dene.</string>
+    <string name="bt_start_failed_title">Bluetooth kumandası başlamadı</string>
+    <string name="bt_start_failed_body">Telefonu fare veya klavye olarak kullanan diğer uygulamaları kapat ya da Bluetooth\'u kapatıp aç. Sonra tekrar dene.</string>
+    <string name="bt_retry">Tekrar dene</string>
     <string name="set_update_codes">Kodları güncelle</string>
     <string name="codes_updating">Yeni kodlar indiriliyor…</string>
     <string name="codes_latest">En son kodlara sahipsin</string>

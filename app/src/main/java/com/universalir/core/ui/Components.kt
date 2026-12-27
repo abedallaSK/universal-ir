@@ -2,6 +2,9 @@ package com.universalir.core.ui
 
 import android.media.AudioManager
 import android.media.ToneGenerator
+import java.util.concurrent.Executors
+import java.util.concurrent.ScheduledFuture
+import java.util.concurrent.TimeUnit
 import androidx.annotation.StringRes
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.animation.core.Spring
@@ -242,11 +245,29 @@ fun LtrText(text: String, modifier: Modifier = Modifier, style: androidx.compose
     Text(text, modifier, style = style.copy(textDirection = TextDirection.Ltr), color = color, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
 }
 
+/**
+ * The key sound. One generator for the whole app, used on its own thread: creating and releasing one takes many milliseconds,
+ * and one per key made remotes with sound on slow to open and froze the app when leaving them.
+ */
+private object KeySound {
+    private val thread = Executors.newSingleThreadScheduledExecutor { Thread(it, "key-sound").apply { isDaemon = true } }
+    private var tone: ToneGenerator? = null
+    private var idle: ScheduledFuture<*>? = null
+
+    fun play() {
+        thread.execute {
+            runCatching { (tone ?: ToneGenerator(AudioManager.STREAM_SYSTEM, 40).also { tone = it }).startTone(ToneGenerator.TONE_PROP_BEEP, 40) }
+            idle?.cancel(false)
+            idle = thread.schedule({ runCatching { tone?.release() }; tone = null }, 20, TimeUnit.SECONDS)
+        }
+    }
+}
+
 /** Haptic + optional click sound, honouring settings. */
-class Feedback(private val haptic: () -> Unit, private val tone: ToneGenerator?, private val settings: AppSettings) {
+class Feedback(private val haptic: () -> Unit, private val settings: AppSettings) {
     fun click() {
         if (settings.haptics) haptic()
-        if (settings.sound) tone?.startTone(ToneGenerator.TONE_PROP_BEEP, 40)
+        if (settings.sound) KeySound.play()
     }
 }
 
@@ -254,9 +275,7 @@ class Feedback(private val haptic: () -> Unit, private val tone: ToneGenerator?,
 fun rememberFeedback(): Feedback {
     val settings = LocalAppSettings.current
     val haptics = LocalHapticFeedback.current
-    val tone = remember(settings.sound) { if (settings.sound) runCatching { ToneGenerator(AudioManager.STREAM_SYSTEM, 40) }.getOrNull() else null }
-    DisposableEffect(tone) { onDispose { tone?.release() } }
-    return remember(settings, tone) { Feedback({ haptics.performHapticFeedback(HapticFeedbackType.LongPress) }, tone, settings) }
+    return remember(settings, haptics) { Feedback({ haptics.performHapticFeedback(HapticFeedbackType.LongPress) }, settings) }
 }
 
 /** Large, accessible round remote button. */
@@ -343,7 +362,10 @@ fun KeyValueRow(key: String, value: String, ltrValue: Boolean = false) {
 
 @Composable
 fun LoadingBox(modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { androidx.compose.material3.CircularProgressIndicator() }
+    // Most loads end within a few frames; a spinner that only flashes looks like a stutter.
+    var slow by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { kotlinx.coroutines.delay(250); slow = true }
+    Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { if (slow) androidx.compose.material3.CircularProgressIndicator() }
 }
 
 /** "24°C" or "75°F" for a Celsius value, following the temperature-unit setting. */

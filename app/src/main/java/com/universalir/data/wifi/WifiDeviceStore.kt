@@ -5,8 +5,12 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
@@ -44,7 +48,13 @@ class WifiDeviceStore @Inject constructor(@ApplicationContext private val contex
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
     private val serializer = ListSerializer(SavedWifiDevice.serializer())
 
-    val devices: Flow<List<SavedWifiDevice>> = context.wifiDataStore.data.map { decode(it[key]) }
+    /** The last list and the text it came from. Decrypting asks the KeyStore several times per device, which is slow on many phones. */
+    @Volatile private var decoded: Pair<String?, List<SavedWifiDevice>>? = null
+
+    /** Decoded off the UI thread, and only when something changed. */
+    val devices: Flow<List<SavedWifiDevice>> = context.wifiDataStore.data.map { it[key] }.distinctUntilChanged()
+        .map { raw -> decoded?.takeIf { it.first == raw }?.second ?: decode(raw).also { decoded = raw to it } }
+        .flowOn(Dispatchers.IO)
 
     suspend fun device(id: String): SavedWifiDevice? = devices.first().firstOrNull { it.id == id }
 
@@ -86,15 +96,15 @@ class WifiDeviceStore @Inject constructor(@ApplicationContext private val contex
 
     // ---------------------------------------------------------------- Android TV identity
 
-    suspend fun atvIdentity(): AtvIdentityData? {
-        val raw = context.wifiDataStore.data.first()[atvKey] ?: return null
-        val plain = SecretVault.open(raw) ?: return null
-        return runCatching { json.decodeFromString(AtvIdentityData.serializer(), plain) }.getOrNull()
+    suspend fun atvIdentity(): AtvIdentityData? = withContext(Dispatchers.IO) {
+        val raw = context.wifiDataStore.data.first()[atvKey] ?: return@withContext null
+        val plain = SecretVault.open(raw) ?: return@withContext null
+        runCatching { json.decodeFromString(AtvIdentityData.serializer(), plain) }.getOrNull()
     }
 
     /** Throws if the KeyStore can't encrypt; the caller then keeps the identity in memory only. */
     suspend fun saveAtvIdentity(id: AtvIdentityData) {
-        val blob = SecretVault.seal(json.encodeToString(AtvIdentityData.serializer(), id))
+        val blob = withContext(Dispatchers.IO) { SecretVault.seal(json.encodeToString(AtvIdentityData.serializer(), id)) }
         context.wifiDataStore.edit { it[atvKey] = blob }
     }
 

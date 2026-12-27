@@ -534,6 +534,9 @@
     <string name="upd_available">È disponibile la versione %1$s</string>
     <string name="upd_download">Scarica aggiornamento</string>
     <string name="upd_failed">Impossibile controllare gli aggiornamenti. Riprova più tardi.</string>
+    <string name="bt_start_failed_title">Il telecomando Bluetooth non si è avviato</string>
+    <string name="bt_start_failed_body">Chiudi le altre app che usano il telefono come mouse o tastiera, oppure spegni e riaccendi il Bluetooth. Poi riprova.</string>
+    <string name="bt_retry">Riprova</string>
     <string name="set_update_codes">Aggiorna codici</string>
     <string name="codes_updating">Download dei nuovi codici…</string>
     <string name="codes_latest">Hai i codici più recenti</string>
