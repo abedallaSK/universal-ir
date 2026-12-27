@@ -336,7 +336,7 @@
     <string name="db_remove_unverified">Удалить непроверенные импорты</string>
     <string name="db_remove_body">Импортированные наборы кодов, которые не были подтверждены и не используются сохранёнными устройствами, будут удалены.</string>
     <string name="db_updates">Обновления базы (необязательно)</string>
-    <string name="db_updates_body">Встроенного сервера обновлений нет, и ничего не загружается автоматически. Можно указать https-адрес пакета кодов Universal IR (только данные JSON).</string>
+    <string name="db_updates_body">Можно указать https-адрес пакета кодов Universal IR (только данные JSON).</string>
     <string name="db_update_url">Адрес пакета кодов (https)</string>
     <string name="db_check_updates">Загрузить</string>
     <string name="db_licenses">Лицензии базы</string>
@@ -534,6 +534,12 @@
     <string name="upd_available">Доступна версия %1$s</string>
     <string name="upd_download">Скачать обновление</string>
     <string name="upd_failed">Не удалось проверить обновления. Попробуй позже.</string>
+    <string name="set_update_codes">Обновить коды</string>
+    <string name="codes_updating">Загрузка новых кодов…</string>
+    <string name="codes_latest">У тебя последние коды</string>
+    <string name="codes_done">Коды обновлены. Новых пультов: %1$s</string>
+    <string name="codes_need_app">Сначала обнови приложение, затем коды.</string>
+    <string name="codes_failed">Не удалось обновить коды. Попробуй позже.</string>
     <string name="set_help">Справка</string>
     <string name="set_fahrenheit_short">Фаренгейт</string>
     <string name="layout_undo">Отменить</string>

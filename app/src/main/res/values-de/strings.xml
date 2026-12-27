@@ -336,7 +336,7 @@
     <string name="db_remove_unverified">Ungeprüfte Importe entfernen</string>
     <string name="db_remove_body">Importierte Codesätze, die nie bestätigt wurden und von keinem gespeicherten Gerät genutzt werden, werden gelöscht.</string>
     <string name="db_updates">Datenbank-Updates (optional)</string>
-    <string name="db_updates_body">Es ist kein Update-Server eingebaut und nichts wird automatisch heruntergeladen. Du kannst eine https-URL eines Universal IR-Codepakets eingeben (nur JSON-Daten).</string>
+    <string name="db_updates_body">Du kannst eine https-URL eines Universal IR-Codepakets eingeben (nur JSON-Daten).</string>
     <string name="db_update_url">URL des Codepakets (https)</string>
     <string name="db_check_updates">Jetzt herunterladen</string>
     <string name="db_licenses">Datenbanklizenzen</string>
@@ -534,6 +534,12 @@
     <string name="upd_available">Version %1$s ist verfügbar</string>
     <string name="upd_download">Update herunterladen</string>
     <string name="upd_failed">Suche nach Updates fehlgeschlagen. Versuche es später erneut.</string>
+    <string name="set_update_codes">Codes aktualisieren</string>
+    <string name="codes_updating">Neue Codes werden heruntergeladen…</string>
+    <string name="codes_latest">Du hast die neuesten Codes</string>
+    <string name="codes_done">Codes aktualisiert. Neue Fernbedienungen: %1$s</string>
+    <string name="codes_need_app">Aktualisiere zuerst die App, dann die Codes.</string>
+    <string name="codes_failed">Codes konnten nicht aktualisiert werden. Versuche es später erneut.</string>
     <string name="set_help">Hilfe</string>
     <string name="set_fahrenheit_short">Fahrenheit</string>
     <string name="layout_undo">Rückgängig</string>

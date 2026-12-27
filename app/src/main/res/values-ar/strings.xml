@@ -387,7 +387,7 @@
     <string name="db_remove_unverified">إزالة الاستيرادات غير المُتحقَّقة</string>
     <string name="db_remove_body">ستُحذف مجموعات الأكواد المستوردة التي لم تُؤكَّد ولا يستخدمها أي جهاز محفوظ.</string>
     <string name="db_updates">تحديثات قاعدة البيانات (اختياري)</string>
-    <string name="db_updates_body">لا يوجد خادم تحديث مدمج ولا يُنزَّل أي شيء تلقائيًا. يمكنك إدخال رابط https لحزمة أكواد Universal IR (بيانات JSON فقط).</string>
+    <string name="db_updates_body">تصل الأكواد الجديدة عبر الإعدادات › تحديث الأكواد. هنا يمكنك إدخال رابط https لحزمة أكواد Universal IR أخرى (بيانات JSON فقط).</string>
     <string name="db_update_url">رابط حزمة الأكواد (https)</string>
     <string name="db_check_updates">تنزيل الآن</string>
     <string name="db_licenses">تراخيص قاعدة البيانات</string>
@@ -660,6 +660,12 @@
     <string name="upd_available">الإصدار %1$s متوفر</string>
     <string name="upd_download">تنزيل التحديث</string>
     <string name="upd_failed">تعذّر البحث عن تحديثات. حاول لاحقًا.</string>
+    <string name="set_update_codes">تحديث الأكواد</string>
+    <string name="codes_updating">جارٍ تنزيل الأكواد الجديدة…</string>
+    <string name="codes_latest">لديك أحدث الأكواد</string>
+    <string name="codes_done">تم تحديث الأكواد. أجهزة تحكم جديدة: %1$s</string>
+    <string name="codes_need_app">حدّث التطبيق أولًا، ثم حدّث الأكواد.</string>
+    <string name="codes_failed">تعذّر تحديث الأكواد. حاول لاحقًا.</string>
     <string name="set_help">مساعدة</string>
     <string name="set_fahrenheit_short">فهرنهايت</string>
     <string name="layout_undo">تراجع</string>

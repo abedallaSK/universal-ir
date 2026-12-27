@@ -53,6 +53,17 @@ class BundledCatalogTest {
         assertEquals(emptyList<String>(), failing)
     }
 
+    /** "Update codes" compares these checksums; after changing a code file run tools/build_index.py. */
+    @Test
+    fun updateIndexMatchesTheFiles() {
+        val index = Json.decodeFromString(com.universalir.data.catalog.CatalogIndex.serializer(), File(assets, "catalog/updates.json").readText())
+        assertEquals(catalog.version, index.version)
+        assertTrue("minApp is newer than this app", index.minApp <= BuildConfig.VERSION_CODE)
+        val listed = File(assets, "catalog").walk().filter { it.isFile && it.name != "updates.json" && !it.name.startsWith("LICENSE") }
+            .associate { it.relativeTo(assets).invariantSeparatorsPath to com.universalir.data.catalog.CatalogFiles.hashOf(it.readBytes()) }
+        assertEquals(emptySet<String>(), (listed.entries - index.files.entries).map { it.key }.toSet() + (index.files.keys - listed.keys))
+    }
+
     @Test
     fun swingNestedClimateTablesLoadEveryState() {
         // SmartIR 1401 nests mode/fan/swing/temp; before the importer fix only "off" loaded.

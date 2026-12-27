@@ -39,6 +39,12 @@ tools/                build_catalog.py, then build_captures.py, then build_more_
 docs/                 RESEARCH.md, COMPATIBILITY.md, HARDWARE_TESTING.md.
 ```
 
+## Publishing new codes without a new APK
+
+Settings › Update codes (`data/catalog/CodeUpdater.kt`, `CatalogFiles.kt`) reads `assets/catalog/updates.json` from **main** and downloads files whose checksum it lacks.
+After changing any code file: raise `CATALOG_VERSION` in the last build script, rebuild, run `python -I tools/build_index.py`, merge to main. Every merge of a higher version reaches users,
+so never merge half-finished codes. If the codes need a new protocol, format or device type, set `MIN_APP` in `build_index.py` to the versionCode that has it. Read code files through `CatalogFiles.open`, never `context.assets`.
+
 ## Conventions that matter
 
 - **Strings:** never edit `res/values*/strings.xml` by hand. Add `key: (English, Arabic, Hebrew)` to

@@ -18,6 +18,7 @@ import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_catalog as b  # noqa: E402
+import build_index  # noqa: E402
 
 CATALOG_VERSION = 16
 # Keymaps whose signals no bundled set has. The others with a complete address repeat remotes that are already here under
@@ -120,6 +121,7 @@ def main(zephyr, upstream, litino, linux, out):
     with open(cat_path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(cat, f, ensure_ascii=False, indent=2)
         f.write("\n")
+    build_index.main()
     kinds = {}
     for e in added:
         kinds[e["category"]] = kinds.get(e["category"], 0) + 1

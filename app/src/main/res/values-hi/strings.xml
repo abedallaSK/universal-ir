@@ -336,7 +336,7 @@
     <string name="db_remove_unverified">असत्यापित इम्पोर्ट हटाएँ</string>
     <string name="db_remove_body">इम्पोर्ट किए गए वे कोड सेट हटा दिए जाएँगे जिनकी कभी पुष्टि नहीं हुई और जो किसी सहेजे डिवाइस में उपयोग नहीं होते।</string>
     <string name="db_updates">डेटाबेस अपडेट (वैकल्पिक)</string>
-    <string name="db_updates_body">कोई अपडेट सर्वर बिल्ट-इन नहीं है और कुछ भी अपने-आप डाउनलोड नहीं होता। आप Universal IR कोड पैक का https URL दर्ज कर सकते हैं (केवल JSON डेटा)।</string>
+    <string name="db_updates_body">आप Universal IR कोड पैक का https URL दर्ज कर सकते हैं (केवल JSON डेटा)।</string>
     <string name="db_update_url">कोड पैक URL (https)</string>
     <string name="db_check_updates">अभी डाउनलोड करें</string>
     <string name="db_licenses">डेटाबेस लाइसेंस</string>
@@ -534,6 +534,12 @@
     <string name="upd_available">संस्करण %1$s उपलब्ध है</string>
     <string name="upd_download">अपडेट डाउनलोड करें</string>
     <string name="upd_failed">अपडेट जाँच नहीं हो सकी। बाद में फिर कोशिश करें।</string>
+    <string name="set_update_codes">कोड अपडेट करें</string>
+    <string name="codes_updating">नए कोड डाउनलोड हो रहे हैं…</string>
+    <string name="codes_latest">आपके पास नवीनतम कोड हैं</string>
+    <string name="codes_done">कोड अपडेट हो गए। नए रिमोट: %1$s</string>
+    <string name="codes_need_app">पहले ऐप अपडेट करें, फिर कोड।</string>
+    <string name="codes_failed">कोड अपडेट नहीं हो सके। बाद में फिर कोशिश करें।</string>
     <string name="set_help">सहायता</string>
     <string name="set_fahrenheit_short">फ़ारेनहाइट</string>
     <string name="layout_undo">पूर्ववत करें</string>

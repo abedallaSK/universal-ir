@@ -42,6 +42,7 @@
 ### Everything else
 - 4,440 bundled code sets, full remotes for 13 TV brands, about 170 AC brands, and a **code wizard** that tries codes one by one until your device responds.
 - Import Flipper Zero `.ir`, IRDB CSV and SmartIR JSON files, or build a remote from raw / Pronto / Broadlink codes.
+- **Update codes** in Settings adds new remotes without installing a new version.
 - Works **offline**. No account, no analytics, no ads.
 - **15 languages**: English, العربية, עברית, Français, Español, Deutsch, Português, Italiano, Русский, Türkçe, فارسی, हिन्दी, 简体中文, Bahasa Indonesia, اردو, with full right‑to‑left support.
 - **Themes**: light / dark / system, six accent colours, wallpaper colours (Material You) and a pure‑black AMOLED mode.

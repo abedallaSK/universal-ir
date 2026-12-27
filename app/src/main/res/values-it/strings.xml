@@ -336,7 +336,7 @@
     <string name="db_remove_unverified">Rimuovi importazioni non verificate</string>
     <string name="db_remove_body">I set di codici importati mai confermati e non usati da un dispositivo salvato verranno eliminati.</string>
     <string name="db_updates">Aggiornamenti database (facoltativi)</string>
-    <string name="db_updates_body">Non c\'è un server di aggiornamento integrato e nulla viene scaricato automaticamente. Puoi inserire un URL https di un pacchetto codici Universal IR (solo dati JSON).</string>
+    <string name="db_updates_body">Puoi inserire un URL https di un pacchetto codici Universal IR (solo dati JSON).</string>
     <string name="db_update_url">URL pacchetto codici (https)</string>
     <string name="db_check_updates">Scarica ora</string>
     <string name="db_licenses">Licenze del database</string>
@@ -534,6 +534,12 @@
     <string name="upd_available">È disponibile la versione %1$s</string>
     <string name="upd_download">Scarica aggiornamento</string>
     <string name="upd_failed">Impossibile controllare gli aggiornamenti. Riprova più tardi.</string>
+    <string name="set_update_codes">Aggiorna codici</string>
+    <string name="codes_updating">Download dei nuovi codici…</string>
+    <string name="codes_latest">Hai i codici più recenti</string>
+    <string name="codes_done">Codici aggiornati. Nuovi telecomandi: %1$s</string>
+    <string name="codes_need_app">Aggiorna prima l\'app, poi i codici.</string>
+    <string name="codes_failed">Impossibile aggiornare i codici. Riprova più tardi.</string>
     <string name="set_help">Aiuto</string>
     <string name="set_fahrenheit_short">Fahrenheit</string>
     <string name="layout_undo">Annulla</string>

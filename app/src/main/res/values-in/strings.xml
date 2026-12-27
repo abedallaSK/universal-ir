@@ -336,7 +336,7 @@
     <string name="db_remove_unverified">Hapus impor yang belum diverifikasi</string>
     <string name="db_remove_body">Set kode impor yang belum pernah dikonfirmasi dan tidak dipakai perangkat tersimpan akan dihapus.</string>
     <string name="db_updates">Pembaruan database (opsional)</string>
-    <string name="db_updates_body">Tidak ada server pembaruan bawaan dan tidak ada yang diunduh otomatis. Kamu bisa memasukkan URL https paket kode Universal IR (hanya data JSON).</string>
+    <string name="db_updates_body">Kamu bisa memasukkan URL https paket kode Universal IR (hanya data JSON).</string>
     <string name="db_update_url">URL paket kode (https)</string>
     <string name="db_check_updates">Unduh sekarang</string>
     <string name="db_licenses">Lisensi database</string>
@@ -534,6 +534,12 @@
     <string name="upd_available">Versi %1$s tersedia</string>
     <string name="upd_download">Unduh pembaruan</string>
     <string name="upd_failed">Tidak bisa memeriksa pembaruan. Coba lagi nanti.</string>
+    <string name="set_update_codes">Perbarui kode</string>
+    <string name="codes_updating">Mengunduh kode baru…</string>
+    <string name="codes_latest">Kamu memakai kode terbaru</string>
+    <string name="codes_done">Kode diperbarui. Remote baru: %1$s</string>
+    <string name="codes_need_app">Perbarui aplikasi dulu, lalu kodenya.</string>
+    <string name="codes_failed">Tidak dapat memperbarui kode. Coba lagi nanti.</string>
     <string name="set_help">Bantuan</string>
     <string name="set_fahrenheit_short">Fahrenheit</string>
     <string name="layout_undo">Urungkan</string>

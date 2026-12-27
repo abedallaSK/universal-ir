@@ -3,6 +3,7 @@
 ## 0.2.12
 
 ### New
+- **Update codes** (Settings): downloads new remotes from the project's GitHub page without installing a new app version. Only runs when you tap it; the codes then work offline.
 - **77 more code tables, 68 of them air conditioners**, from the latest SmartIR release and the Linux kernel: Daikin, Fujitsu, Panasonic, Mitsubishi, Samsung, Gree, Hisense, Tadiran, Hitachi, Hyundai, Whirlpool and others. New brands include Winia, Trane, Olimpia Splendid, Kaysun, Elco, Hommer, ECA and Silvercrest.
 
 ### Fixed

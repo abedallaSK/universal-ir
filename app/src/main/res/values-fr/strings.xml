@@ -336,7 +336,7 @@
     <string name="db_remove_unverified">Supprimer les imports non vérifiés</string>
     <string name="db_remove_body">Les jeux de codes importés jamais confirmés et non utilisés par un appareil enregistré seront supprimés.</string>
     <string name="db_updates">Mises à jour de la base (facultatif)</string>
-    <string name="db_updates_body">Aucun serveur de mise à jour intégré et rien n\'est téléchargé automatiquement. Tu peux saisir l\'URL https d\'un pack de codes Universal IR (données JSON uniquement).</string>
+    <string name="db_updates_body">Tu peux saisir l\'URL https d\'un pack de codes Universal IR (données JSON uniquement).</string>
     <string name="db_update_url">URL du pack de codes (https)</string>
     <string name="db_check_updates">Télécharger</string>
     <string name="db_licenses">Licences de la base</string>
@@ -534,6 +534,12 @@
     <string name="upd_available">La version %1$s est disponible</string>
     <string name="upd_download">Télécharger la mise à jour</string>
     <string name="upd_failed">Impossible de vérifier les mises à jour. Réessaie plus tard.</string>
+    <string name="set_update_codes">Mettre à jour les codes</string>
+    <string name="codes_updating">Téléchargement des nouveaux codes…</string>
+    <string name="codes_latest">Tu as les derniers codes</string>
+    <string name="codes_done">Codes mis à jour. Nouvelles télécommandes : %1$s</string>
+    <string name="codes_need_app">Mets d\'abord l\'application à jour, puis les codes.</string>
+    <string name="codes_failed">Impossible de mettre à jour les codes. Réessaie plus tard.</string>
     <string name="set_help">Aide</string>
     <string name="set_fahrenheit_short">Fahrenheit</string>
     <string name="layout_undo">Annuler</string>

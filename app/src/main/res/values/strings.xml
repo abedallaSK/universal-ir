@@ -387,7 +387,7 @@
     <string name="db_remove_unverified">Remove unverified imports</string>
     <string name="db_remove_body">Imported code sets that were never confirmed and are not used by a saved device will be deleted.</string>
     <string name="db_updates">Database updates (optional)</string>
-    <string name="db_updates_body">No update server is built in and nothing is downloaded automatically. You can enter an https URL of a Universal IR code pack (JSON data only).</string>
+    <string name="db_updates_body">New codes come with Settings › Update codes. Here you can enter an https URL of another Universal IR code pack (JSON data only).</string>
     <string name="db_update_url">Code pack URL (https)</string>
     <string name="db_check_updates">Download now</string>
     <string name="db_licenses">Database licenses</string>
@@ -660,6 +660,12 @@
     <string name="upd_available">Version %1$s is available</string>
     <string name="upd_download">Download update</string>
     <string name="upd_failed">Couldn\'t check for updates. Try again later.</string>
+    <string name="set_update_codes">Update codes</string>
+    <string name="codes_updating">Downloading new codes…</string>
+    <string name="codes_latest">You have the latest codes</string>
+    <string name="codes_done">Codes updated. New remotes: %1$s</string>
+    <string name="codes_need_app">Update the app first, then update the codes.</string>
+    <string name="codes_failed">Couldn\'t update the codes. Try again later.</string>
     <string name="set_help">Help</string>
     <string name="set_fahrenheit_short">Fahrenheit</string>
     <string name="layout_undo">Undo</string>
