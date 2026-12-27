@@ -336,7 +336,7 @@
     <string name="db_remove_unverified">Remover importações não verificadas</string>
     <string name="db_remove_body">Conjuntos importados que nunca foram confirmados e não são usados por nenhum dispositivo salvo serão excluídos.</string>
     <string name="db_updates">Atualizações do banco (opcional)</string>
-    <string name="db_updates_body">Não há servidor de atualização embutido e nada é baixado automaticamente. Você pode inserir uma URL https de um pacote de códigos do Universal IR (somente dados JSON).</string>
+    <string name="db_updates_body">Você pode inserir uma URL https de um pacote de códigos do Universal IR (somente dados JSON).</string>
     <string name="db_update_url">URL do pacote de códigos (https)</string>
     <string name="db_check_updates">Baixar agora</string>
     <string name="db_licenses">Licenças do banco</string>
@@ -534,6 +534,12 @@
     <string name="upd_available">A versão %1$s está disponível</string>
     <string name="upd_download">Baixar atualização</string>
     <string name="upd_failed">Não foi possível verificar atualizações. Tente mais tarde.</string>
+    <string name="set_update_codes">Atualizar códigos</string>
+    <string name="codes_updating">Baixando novos códigos…</string>
+    <string name="codes_latest">Você tem os códigos mais recentes</string>
+    <string name="codes_done">Códigos atualizados. Novos controles: %1$s</string>
+    <string name="codes_need_app">Atualize primeiro o app e depois os códigos.</string>
+    <string name="codes_failed">Não foi possível atualizar os códigos. Tente mais tarde.</string>
     <string name="set_help">Ajuda</string>
     <string name="set_fahrenheit_short">Fahrenheit</string>
     <string name="layout_undo">Desfazer</string>

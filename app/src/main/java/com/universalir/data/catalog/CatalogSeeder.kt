@@ -1,6 +1,5 @@
 package com.universalir.data.catalog
 
-import android.content.Context
 import com.universalir.data.local.AppDatabase
 import com.universalir.data.local.BrandAliasEntity
 import com.universalir.data.local.BrandEntity
@@ -12,7 +11,6 @@ import com.universalir.domain.model.TextNormalizer
 import com.universalir.ir.protocol.DeviceCategory
 import com.universalir.ir.protocol.ProtocolRegistry
 import com.universalir.ir.protocol.VerificationLevel
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
@@ -49,12 +47,12 @@ sealed interface SeedResult {
 }
 
 /**
- * Loads the bundled catalogue index into Room. Only metadata is stored; code payloads stay in
- * assets and are parsed lazily when a remote is opened.
+ * Loads the catalogue (bundled, or downloaded with "Update codes") into Room. Only metadata is stored; code payloads
+ * stay in [CatalogFiles] and are parsed lazily when a remote is opened.
  */
 @Singleton
 class CatalogSeeder @Inject constructor(
-    @ApplicationContext private val context: Context,
+    private val files: CatalogFiles,
     private val db: AppDatabase,
     private val settings: SettingsRepository,
 ) {
@@ -75,13 +73,14 @@ class CatalogSeeder @Inject constructor(
 
     /** Compares versions from the first bytes of the catalogue; the whole file (thousands of entries) is only read to seed. */
     suspend fun isUpToDate(): Boolean = withContext(Dispatchers.IO) {
-        val head = runCatching { context.assets.open("catalog/catalog.json").bufferedReader().use { r -> CharArray(400).let { String(it, 0, r.read(it).coerceAtLeast(0)) } } }.getOrDefault("")
-        val bundled = catalogVersionOf(head) ?: return@withContext false
-        settings.current().catalogSeedVersion == bundled * 1000 + SEED_LOGIC_VERSION
+        val version = runCatching { files.version() }.getOrDefault(0)
+        version > 0 && settings.current().catalogSeedVersion == version * 1000 + SEED_LOGIC_VERSION
     }
 
     fun readCatalog(): BundledCatalog =
-        context.assets.open("catalog/catalog.json").bufferedReader().use { json.decodeFromString(BundledCatalog.serializer(), it.readText()) }
+        files.open(CatalogFiles.CATALOG).bufferedReader().use { json.decodeFromString(BundledCatalog.serializer(), it.readText()) }
+            // A downloaded catalogue may be newer than the app: leave out what this version has no screen for.
+            .let { c -> c.copy(entries = c.entries.filter { e -> DeviceCategory.entries.any { it.name == e.category } }) }
 
     private suspend fun seed(catalog: BundledCatalog): SeedResult {
         val now = System.currentTimeMillis()

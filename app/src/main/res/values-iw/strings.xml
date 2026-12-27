@@ -387,7 +387,7 @@
     <string name="db_remove_unverified">הסרת ייבואים לא מאומתים</string>
     <string name="db_remove_body">ערכות קוד מיובאות שלא אושרו ואינן בשימוש מכשיר שמור יימחקו.</string>
     <string name="db_updates">עדכוני מאגר (אופציונלי)</string>
-    <string name="db_updates_body">אין שרת עדכונים מובנה ושום דבר לא מורד אוטומטית. אפשר להזין כתובת https של חבילת קודים של Universal IR (נתוני JSON בלבד).</string>
+    <string name="db_updates_body">קודים חדשים מגיעים דרך הגדרות › עדכון קודים. כאן אפשר להזין כתובת https של חבילת קודים אחרת של Universal IR (נתוני JSON בלבד).</string>
     <string name="db_update_url">כתובת חבילת קודים (https)</string>
     <string name="db_check_updates">הורדה עכשיו</string>
     <string name="db_licenses">רישיונות המאגר</string>
@@ -660,6 +660,12 @@
     <string name="upd_available">גרסה %1$s זמינה</string>
     <string name="upd_download">הורדת העדכון</string>
     <string name="upd_failed">לא ניתן לבדוק עדכונים. נסו שוב מאוחר יותר.</string>
+    <string name="set_update_codes">עדכון קודים</string>
+    <string name="codes_updating">מוריד קודים חדשים…</string>
+    <string name="codes_latest">הקודים שלך מעודכנים</string>
+    <string name="codes_done">הקודים עודכנו. שלטים חדשים: %1$s</string>
+    <string name="codes_need_app">עדכנו קודם את האפליקציה ואז את הקודים.</string>
+    <string name="codes_failed">לא ניתן לעדכן את הקודים. נסו שוב מאוחר יותר.</string>
     <string name="set_help">עזרה</string>
     <string name="set_fahrenheit_short">פרנהייט</string>
     <string name="layout_undo">ביטול פעולה</string>

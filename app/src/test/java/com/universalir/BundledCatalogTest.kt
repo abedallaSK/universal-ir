@@ -53,6 +53,17 @@ class BundledCatalogTest {
         assertEquals(emptyList<String>(), failing)
     }
 
+    /** "Update codes" compares these checksums; after changing a code file run tools/build_index.py. */
+    @Test
+    fun updateIndexMatchesTheFiles() {
+        val index = Json.decodeFromString(com.universalir.data.catalog.CatalogIndex.serializer(), File(assets, "catalog/updates.json").readText())
+        assertEquals(catalog.version, index.version)
+        assertTrue("minApp is newer than this app", index.minApp <= BuildConfig.VERSION_CODE)
+        val listed = File(assets, "catalog").walk().filter { it.isFile && it.name != "updates.json" && !it.name.startsWith("LICENSE") }
+            .associate { it.relativeTo(assets).invariantSeparatorsPath to com.universalir.data.catalog.CatalogFiles.hashOf(it.readBytes()) }
+        assertEquals(emptySet<String>(), (listed.entries - index.files.entries).map { it.key }.toSet() + (index.files.keys - listed.keys))
+    }
+
     @Test
     fun swingNestedClimateTablesLoadEveryState() {
         // SmartIR 1401 nests mode/fan/swing/temp; before the importer fix only "off" loaded.
@@ -148,16 +159,18 @@ class BundledCatalogTest {
     @Test
     fun linuxKernelBoxKeymapsLoadAndEncodePowerAndOk() {
         val kernel = catalog.entries.filter { it.id.startsWith("kernel-") }
-        assertTrue(kernel.size >= 18)
+        assertTrue(kernel.size >= 20)
+        // Remotes of PC TV tuners: not Android boxes, and the Avermedia one has no OK key.
+        val tuners = setOf("kernel-avermedia-rm-ks", "kernel-msi-digivox-iii")
         for (e in kernel) {
             assertEquals(DeviceCategory.TV_BOX.name, e.category)
             assertTrue(e.id, e.license!!.startsWith("GPL-2.0") && e.license!!.contains("Linux kernel, v"))
             assertTrue(e.id, com.universalir.domain.model.LicensePolicy.allowsExport(e.license!!))
-            if (!e.id.startsWith("kernel-dreambox")) assertTrue(e.id, "Unknown / generic Chinese box" in e.extraBrands)
+            if (!e.id.startsWith("kernel-dreambox") && e.id !in tuners) assertTrue(e.id, "Unknown / generic Chinese box" in e.extraBrands)
             val set = load(e.id).codeSet!!
             val names = set.commands.map { it.name }
             assertEquals(e.id, names.size, names.toSet().size)
-            for (n in listOf(CommandNames.POWER, CommandNames.OK)) {
+            for (n in listOf(CommandNames.POWER, if (e.id in tuners) CommandNames.MUTE else CommandNames.OK)) {
                 val cmd = set.commands.single { it.name == n }
                 val r = CanonicalRenderer.render(cmd)
                 assertTrue("${e.id}/$n", r is EncodeResult.Success)
@@ -172,6 +185,16 @@ class BundledCatalogTest {
         // Tanix TX5 max power is NECX 0x40404d: address bytes 40 40 -> 0x4040, command 0x4d + inverse.
         val tx5 = load("kernel-tanix-tx5max").codeSet!!.commands.single { it.name == CommandNames.POWER }
         assertEquals("NECext", tx5.protocol); assertEquals(0x4040L, tx5.address); assertEquals(0xB24DL, tx5.command)
+    }
+
+    /** SmartIR's LOOKin files hold plain signed timings, and newer files must bring all their modes. */
+    @Test
+    fun newerSmartIrTablesLoadTheirModes() {
+        val hisense = load("smartir-climate-5520")
+        assertEquals(241, hisense.accepted)
+        assertTrue(hisense.codeSet!!.commands.any { it.name == "cool/auto/24" })
+        val daikin = load("smartir-up-climate-1113").codeSet!!.commands.map { it.name.substringBefore('/') }.toSet()
+        assertTrue(daikin.containsAll(setOf("off", "cool", "heat", "dry", "fan_only")))
     }
 
     private val arrows = listOf(CommandNames.UP, CommandNames.DOWN, CommandNames.LEFT, CommandNames.RIGHT, CommandNames.OK)

@@ -336,7 +336,7 @@
     <string name="db_remove_unverified">Doğrulanmamış içe aktarmaları kaldır</string>
     <string name="db_remove_body">Hiç doğrulanmamış ve kayıtlı bir cihaz tarafından kullanılmayan içe aktarılmış kod setleri silinecek.</string>
     <string name="db_updates">Veritabanı güncellemeleri (isteğe bağlı)</string>
-    <string name="db_updates_body">Yerleşik bir güncelleme sunucusu yoktur ve hiçbir şey otomatik indirilmez. Bir Universal IR kod paketinin https URL\'sini girebilirsin (yalnızca JSON verisi).</string>
+    <string name="db_updates_body">Bir Universal IR kod paketinin https URL\'sini girebilirsin (yalnızca JSON verisi).</string>
     <string name="db_update_url">Kod paketi URL\'si (https)</string>
     <string name="db_check_updates">Şimdi indir</string>
     <string name="db_licenses">Veritabanı lisansları</string>
@@ -534,6 +534,12 @@
     <string name="upd_available">%1$s sürümü mevcut</string>
     <string name="upd_download">Güncellemeyi indir</string>
     <string name="upd_failed">Güncellemeler kontrol edilemedi. Daha sonra tekrar dene.</string>
+    <string name="set_update_codes">Kodları güncelle</string>
+    <string name="codes_updating">Yeni kodlar indiriliyor…</string>
+    <string name="codes_latest">En son kodlara sahipsin</string>
+    <string name="codes_done">Kodlar güncellendi. Yeni kumandalar: %1$s</string>
+    <string name="codes_need_app">Önce uygulamayı, sonra kodları güncelle.</string>
+    <string name="codes_failed">Kodlar güncellenemedi. Daha sonra tekrar dene.</string>
     <string name="set_help">Yardım</string>
     <string name="set_fahrenheit_short">Fahrenheit</string>
     <string name="layout_undo">Geri al</string>

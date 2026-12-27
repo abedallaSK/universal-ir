@@ -1,5 +1,5 @@
 {
-  "version": 15,
+  "version": 16,
   "source": "SmartIR (zephyrx47 fork)",
   "license": "MIT",
   "entries": [
@@ -3508,13 +3508,15 @@
       "category": "AIR_CONDITIONER",
       "brand": "Daikin",
       "models": [
-        "DTXF35TVMA"
+        "DTXF35TVMA",
+        "FTX18UVJU",
+        "FTX24UVJU"
       ],
       "asset": "catalog/smartir_upstream/climate/1117.json",
       "format": "smartir_climate",
       "fingerprintProtocol": null,
-      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/e4df2957ad915536f41ffb39daa96886d7cfe040/codes/climate/1117.json",
-      "repository": "SmartIR (smartHomeHub) e4df295",
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/1117.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
       "license": "MIT"
     },
     {
@@ -3603,13 +3605,14 @@
       "category": "AIR_CONDITIONER",
       "brand": "Mitsubishi Electric",
       "models": [
+        "MSZ-HR25VF",
         "MSZ-HR35VF"
       ],
       "asset": "catalog/smartir_upstream/climate/1137.json",
       "format": "smartir_climate",
       "fingerprintProtocol": null,
-      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/e4df2957ad915536f41ffb39daa96886d7cfe040/codes/climate/1137.json",
-      "repository": "SmartIR (smartHomeHub) e4df295",
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/1137.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
       "license": "MIT"
     },
     {
@@ -3895,8 +3898,8 @@
       "asset": "catalog/smartir_upstream/climate/1391.json",
       "format": "smartir_climate",
       "fingerprintProtocol": "coolix24",
-      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/e4df2957ad915536f41ffb39daa96886d7cfe040/codes/climate/1391.json",
-      "repository": "SmartIR (smartHomeHub) e4df295",
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/1391.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
       "license": "MIT"
     },
     {
@@ -3937,8 +3940,8 @@
       "asset": "catalog/smartir_upstream/climate/1394.json",
       "format": "smartir_climate",
       "fingerprintProtocol": "coolix24",
-      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/e4df2957ad915536f41ffb39daa96886d7cfe040/codes/climate/1394.json",
-      "repository": "SmartIR (smartHomeHub) e4df295",
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/1394.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
       "license": "MIT"
     },
     {
@@ -3951,8 +3954,8 @@
       "asset": "catalog/smartir_upstream/climate/1395.json",
       "format": "smartir_climate",
       "fingerprintProtocol": null,
-      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/e4df2957ad915536f41ffb39daa96886d7cfe040/codes/climate/1395.json",
-      "repository": "SmartIR (smartHomeHub) e4df295",
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/1395.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
       "license": "MIT"
     },
     {
@@ -4077,8 +4080,8 @@
       "asset": "catalog/smartir_upstream/climate/1604.json",
       "format": "smartir_climate",
       "fingerprintProtocol": "coolix24",
-      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/e4df2957ad915536f41ffb39daa96886d7cfe040/codes/climate/1604.json",
-      "repository": "SmartIR (smartHomeHub) e4df295",
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/1604.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
       "license": "MIT"
     },
     {
@@ -4161,8 +4164,8 @@
       "asset": "catalog/smartir_upstream/climate/1627.json",
       "format": "smartir_climate",
       "fingerprintProtocol": "kelon168",
-      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/e4df2957ad915536f41ffb39daa96886d7cfe040/codes/climate/1627.json",
-      "repository": "SmartIR (smartHomeHub) e4df295",
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/1627.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
       "license": "MIT"
     },
     {
@@ -4313,8 +4316,8 @@
       "asset": "catalog/smartir_upstream/climate/1945.json",
       "format": "smartir_climate",
       "fingerprintProtocol": "electra34",
-      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/e4df2957ad915536f41ffb39daa96886d7cfe040/codes/climate/1945.json",
-      "repository": "SmartIR (smartHomeHub) e4df295",
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/1945.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
       "license": "MIT"
     },
     {
@@ -4369,8 +4372,8 @@
       "asset": "catalog/smartir_upstream/climate/1961.json",
       "format": "smartir_climate",
       "fingerprintProtocol": "electra_ac104",
-      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/e4df2957ad915536f41ffb39daa96886d7cfe040/codes/climate/1961.json",
-      "repository": "SmartIR (smartHomeHub) e4df295",
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/1961.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
       "license": "MIT"
     },
     {
@@ -4383,8 +4386,8 @@
       "asset": "catalog/smartir_upstream/climate/1962.json",
       "format": "smartir_climate",
       "fingerprintProtocol": "electra_ac104",
-      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/e4df2957ad915536f41ffb39daa96886d7cfe040/codes/climate/1962.json",
-      "repository": "SmartIR (smartHomeHub) e4df295",
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/1962.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
       "license": "MIT"
     },
     {
@@ -4397,8 +4400,8 @@
       "asset": "catalog/smartir_upstream/climate/1963.json",
       "format": "smartir_climate",
       "fingerprintProtocol": "electra_ac104",
-      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/e4df2957ad915536f41ffb39daa96886d7cfe040/codes/climate/1963.json",
-      "repository": "SmartIR (smartHomeHub) e4df295",
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/1963.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
       "license": "MIT"
     },
     {
@@ -4451,7 +4454,6 @@
         "ARC-12S",
         "ARC-12SD",
         "ARC-122DS",
-        "ARC-14S",
         "ARC-141BG",
         "ARC-143MX",
         "ARC-101CW"
@@ -4459,8 +4461,8 @@
       "asset": "catalog/smartir_upstream/climate/2321.json",
       "format": "smartir_climate",
       "fingerprintProtocol": null,
-      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/e4df2957ad915536f41ffb39daa96886d7cfe040/codes/climate/2321.json",
-      "repository": "SmartIR (smartHomeHub) e4df295",
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/2321.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
       "license": "MIT"
     },
     {
@@ -4572,8 +4574,8 @@
       "asset": "catalog/smartir_upstream/climate/3000.json",
       "format": "smartir_climate",
       "fingerprintProtocol": null,
-      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/e4df2957ad915536f41ffb39daa96886d7cfe040/codes/climate/3000.json",
-      "repository": "SmartIR (smartHomeHub) e4df295",
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/3000.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
       "license": "MIT"
     },
     {
@@ -4651,13 +4653,19 @@
       "category": "AIR_CONDITIONER",
       "brand": "Cooper & Hunter",
       "models": [
-        "Unknown"
+        "CH-S07XN7T",
+        "CH-S09XN7T",
+        "CH-S12XN7T",
+        "CH-S18XN7T",
+        "CH-S24XN7T",
+        "CH-S30XN7T",
+        "YAP1F"
       ],
       "asset": "catalog/smartir_upstream/climate/3120.json",
       "format": "smartir_climate",
       "fingerprintProtocol": null,
-      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/e4df2957ad915536f41ffb39daa96886d7cfe040/codes/climate/3120.json",
-      "repository": "SmartIR (smartHomeHub) e4df295",
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/3120.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
       "license": "MIT"
     },
     {
@@ -4761,8 +4769,8 @@
       "asset": "catalog/smartir_upstream/climate/3320.json",
       "format": "smartir_climate",
       "fingerprintProtocol": null,
-      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/e4df2957ad915536f41ffb39daa96886d7cfe040/codes/climate/3320.json",
-      "repository": "SmartIR (smartHomeHub) e4df295",
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/3320.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
       "license": "MIT"
     },
     {
@@ -4793,8 +4801,8 @@
       "asset": "catalog/smartir_upstream/climate/3360.json",
       "format": "smartir_climate",
       "fingerprintProtocol": "coolix24",
-      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/e4df2957ad915536f41ffb39daa96886d7cfe040/codes/climate/3360.json",
-      "repository": "SmartIR (smartHomeHub) e4df295",
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/3360.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
       "license": "MIT"
     },
     {
@@ -4807,8 +4815,8 @@
       "asset": "catalog/smartir_upstream/climate/3380.json",
       "format": "smartir_climate",
       "fingerprintProtocol": "electra_ac104",
-      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/e4df2957ad915536f41ffb39daa96886d7cfe040/codes/climate/3380.json",
-      "repository": "SmartIR (smartHomeHub) e4df295",
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/3380.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
       "license": "MIT"
     },
     {
@@ -4941,8 +4949,8 @@
       "asset": "catalog/smartir_upstream/climate/8800.json",
       "format": "smartir_climate",
       "fingerprintProtocol": "gree64",
-      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/e4df2957ad915536f41ffb39daa96886d7cfe040/codes/climate/8800.json",
-      "repository": "SmartIR (smartHomeHub) e4df295",
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/8800.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
       "license": "MIT"
     },
     {
@@ -72702,6 +72710,1135 @@
       "license": "Factual protocol values",
       "evidence": "One remote table from the LIRC remotes database (probonopd/lirc-remotes e4a7580, vitek/Vitek.xml). Only its protocol values are used; it is not cross-checked by a second source.",
       "extraBrands": []
+    },
+    {
+      "id": "smartir-climate-5520",
+      "category": "AIR_CONDITIONER",
+      "brand": "Hisense",
+      "models": [
+        "AS-07UR4SYDD815G"
+      ],
+      "asset": "catalog/smartir/climate/5520.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/zephyrx47/SmartIR/blob/master/codes/climate/5520.json"
+    },
+    {
+      "id": "smartir-up-climate-1002",
+      "category": "AIR_CONDITIONER",
+      "brand": "Toyotomi",
+      "models": [
+        "IZURU TRN-XXXXX"
+      ],
+      "asset": "catalog/smartir_upstream/climate/1002.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/1002.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-1034",
+      "category": "AIR_CONDITIONER",
+      "brand": "Panasonic",
+      "models": [
+        "CS-MKS7NKU",
+        "CS-MKS9NKU",
+        "CS-MKS12NKU"
+      ],
+      "asset": "catalog/smartir_upstream/climate/1034.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/1034.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-1035",
+      "category": "AIR_CONDITIONER",
+      "brand": "Panasonic",
+      "models": [
+        "CW-HU70ZA (tested; remote ACXA75C20160)",
+        "CW-HU90ZA",
+        "CW-HU120ZA",
+        "CW-HU180ZA",
+        "CW-HU70AA",
+        "CW-HU90AA",
+        "CW-HU120AA",
+        "CW-HU180AA",
+        "CW-HZ70AA",
+        "CW-HZ90AA",
+        "CW-HZ180AA"
+      ],
+      "asset": "catalog/smartir_upstream/climate/1035.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/1035.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-1093",
+      "category": "AIR_CONDITIONER",
+      "brand": "Hitachi",
+      "models": [
+        "RMC324EAD"
+      ],
+      "asset": "catalog/smartir_upstream/climate/1093.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/1093.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-1121",
+      "category": "AIR_CONDITIONER",
+      "brand": "Mitsubishi Electric",
+      "models": [
+        "MSZ-GA25VA",
+        "MSZ-GA35VA"
+      ],
+      "asset": "catalog/smartir_upstream/climate/1121.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/1121.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-1143",
+      "category": "AIR_CONDITIONER",
+      "brand": "Mitsubishi Electric",
+      "models": [
+        "MSZ-FH Remote SG15C"
+      ],
+      "asset": "catalog/smartir_upstream/climate/1143.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/1143.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-1189",
+      "category": "AIR_CONDITIONER",
+      "brand": "Gree",
+      "models": [
+        "Gree YAY1F1 Remote"
+      ],
+      "asset": "catalog/smartir_upstream/climate/1189.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/1189.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-1190",
+      "category": "AIR_CONDITIONER",
+      "brand": "Gree",
+      "models": [
+        "Y812A",
+        "KFR-25G",
+        "NaJ31-K"
+      ],
+      "asset": "catalog/smartir_upstream/climate/1190.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/1190.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-1191",
+      "category": "AIR_CONDITIONER",
+      "brand": "Gree",
+      "models": [
+        "GMV5 GMV-ND45T/A-T"
+      ],
+      "asset": "catalog/smartir_upstream/climate/1191.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": "gree64",
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/1191.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-1295",
+      "category": "AIR_CONDITIONER",
+      "brand": "Fujitsu",
+      "models": [
+        "AR-REG1U",
+        "ASMG18CMCA"
+      ],
+      "asset": "catalog/smartir_upstream/climate/1295.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/1295.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-1296",
+      "category": "AIR_CONDITIONER",
+      "brand": "Fujitsu",
+      "models": [
+        "AR-RY4"
+      ],
+      "asset": "catalog/smartir_upstream/climate/1296.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/1296.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-1297",
+      "category": "AIR_CONDITIONER",
+      "brand": "Fujitsu",
+      "models": [
+        "AR-RY13"
+      ],
+      "asset": "catalog/smartir_upstream/climate/1297.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/1297.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-1298",
+      "category": "AIR_CONDITIONER",
+      "brand": "Fujitsu",
+      "models": [
+        "ASTG18LVCB"
+      ],
+      "asset": "catalog/smartir_upstream/climate/1298.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/1298.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-1299",
+      "category": "AIR_CONDITIONER",
+      "brand": "Fujitsu",
+      "models": [
+        "AR-JE4"
+      ],
+      "asset": "catalog/smartir_upstream/climate/1299.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/1299.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-1302",
+      "category": "AIR_CONDITIONER",
+      "brand": "Sharp",
+      "models": [
+        "AY-XP30EJ"
+      ],
+      "asset": "catalog/smartir_upstream/climate/1302.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/1302.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-1347",
+      "category": "AIR_CONDITIONER",
+      "brand": "Tadiran",
+      "models": [
+        "WK-CU-0903 (Remote)",
+        "Tadiran Spirit"
+      ],
+      "asset": "catalog/smartir_upstream/climate/1347.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": "tadiran64",
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/1347.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-1396",
+      "category": "AIR_CONDITIONER",
+      "brand": "Midea",
+      "models": [
+        "MI2-56GDN1"
+      ],
+      "asset": "catalog/smartir_upstream/climate/1396.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": "coolix24",
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/1396.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-1409",
+      "category": "AIR_CONDITIONER",
+      "brand": "Samsung",
+      "models": [
+        "AR12NXFPEWQN"
+      ],
+      "asset": "catalog/smartir_upstream/climate/1409.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/1409.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-1410",
+      "category": "AIR_CONDITIONER",
+      "brand": "Samsung",
+      "models": [
+        "RG10A/BGEF (Remote)"
+      ],
+      "asset": "catalog/smartir_upstream/climate/1410.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/1410.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-1411",
+      "category": "AIR_CONDITIONER",
+      "brand": "Samsung",
+      "models": [
+        "ARxxKSF"
+      ],
+      "asset": "catalog/smartir_upstream/climate/1411.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/1411.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-1523",
+      "category": "AIR_CONDITIONER",
+      "brand": "Hisense",
+      "models": [
+        "RCH-RZY1-0"
+      ],
+      "asset": "catalog/smartir_upstream/climate/1523.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": "kelon168",
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/1523.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-1541",
+      "category": "AIR_CONDITIONER",
+      "brand": "Whirlpool",
+      "models": [
+        "ABM859/G"
+      ],
+      "asset": "catalog/smartir_upstream/climate/1541.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/1541.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-1542",
+      "category": "AIR_CONDITIONER",
+      "brand": "Whirlpool",
+      "models": [
+        "SPIS412L"
+      ],
+      "asset": "catalog/smartir_upstream/climate/1542.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": "gree64",
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/1542.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-1693",
+      "category": "AIR_CONDITIONER",
+      "brand": "Mitsubishi Heavy",
+      "models": [
+        "SRK71ZEA-S1"
+      ],
+      "asset": "catalog/smartir_upstream/climate/1693.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/1693.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-1706",
+      "category": "AIR_CONDITIONER",
+      "brand": "Electrolux",
+      "models": [
+        "EXP34U338HW"
+      ],
+      "asset": "catalog/smartir_upstream/climate/1706.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": "electra_ac104",
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/1706.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-1881",
+      "category": "AIR_CONDITIONER",
+      "brand": "Hermann Saunier Duval",
+      "models": [
+        "Genia Fan"
+      ],
+      "asset": "catalog/smartir_upstream/climate/1881.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": "coolix24",
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/1881.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-1964",
+      "category": "AIR_CONDITIONER",
+      "brand": "AUX",
+      "models": [
+        "HMASW-H09A4"
+      ],
+      "asset": "catalog/smartir_upstream/climate/1964.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": "electra_ac104",
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/1964.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-2244",
+      "category": "AIR_CONDITIONER",
+      "brand": "DeLonghi",
+      "models": [
+        "PAC AN112"
+      ],
+      "asset": "catalog/smartir_upstream/climate/2244.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/2244.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-2322",
+      "category": "AIR_CONDITIONER",
+      "brand": "Whynter",
+      "models": [
+        "ARC-14S"
+      ],
+      "asset": "catalog/smartir_upstream/climate/2322.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/2322.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-2642",
+      "category": "AIR_CONDITIONER",
+      "brand": "Fisher",
+      "models": [
+        "FSACME-XF18CIBN"
+      ],
+      "asset": "catalog/smartir_upstream/climate/2642.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": "electra_ac104",
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/2642.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-2663",
+      "category": "AIR_CONDITIONER",
+      "brand": "Hyundai",
+      "models": [
+        "HR12XP5AS"
+      ],
+      "asset": "catalog/smartir_upstream/climate/2663.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/2663.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-2664",
+      "category": "AIR_CONDITIONER",
+      "brand": "Hyundai",
+      "models": [
+        "HTAC XA71-I"
+      ],
+      "asset": "catalog/smartir_upstream/climate/2664.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/2664.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-3241",
+      "category": "AIR_CONDITIONER",
+      "brand": "Casper",
+      "models": [
+        "GC-09IS35"
+      ],
+      "asset": "catalog/smartir_upstream/climate/3241.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/3241.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-3280",
+      "category": "AIR_CONDITIONER",
+      "brand": "Sigma",
+      "models": [
+        "SGS32H13NE"
+      ],
+      "asset": "catalog/smartir_upstream/climate/3280.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": "gree64",
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/3280.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-3400",
+      "category": "AIR_CONDITIONER",
+      "brand": "Silvercrest",
+      "models": [
+        "SMK 7000 B2"
+      ],
+      "asset": "catalog/smartir_upstream/climate/3400.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/3400.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-3420",
+      "category": "AIR_CONDITIONER",
+      "brand": "FlinQ",
+      "models": [
+        "FQC8151"
+      ],
+      "asset": "catalog/smartir_upstream/climate/3420.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/3420.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-3440",
+      "category": "AIR_CONDITIONER",
+      "brand": "Winia",
+      "models": [
+        "WRW07CSW",
+        "WRW11CSW"
+      ],
+      "asset": "catalog/smartir_upstream/climate/3440.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/3440.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-3480",
+      "category": "AIR_CONDITIONER",
+      "brand": "Hommer",
+      "models": [
+        "AKIRA GAN/GAG-A128 VL"
+      ],
+      "asset": "catalog/smartir_upstream/climate/3480.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": "gree64",
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/3480.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-3520",
+      "category": "AIR_CONDITIONER",
+      "brand": "Elco",
+      "models": [
+        "Classic"
+      ],
+      "asset": "catalog/smartir_upstream/climate/3520.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": "electra_ac104",
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/3520.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-3540",
+      "category": "AIR_CONDITIONER",
+      "brand": "Mystery",
+      "models": [
+        "MTH12CT-W3D2"
+      ],
+      "asset": "catalog/smartir_upstream/climate/3540.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/3540.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-3560",
+      "category": "AIR_CONDITIONER",
+      "brand": "Trane",
+      "models": [
+        "MAMHWUN18A1N0AA"
+      ],
+      "asset": "catalog/smartir_upstream/climate/3560.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/3560.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-3580",
+      "category": "AIR_CONDITIONER",
+      "brand": "Eurotools",
+      "models": [
+        "KF-25 GW/XC",
+        "KF-25GW/XC",
+        "Eurotool KF-25 GW/XC",
+        "Eurotools KF-25 GW/XC"
+      ],
+      "asset": "catalog/smartir_upstream/climate/3580.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/3580.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-3600",
+      "category": "AIR_CONDITIONER",
+      "brand": "Riello",
+      "models": [
+        "AARIA START"
+      ],
+      "asset": "catalog/smartir_upstream/climate/3600.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/3600.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-3620",
+      "category": "AIR_CONDITIONER",
+      "brand": "ECA",
+      "models": [
+        "ECA"
+      ],
+      "asset": "catalog/smartir_upstream/climate/3620.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/3620.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-3640",
+      "category": "AIR_CONDITIONER",
+      "brand": "Olimpia Splendid",
+      "models": [
+        "Unico (LCD remote, 11-byte IR protocol)"
+      ],
+      "asset": "catalog/smartir_upstream/climate/3640.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/3640.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-3641",
+      "category": "AIR_CONDITIONER",
+      "brand": "Olimpia Splendid",
+      "models": [
+        "Unico Master (short 71-bit IR protocol)"
+      ],
+      "asset": "catalog/smartir_upstream/climate/3641.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/3641.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-3660",
+      "category": "AIR_CONDITIONER",
+      "brand": "Teco",
+      "models": [
+        "Teco AC"
+      ],
+      "asset": "catalog/smartir_upstream/climate/3660.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/3660.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-3680",
+      "category": "AIR_CONDITIONER",
+      "brand": "Kaysun",
+      "models": [
+        "RG10B(D)/BGEF (Remote)"
+      ],
+      "asset": "catalog/smartir_upstream/climate/3680.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": "coolix24",
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/3680.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-3700",
+      "category": "AIR_CONDITIONER",
+      "brand": "Fedders",
+      "models": [
+        "FSF12TC1W"
+      ],
+      "asset": "catalog/smartir_upstream/climate/3700.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/3700.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-5121",
+      "category": "AIR_CONDITIONER",
+      "brand": "Daikin",
+      "models": [
+        "FTKQ25SAVMV"
+      ],
+      "asset": "catalog/smartir_upstream/climate/5121.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/5121.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-5122",
+      "category": "AIR_CONDITIONER",
+      "brand": "Daikin",
+      "models": [
+        "FWT02GATNMV1",
+        "FWT03GATNMV1",
+        "FWT04GATNMV1",
+        "FWT05GATNMV1",
+        "FWT06GATNMV1"
+      ],
+      "asset": "catalog/smartir_upstream/climate/5122.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/5122.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-5123",
+      "category": "AIR_CONDITIONER",
+      "brand": "Daikin",
+      "models": [
+        "ATXB25C2V1B",
+        "ATXB35C2V1B",
+        "ARC470A1"
+      ],
+      "asset": "catalog/smartir_upstream/climate/5123.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/5123.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-5124",
+      "category": "AIR_CONDITIONER",
+      "brand": "Daikin",
+      "models": [
+        "ATKC18TV2S"
+      ],
+      "asset": "catalog/smartir_upstream/climate/5124.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/5124.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-5125",
+      "category": "AIR_CONDITIONER",
+      "brand": "Daikin",
+      "models": [
+        "ARC478A51"
+      ],
+      "asset": "catalog/smartir_upstream/climate/5125.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/5125.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-5126",
+      "category": "AIR_CONDITIONER",
+      "brand": "Daikin",
+      "models": [
+        "FTXF20D5V1B",
+        "FTXF25D5V1B",
+        "FTXF35D5V1B",
+        "FTXF42D5V1B"
+      ],
+      "asset": "catalog/smartir_upstream/climate/5126.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/5126.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-5127",
+      "category": "AIR_CONDITIONER",
+      "brand": "Daikin",
+      "models": [
+        "ATXB50CV1B",
+        "GS02 (Remote)"
+      ],
+      "asset": "catalog/smartir_upstream/climate/5127.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/5127.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-7032",
+      "category": "AIR_CONDITIONER",
+      "brand": "Panasonic",
+      "models": [
+        "A75C428 (Remote) (Not Tested)",
+        "A75C443 (Remote)",
+        "A75C559 (Remote) (Not Tested)",
+        "A75C598 (Remote) (Not Tested)"
+      ],
+      "asset": "catalog/smartir_upstream/climate/7032.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/7032.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-7290",
+      "category": "AIR_CONDITIONER",
+      "brand": "Fujitsu",
+      "models": [
+        "AR-JE8"
+      ],
+      "asset": "catalog/smartir_upstream/climate/7290.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/7290.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-7401",
+      "category": "AIR_CONDITIONER",
+      "brand": "Yamato",
+      "models": [
+        "M-HW12"
+      ],
+      "asset": "catalog/smartir_upstream/climate/7401.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/7401.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-7523",
+      "category": "AIR_CONDITIONER",
+      "brand": "Hisense",
+      "models": [
+        "DGR11R2"
+      ],
+      "asset": "catalog/smartir_upstream/climate/7523.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/7523.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-media_player-1003",
+      "category": "TELEVISION",
+      "brand": "Philips",
+      "models": [
+        "32PFS6908/12",
+        "Philips 32PFS6908/12"
+      ],
+      "asset": "catalog/smartir_upstream/media_player/1003.json",
+      "format": "smartir_device",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/media_player/1003.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-media_player-1660",
+      "category": "AUDIO",
+      "brand": "Denon",
+      "models": [
+        "AVR-X2200W",
+        "RC-1192"
+      ],
+      "asset": "catalog/smartir_upstream/media_player/1660.json",
+      "format": "smartir_device",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/media_player/1660.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-fan-1171",
+      "category": "FAN",
+      "brand": "Atomberg",
+      "models": [
+        "Renesa Wall Fan"
+      ],
+      "asset": "catalog/smartir_upstream/fan/1171.json",
+      "format": "smartir_device",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/fan/1171.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-fan-1260",
+      "category": "FAN",
+      "brand": "Hyundai",
+      "models": [
+        "Unknown"
+      ],
+      "asset": "catalog/smartir_upstream/fan/1260.json",
+      "format": "smartir_device",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/fan/1260.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-fan-1300",
+      "category": "FAN",
+      "brand": "Westinghouse",
+      "models": [
+        "GFC-52V-L"
+      ],
+      "asset": "catalog/smartir_upstream/fan/1300.json",
+      "format": "smartir_device",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/fan/1300.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-light-1080",
+      "category": "LIGHT",
+      "brand": "Silvercrest",
+      "models": [
+        "14135502L"
+      ],
+      "asset": "catalog/smartir_upstream/light/1080.json",
+      "format": "smartir_device",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/light/1080.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-light-1120",
+      "category": "LIGHT",
+      "brand": "Westinghouse",
+      "models": [
+        "GFC-52V-"
+      ],
+      "asset": "catalog/smartir_upstream/light/1120.json",
+      "format": "smartir_device",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/light/1120.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-lw-climate-3120",
+      "category": "AIR_CONDITIONER",
+      "brand": "Cooper & Hunter",
+      "models": [
+        "Unknown"
+      ],
+      "asset": "catalog/smartir_litinoveweedle/climate/3120.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/litinoveweedle/SmartIR/blob/cbccf9c368c87dc53010193d5b748d25c34c3e09/codes/climate/3120.json",
+      "repository": "SmartIR (litinoveweedle fork) cbccf9c",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-1113",
+      "category": "AIR_CONDITIONER",
+      "brand": "Daikin",
+      "models": [
+        "FTXV35AV1B"
+      ],
+      "asset": "catalog/smartir_upstream/climate/1113.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": "gree64",
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/1113.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-1120",
+      "category": "AIR_CONDITIONER",
+      "brand": "Mitsubishi Electric",
+      "models": [
+        "MSZ-GL25VGD",
+        "MSZ-GL35VGD",
+        "MSZ-GL42VGD",
+        "MSZ-GL50VGD",
+        "MSZ-GL60VGD",
+        "MSZ-GL71VGD",
+        "MSZ-GL80VGD"
+      ],
+      "asset": "catalog/smartir_upstream/climate/1120.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/1120.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-1281",
+      "category": "AIR_CONDITIONER",
+      "brand": "Fujitsu",
+      "models": [
+        "Unknown"
+      ],
+      "asset": "catalog/smartir_upstream/climate/1281.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/1281.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-1286",
+      "category": "AIR_CONDITIONER",
+      "brand": "Fujitsu",
+      "models": [
+        "AR-JE5"
+      ],
+      "asset": "catalog/smartir_upstream/climate/1286.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/1286.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-1686",
+      "category": "AIR_CONDITIONER",
+      "brand": "Mitsubishi Heavy",
+      "models": [
+        "SRK20ZSA-W",
+        "SRK25ZSA-W",
+        "SRK35ZSA-W",
+        "SRK50ZSA-W"
+      ],
+      "asset": "catalog/smartir_upstream/climate/1686.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/1686.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "smartir-up-climate-2860",
+      "category": "AIR_CONDITIONER",
+      "brand": "Senville",
+      "models": [
+        "SENA/12HF/IZ"
+      ],
+      "asset": "catalog/smartir_upstream/climate/2860.json",
+      "format": "smartir_climate",
+      "fingerprintProtocol": null,
+      "sourceUrl": "https://github.com/smartHomeHub/SmartIR/blob/cab2eae59134f5248d26e1043d5cacd5196ecdd1/codes/climate/2860.json",
+      "repository": "SmartIR (smartHomeHub) cab2eae",
+      "license": "MIT"
+    },
+    {
+      "id": "kernel-avermedia-rm-ks",
+      "category": "TV_BOX",
+      "brand": "Avermedia",
+      "models": [
+        "RM-KS remote (TV tuner)"
+      ],
+      "asset": "catalog/generated/kernel-avermedia-rm-ks.json",
+      "format": "canonical",
+      "fingerprintProtocol": "NEC",
+      "sourceUrl": "https://github.com/torvalds/linux/blob/v7.3/drivers/media/rc/keymaps/rc-avermedia-rm-ks.c",
+      "title": "Avermedia RM-KS remote (TV tuner) (Linux kernel keymap)",
+      "repository": "Linux kernel v7.3 (c03c1a14507d)",
+      "license": "GPL-2.0-or-later (Linux kernel, v7.3)",
+      "evidence": "Scancode table from the Linux kernel keymap for this remote. Not tested by this app.",
+      "extraBrands": []
+    },
+    {
+      "id": "kernel-msi-digivox-iii",
+      "category": "TV_BOX",
+      "brand": "MSI",
+      "models": [
+        "DIGIVOX mini III (TV tuner)"
+      ],
+      "asset": "catalog/generated/kernel-msi-digivox-iii.json",
+      "format": "canonical",
+      "fingerprintProtocol": "NECext",
+      "sourceUrl": "https://github.com/torvalds/linux/blob/v7.3/drivers/media/rc/keymaps/rc-msi-digivox-iii.c",
+      "title": "MSI DIGIVOX mini III (TV tuner) (Linux kernel keymap)",
+      "repository": "Linux kernel v7.3 (c03c1a14507d)",
+      "license": "GPL-2.0-or-later (Linux kernel, v7.3)",
+      "evidence": "Scancode table from the Linux kernel keymap for this remote. Not tested by this app.",
+      "extraBrands": [
+        "Reddo"
+      ]
     }
   ]
 }

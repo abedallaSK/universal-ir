@@ -26,8 +26,8 @@ android {
         // tooling simple while still covering every phone that ships an IR blaster today.
         minSdk = 26
         targetSdk = 36
-        versionCode = 12
-        versionName = "0.2.11"
+        versionCode = 13
+        versionName = "0.2.12"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

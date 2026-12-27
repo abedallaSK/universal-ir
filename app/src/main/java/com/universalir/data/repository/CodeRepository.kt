@@ -1,8 +1,8 @@
 package com.universalir.data.repository
 
-import android.content.Context
 import android.os.Build
 import android.util.LruCache
+import com.universalir.data.catalog.CatalogFiles
 import com.universalir.data.catalog.CatalogSeeder
 import com.universalir.data.local.AppDatabase
 import com.universalir.data.local.BrandEntity
@@ -31,7 +31,6 @@ import com.universalir.ir.format.SmartIrDeviceImporter
 import com.universalir.ir.protocol.DeviceCategory
 import com.universalir.ir.protocol.ProtocolRegistry
 import com.universalir.ir.protocol.VerificationLevel
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -64,7 +63,7 @@ data class ImportRequest(
 
 @Singleton
 class CodeRepository @Inject constructor(
-    @ApplicationContext private val context: Context,
+    private val files: CatalogFiles,
     private val db: AppDatabase,
     private val settings: SettingsRepository,
 ) {
@@ -106,7 +105,7 @@ class CodeRepository @Inject constructor(
         sourceUrl = r.sourceUrl, license = r.licenseIdentifier, verification = verificationOf(r.verificationStatus), evidence = r.evidence,
     )
 
-    /** Loads (and caches) a code set's commands. Bundled payloads are read from assets on demand. */
+    /** Loads (and caches) a code set's commands. Catalogue payloads are read on demand. */
     suspend fun load(codeSetId: String): LoadResult = withContext(Dispatchers.IO) {
         cache.get(codeSetId)?.let { return@withContext LoadResult.Ok(it) }
         val e = db.catalog().codeSet(codeSetId) ?: return@withContext LoadResult.Error("Code set $codeSetId not found")
@@ -123,7 +122,7 @@ class CodeRepository @Inject constructor(
 
     private fun loadAsset(e: CodeSetEntity): LoadResult {
         val text = try {
-            context.assets.open(e.rawPayload ?: return LoadResult.Error("Missing asset path")).bufferedReader().use { it.readText() }
+            files.open(e.rawPayload ?: return LoadResult.Error("Missing asset path")).bufferedReader().use { it.readText() }
         } catch (ex: Exception) {
             return LoadResult.Error("Bundled file unavailable: ${ex.message}")
         }

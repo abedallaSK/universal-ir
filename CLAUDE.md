@@ -35,9 +35,15 @@ app/src/main/java/com/universalir/
   domain/             Models (DeviceSettings JSON per device), RemoteController, CodeTester.
   feature/            One package per screen: home, devices, remote, acremote, wifi, devicebrowser,
                       codewizard, customremote, rooms, favorites, settings, database, codeexplorer, diagnostics, about.
-tools/                build_catalog.py, then build_captures.py, then build_more_captures.py (bundle code sets), strings_source.py + gen_strings.py.
+tools/                build_catalog.py, then build_captures.py, then build_more_captures.py, then build_updates.py (bundle code sets), strings_source.py + gen_strings.py.
 docs/                 RESEARCH.md, COMPATIBILITY.md, HARDWARE_TESTING.md.
 ```
+
+## Publishing new codes without a new APK
+
+Settings › Update codes (`data/catalog/CodeUpdater.kt`, `CatalogFiles.kt`) reads `assets/catalog/updates.json` from **main** and downloads files whose checksum it lacks.
+After changing any code file: raise `CATALOG_VERSION` in the last build script, rebuild, run `python -I tools/build_index.py`, merge to main. Every merge of a higher version reaches users,
+so never merge half-finished codes. If the codes need a new protocol, format or device type, set `MIN_APP` in `build_index.py` to the versionCode that has it. Read code files through `CatalogFiles.open`, never `context.assets`.
 
 ## Conventions that matter
 

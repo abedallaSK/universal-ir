@@ -105,6 +105,8 @@ import com.universalir.core.ui.textGrowth
 import com.universalir.data.repository.MotionLevel
 import com.universalir.data.repository.TEXT_SCALE
 import com.universalir.domain.model.TextNormalizer
+import androidx.compose.material.icons.filled.CloudDownload
+import androidx.compose.material3.LinearProgressIndicator
 import com.universalir.BuildConfig
 import com.universalir.R
 import com.universalir.core.ui.pressBounce
@@ -122,6 +124,8 @@ import com.universalir.data.repository.RemoteLayout
 import com.universalir.data.repository.SettingsRepository
 import com.universalir.data.repository.TemperatureUnit
 import com.universalir.data.repository.ThemeMode
+import com.universalir.data.catalog.CodeUpdateResult
+import com.universalir.data.catalog.CodeUpdater
 import com.universalir.data.repository.UpdateChecker
 import com.universalir.data.repository.AppUpdateResult
 import com.universalir.feature.acremote.modeIcon
@@ -140,6 +144,7 @@ import javax.inject.Inject
 class SettingsViewModel @Inject constructor(
     private val repo: SettingsRepository,
     private val updates: UpdateChecker,
+    private val codeUpdater: CodeUpdater,
     transmitter: com.universalir.core.ir.IrTransmitter,
 ) : ViewModel() {
     /** Checked once: whether this phone has a usable IR emitter. */
@@ -173,6 +178,19 @@ class SettingsViewModel @Inject constructor(
         update.value = updates.check()
         checking.value = false
     }
+
+    /** Share of the new code files downloaded so far; null when no code update is running. */
+    val codeProgress = MutableStateFlow<Float?>(null)
+    val codeUpdate = MutableStateFlow<CodeUpdateResult?>(null)
+
+    fun updateCodes() {
+        if (codeProgress.value != null) return
+        codeProgress.value = 0f
+        viewModelScope.launch {
+            codeUpdate.value = codeUpdater.update { codeProgress.value = it }
+            codeProgress.value = null
+        }
+    }
 }
 
 @Composable
@@ -183,6 +201,8 @@ fun SettingsScreen(
     val s by vm.settings.collectAsStateWithLifecycle()
     val checking by vm.checking.collectAsStateWithLifecycle()
     val update by vm.update.collectAsStateWithLifecycle()
+    val codeProgress by vm.codeProgress.collectAsStateWithLifecycle()
+    val codeUpdate by vm.codeUpdate.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val openUrl: (String) -> Unit = { url -> runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } }
     val currentLang = AppCompatDelegate.getApplicationLocales().toLanguageTags().substringBefore('-').ifBlank { "system" }
@@ -216,6 +236,7 @@ fun SettingsScreen(
             "about" -> onAbout()
             "github" -> openUrl(UpdateChecker.REPO_URL)
             "update" -> { query = ""; vm.checkUpdates() }
+            "codes" -> { query = ""; vm.updateCodes() }
             else -> openPage = e.target
         }
     }
@@ -250,6 +271,8 @@ fun SettingsScreen(
                         }
                         Spacer(Modifier.height(14.dp))
                         Box(Modifier.animateContentSize()) { UpdateRow(checking, update, onCheck = vm::checkUpdates, onDownload = openUrl) }
+                        Spacer(Modifier.height(10.dp))
+                        Box(Modifier.animateContentSize()) { CodesRow(codeProgress, codeUpdate, onUpdate = vm::updateCodes) }
                     }
                 }
             }
@@ -510,6 +533,7 @@ private val settingEntries: List<SettingEntry> by lazy {
         SettingEntry(R.string.nav_about, AppIcons.Info, "about", "version developer license اصدار مطور גרסה מפתח"),
         SettingEntry(R.string.set_github, Icons.Filled.Code, "github", "bug report source مشكلة بلاغ באג דיווח"),
         SettingEntry(R.string.set_check_updates, Icons.Filled.SystemUpdate, "update", "new version download اصدار جديد تحميل تحديث גרסה חדשה עדכון"),
+        SettingEntry(R.string.set_update_codes, Icons.Filled.CloudDownload, "codes", "new remotes codes database download internet اكواد جديدة ريموت تحميل تحديث انترنت קודים חדשים שלטים הורדה עדכון"),
     )
 }
 
@@ -563,6 +587,34 @@ private fun UpdateRow(checking: Boolean, update: AppUpdateResult?, onCheck: () -
             OutlinedButton(onClick = onCheck, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                 Icon(Icons.Filled.SystemUpdate, null, Modifier.size(20.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.set_check_updates))
             }
+        }
+    }
+}
+
+/** Downloads new remotes without a new app version. */
+@Composable
+private fun CodesRow(progress: Float?, result: CodeUpdateResult?, onUpdate: () -> Unit) {
+    if (progress != null) return Column(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) {
+        Text(stringResource(R.string.codes_updating), style = MaterialTheme.typography.bodyMedium)
+        Spacer(Modifier.height(8.dp))
+        LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
+    }
+    Column {
+        val text = when (result) {
+            null -> null
+            CodeUpdateResult.UpToDate -> stringResource(R.string.codes_latest)
+            is CodeUpdateResult.Updated -> stringResource(R.string.codes_done, result.newRemotes.toString())
+            CodeUpdateResult.NeedsApp -> stringResource(R.string.codes_need_app)
+            is CodeUpdateResult.Failed -> stringResource(R.string.codes_failed)
+        }
+        val good = result is CodeUpdateResult.Updated || result == CodeUpdateResult.UpToDate
+        if (text != null) Row(Modifier.padding(bottom = 10.dp).semantics { liveRegion = LiveRegionMode.Polite }, verticalAlignment = Alignment.CenterVertically) {
+            val color = if (good) LocalStatusColors.current.success else MaterialTheme.colorScheme.error
+            if (good) { Icon(Icons.Filled.Check, null, tint = color, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(8.dp)) }
+            Text(text, style = MaterialTheme.typography.bodyMedium, color = color)
+        }
+        OutlinedButton(onClick = onUpdate, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+            Icon(Icons.Filled.CloudDownload, null, Modifier.size(20.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.set_update_codes))
         }
     }
 }
