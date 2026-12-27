@@ -7,7 +7,12 @@ own checks (inverse bytes, checksums, parity) pass. Self-test: python -I tools/i
 RANGES = {"NEC": (8, 8), "NECext": (16, 16), "NEC42": (13, 8), "Samsung32": (8, 8), "SamsungExt": (16, 8), "SIRC": (5, 7),
           "SIRC15": (8, 7), "SIRC20": (13, 7), "RC5": (5, 6), "RC5X": (5, 7), "RC6": (8, 8), "Kaseikyo": (26, 10), "JVC": (8, 8),
           "Pioneer": (8, 8), "Sharp": (5, 8), "Denon": (5, 8), "Mitsubishi": (8, 8), "RCA": (4, 8), "RCA38": (4, 8),
-          "Symphony": (4, 8), "Samsung36": (20, 8), "GICable": (4, 8), "Bose": (1, 8)}
+          "Symphony": (4, 8), "Samsung36": (20, 8), "GICable": (4, 8), "Bose": (1, 8),
+          "Dish": (10, 6), "RECS80": (3, 6), "Velleman": (3, 6), "Thomson": (5, 6), "Proton": (8, 8), "PanasonicOld": (5, 6),
+          "Emerson": (6, 6), "ScAtl6": (6, 6), "Fujitsu56": (16, 8), "Zenith": (3, 8), "Akai": (3, 7), "DirecTV": (4, 8),
+          "MCE": (15, 8), "RC6-6-20": (12, 8), "Replay": (16, 8), "Nokia32": (23, 8), "Nokia24": (16, 8), "Nokia12": (4, 8),
+          "XMP": (16, 8), "Blaupunkt": (3, 6), "Konka": (8, 8), "Kathrein": (4, 8), "Samsung20": (12, 8), "Dgtec": (8, 8),
+          "CanalSat": (13, 7)}
 
 
 def fits(p, a, c):
@@ -180,6 +185,16 @@ def decode_frame(f, freq, nxt=None):
         bits = pd_bits(f, 300, 900, 2100)
         if bits and len(bits) == 16 and max(f[1::2]) > 1700 and min(f[1::2]) < 1250:
             return "Mitsubishi", num(bits[:8]), num(bits[8:])
+    if len(f) == 35 and 300 < m < 550 and s < 350:
+        # Nokia 32-bit (Freebox and others): two bits per space; bit 16 is the toggle.
+        v = 0
+        for x in f[3::2]:
+            q = min(range(4), key=lambda i: abs(x - (278, 444, 611, 778)[i]))
+            if abs(x - (278, 444, 611, 778)[q]) > 75:
+                return None
+            v = v << 2 | q
+        if max(f[2::2]) < 330:
+            return "Nokia32", v >> 24 | (v >> 16 & 255) << 8 | (v >> 8 & 127) << 16, v & 255
     if len(f) == 23:
         # 12 bits, MSB first; 1 = long mark + short space, 0 = short mark + long space (fans, coolers, heaters)
         bits = []
@@ -222,8 +237,123 @@ def lsb(v, n):
     return [(v >> i) & 1 for i in range(n)]
 
 
-def encode(p, a, c):
-    """(carrier, timings) for the pulse-distance and pulse-width protocols."""
+def msb(v, n):
+    return lsb(v, n)[::-1]
+
+
+def join(parts):
+    """Signed durations (mark > 0, space < 0) to alternating timings: neighbours of one kind merge, edge spaces drop."""
+    out = []
+    for x in parts:
+        if out and (out[-1] > 0) == (x > 0):
+            out[-1] += x
+        elif out or x > 0:
+            out.append(x)
+    if out[-1] < 0:
+        out.pop()
+    return [abs(x) for x in out]
+
+
+def _signed(p, a, c, t=0):
+    """(carrier, signed durations) of the protocols written down from the published IRP list. t: toggle bit."""
+    def pd(bits, mark, zero, one):
+        return [y for b in bits for y in (mark, -(one if b else zero))]
+
+    def bi(bits, u):  # 1 = mark, space
+        return [y for b in bits for y in ((u, -u) if b else (-u, u))]
+
+    def twice(f, gap, n=2):
+        return (f + [-gap]) * (n - 1) + f
+    inv = c ^ 0xFF
+    if p == "Dish":
+        f = pd(msb(c, 6) + lsb(a >> 5, 5) + lsb(a & 31, 5), 406, 2842, 1624) + [406, -6090]
+        return 57_600, [406, -6090] + f * 4
+    if p in ("RECS80", "Velleman"):
+        m, z, o, gap = (158, 4898, 7426, 45_000) if p == "RECS80" else (700, 5060, 7590, 55_000)
+        return 38_000, twice(pd([1, t] + msb(a, 3) + msb(c, 6), m, z, o) + [m], gap)
+    if p == "Thomson":
+        f = pd(lsb(a & 15, 4) + [t, a >> 4] + lsb(c, 6), 500, 2000, 4500) + [500]
+        return 33_000, twice(f, 80_000 - sum(map(abs, f)))
+    if p == "Proton":
+        f = [8000, -4000] + pd(lsb(a, 8), 500, 500, 1500) + [500, -4000] + pd(lsb(c, 8), 500, 500, 1500) + [500]
+        return 38_500, twice(f, 63_000 - sum(map(abs, f)))
+    if p in ("PanasonicOld", "Emerson", "ScAtl6"):
+        n, u, khz, gap = {"PanasonicOld": (5, 833, 57_600, 44_000), "Emerson": (6, 872, 36_700, 34_008), "ScAtl6": (6, 846, 57_600, 33_840)}[p]
+        bits = lsb(a, n) + lsb(c, 6) + lsb(a ^ (1 << n) - 1, n) + lsb(c ^ 63, 6)
+        return khz, twice([4 * u, -4 * u] + pd(bits, u, u, 3 * u) + [u], gap)
+    if p == "Fujitsu56":
+        bits = lsb(20, 8) + lsb(99, 8) + lsb(0, 8) + lsb(a, 16) + lsb(c, 8)
+        return 37_000, twice([3456, -1728] + pd(bits, 432, 432, 1296) + [432], 47_520)
+    if p == "Zenith":  # address: number of command bits - 5, then the start bit
+        n = (a & 3) + 5
+        out = []
+        for b in [a >> 2] + [y for x in msb(c & (1 << n) - 1, n) for y in ((1, 0) if x else (0, 1))]:
+            out += [520, -520, 520, -4160] if b else [520, -5200]
+        return 40_000, twice(out, 90_000)
+    if p == "Akai":
+        f = pd(lsb(a, 3) + lsb(c, 7), 289, 751, 1821) + [289]
+        return 38_000, twice(f, 25_300 - sum(map(abs, f)), 3)
+    if p == "DirecTV":
+        q = [c >> 6, c >> 4 & 3, c >> 2 & 3, c & 3]
+        check = 7 * q[0] + 5 * q[1] + 3 * q[2] + q[3] & 15
+        v = a << 12 | c << 4 | check
+        f = [-1200]
+        for i in range(14, -2, -2):
+            x = v >> i & 3
+            f += [1200 if x & 2 else 600, -(1200 if x & 1 else 600)]
+        return 38_000, [6000] + f + [600, -30_000, 3000] + f + [600]
+    if p in ("MCE", "RC6-6-20", "Replay"):
+        data = {"MCE": [1, 0, 0, 0, 0, 0, 0, 0] + msb(a >> 7, 8) + [t] + msb(a & 127, 7), "RC6-6-20": msb(a & 255, 8) + msb(a >> 8, 4),
+                "Replay": msb(a & 255, 8) + msb(a >> 8, 8)}[p] + msb(c, 8)
+        tr = [888, -888] if t and p != "MCE" else [-888, 888]
+        return 36_000, [2664, -888] + bi([1, 1, 1, 0], 444) + tr + bi(data, 444)
+    if p in ("Nokia32", "Nokia24", "Nokia12"):
+        bits = {"Nokia32": msb(a & 255, 8) + msb(a >> 8 & 255, 8) + [t] + msb(a >> 16, 7), "Nokia24": msb(a & 255, 8) + msb(a >> 8, 8),
+                "Nokia12": msb(a, 4)}[p] + msb(c, 8)
+        f = [417, -278]
+        for i in range(0, len(bits), 2):
+            f += [167, -(278, 444, 611, 778)[bits[i] * 2 + bits[i + 1]]]
+        f += [167]
+        return 36_000, twice(f, 100_000 - sum(map(abs, f)))
+    if p == "XMP":  # address: device, then subdevice; OEM code 0x44
+        d, s = a & 255, a >> 8
+
+        def frame(tog):
+            c1 = -(s + (s >> 4) + 15 + 4 + 4 + d + (d >> 4)) & 15
+            c2 = -(s + (s >> 4) + tog + c + (c >> 4)) & 15
+            out = []
+            for n in [s >> 4, c1, s & 15, 15, 4, 4, d >> 4, d & 15]:
+                out += [210, -(760 + 136 * n)]
+            out += [210, -13_800]
+            for n in [s >> 4, c2, tog, s & 15, c >> 4, c & 15, 0, 0]:
+                out += [210, -(760 + 136 * n)]
+            return out + [210]
+        return 38_000, frame(0) + [-80_400] + frame(8)
+    if p == "Blaupunkt":
+        wake = [512, -2560] + bi([1] * 10, 512) + [-22_528]
+        return 30_300, wake + [512, -2560] + bi([1] + lsb(c, 6) + lsb(a, 3), 512) + [-120_832] + wake
+    if p == "Konka":
+        return 38_000, twice([3000, -3000] + pd(msb(a, 8) + msb(c, 8), 500, 1500, 2500) + [500, -4000, 500], 23_000)
+    if p == "Kathrein":
+        f = [8640, -4320] + pd(lsb(a | (a ^ 15) << 4 | c << 8 | inv << 16, 24), 540, 540, 1620) + [540]
+        return 38_000, f
+    if p == "Samsung20":
+        f = [4512, -4512] + pd(lsb(a | c << 12, 20), 564, 564, 1692) + [564]
+        return 38_400, twice(f, 100_000 - sum(map(abs, f)))
+    if p == "Dgtec":
+        return 38_000, [8960, -4480] + pd(lsb(a | c << 8 | inv << 16, 24), 560, 560, 1680) + [560]
+    if p == "CanalSat":
+        def one(tog):
+            return [250, -250] + bi(msb(a & 127, 7) + msb(a >> 7, 6) + [tog, 0] + msb(c, 7), 250)
+        return 55_500, one(0) + [-89_000] + one(1)
+    return None
+
+
+def encode(p, a, c, t=0):
+    """(carrier, timings) for every protocol except NEC, Samsung32, SIRC, RC5 and RC6."""
+    got = _signed(p, a, c, t)
+    if got:
+        return got[0], join(got[1])
     inv = c ^ 0xFF
     if p == "NEC42":
         return 38_000, _pd((9000, 4500), lsb(a | (a ^ 0x1FFF) << 13 | c << 26 | inv << 34, 42), 560, 560, 1690)

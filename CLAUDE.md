@@ -19,7 +19,8 @@ Native Kotlin / Jetpack Compose universal remote. Controls devices three ways:
 ```
 ir-core/              Pure Kotlin/JVM (LGPL-2.1-or-later). Timing model, validation, protocol encoders
                       (AC: kelon168, tadiran64, gree64, electra_ac104, electra34, coolix24; consumer: NEC,
-                      NECext, Samsung32, Sony, RC5, RC6, Kaseikyo, JVC, Sharp and more), importers, canonical format, DeviceCategory.
+                      NECext, Samsung32, Sony, RC5, RC6, Kaseikyo, JVC, Sharp and more; EuropeanAndCableProtocols.kt has RECS80, Thomson, Dish…
+                      and must equal tools/ir_decode.py, see protocol-vectors.txt), importers, canonical format, DeviceCategory.
 app/src/main/java/com/universalir/
   MainActivity.kt     Theme bootstrap: reads stored theme before first frame, syncs AppCompat night
                       mode + system-bar icon style with the in-app Light/Dark/System choice.

@@ -305,7 +305,7 @@ object ConsumerProtocols {
         Rc5Protocol(false), Rc5Protocol(true), Rc6Protocol,
         Nec42Protocol, SamsungExtProtocol, Samsung36Protocol, KaseikyoProtocol, JvcProtocol, PioneerProtocol,
         SharpProtocol, DenonProtocol, MitsubishiProtocol, RcaProtocol, Rca38Protocol, SymphonyProtocol, GiCableProtocol, BoseProtocol,
-    )
+    ) + europeanAndCableProtocols
 
     fun byId(id: String): ConsumerProtocol? = all.firstOrNull { it.info.id.equals(id, ignoreCase = true) }
 }

@@ -32,7 +32,8 @@ CATALOG_VERSION = 15
 SMALL = {"FAN", "HEATER", "LIGHT", "AIR_CONDITIONER"}
 FOLDERS = dict(bc.FOLDERS, ACs="AIR_CONDITIONER", Clocks="OTHER", Computers="OTHER", KVMs="OTHER", Dust_Collectors="OTHER")
 OTHER_KIND = dict(bc.OTHER_KIND, Clocks="Clock", Computers="Computer", KVMs="KVM switch", Dust_Collectors="Dust collector")
-SKIP_BRANDS = {b.lower() for b in bc.SKIP_BRANDS} | {"(generic)", "generic", "unknown", "universal", "various", "other", "one for all", "test", "led"}
+SKIP_BRANDS = {b.lower() for b in bc.SKIP_BRANDS} | {"(generic)", "generic", "unknown", "universal", "various", "other", "one for all", "test", "led",
+                                                        "animax"}  # decoded as Kathrein, but recorded with another header
 
 # irdb folder names -> device type, by words (first match wins). Folders that match nothing are skipped.
 KIND_WORDS = [
@@ -173,6 +174,12 @@ def signals(path):
     return rows, total
 
 
+# irdb / DecodeIR names whose device and function are stored unchanged.
+SIMPLE = {"RECS80": "RECS80", "VELLEMAN": "Velleman", "THOMSON": "Thomson", "PROTON": "Proton", "PANASONIC_OLD": "PanasonicOld", "EMERSON": "Emerson",
+          "SCATL-6": "ScAtl6", "AKAI": "Akai", "DIRECTV": "DirecTV", "NOKIA12": "Nokia12", "BLAUPUNKT": "Blaupunkt", "BLAUPUNKT{BODY}": "Blaupunkt",
+          "KONKA": "Konka", "KATHREIN": "Kathrein", "DGTEC": "Dgtec"}
+
+
 def map_irdb(proto, d, s, f):
     """(protocol, address, command) for an irdb row, as IrdbCsvImporter.mapIrdb; None when it cannot be sent."""
     p = proto.strip().upper()
@@ -194,6 +201,31 @@ def map_irdb(proto, d, s, f):
         return ("NEC42", d | s << 8, f) if 0 <= s < 32 else None
     if p in ("MITSUBISHI", "SHARP", "SHARP{1}", "SHARP{2}", "DENON", "DENON{1}", "DENON{2}", "G.I.CABLE", "G.I. CABLE{1}"):
         return {"M": "Mitsubishi", "S": "Sharp", "D": "Denon", "G": "GICable"}[p[0]], d, f
+    if p in SIMPLE:
+        return SIMPLE[p], d, f
+    if p == "DISH_NETWORK" and 0 <= d < 32 and s < 32:
+        return "Dish", d | max(s, 0) << 5, f
+    if p == "FUJITSU":
+        return "Fujitsu56", d | (d if s < 0 else s) << 8, f
+    if p == "ZENITH" and 5 <= d <= 8 and s in (0, 1) and f < 1 << d:
+        return "Zenith", d - 5 | s << 2, f
+    if p == "MCE" and 0 <= d < 128 and s >= 0:
+        return "MCE", d | s << 7, f
+    if p == "RC6-6-20" and 0 <= d < 256 and s >= 0:
+        return "RC6-6-20", d | s << 8, f
+    if p in ("REPLAY", "NOKIA", "XMP-1", "XMP") and 0 <= d < 256 and s >= 0:
+        return {"R": "Replay", "N": "Nokia24", "X": "XMP"}[p[0]], d | s << 8, f
+    if p == "SAMSUNG20" and 0 <= d < 64 and s >= 0:
+        return "Samsung20", d | s << 6, f
+    if p == "CANALSAT" and 0 <= d < 128 and s >= 0:
+        return "CanalSat", d | s << 7, f
+    if p == "THOMSON7" and 0 <= d < 16 and 0 <= f < 128:
+        return "Thomson", d | (f & 1) << 4, f >> 1
+    if p == "F12" and 0 <= d < 8 and s in (0, 1) and 0 <= f < 256:  # the 12-bit fan code with other bit names
+        return "Symphony", ir.rev(d, 3) << 1 | s, ir.rev(f, 8)
+    m = re.fullmatch(r"TIVO UNIT=(\d+)", p)
+    if m and s >= 0 and 0 <= f < 256:  # NEC timing; the last byte holds the unit and half of the inverted command
+        return "NECext", d | s << 8, f | (int(m.group(1)) | ((f ^ 0xFF) >> 4) << 4) << 8
     if p in ("RCA", "RCA-38"):
         return (p.replace("-", ""), ir.rev(d, 4), ir.rev(f, 8)) if 0 <= d < 16 and 0 <= f < 256 else None
     raw = None
@@ -371,6 +403,20 @@ def candidates(flipper, irdb, lirc, girr, known):
 LIRC_NOT_BRANDS = {"images", "atiusb", "devinput", "creative_infracd", "imon", "tools", "misc", "mceusb", "streamzap", "serial", "macmini", "userspace"}
 
 
+def commands_of(rows, kind):
+    """(commands, names, signals) with every name and every signal once."""
+    cmds, names, frames = [], set(), set()
+    for raw, p, a, c in rows:
+        name = (bc.light_name(raw) if kind == "LIGHT" else None) or bc.canon(raw) or ("key_" + bc.slug(raw).replace("-", "_"))
+        if name == "key_" or name in names or (p, a, c) in frames:
+            continue
+        names.add(name)
+        frames.add((p, a, c))
+        label = bc.LABEL.get(name) or (name.split(":", 1)[1].replace("_", " ").title() if ":" in name else None) or bc.clean_label(raw)
+        cmds.append({"name": name, "label": label, "kind": "parsed", "protocol": p, "address": a, "command": c})
+    return cmds, names, frames
+
+
 def main(flipper, irdb, lirc, girr, out):
     cat_path = os.path.join(out, "catalog.json")
     cat = json.load(open(cat_path, encoding="utf-8"))
@@ -394,47 +440,49 @@ def main(flipper, irdb, lirc, girr, out):
         brand_kinds.setdefault(norm(e["brand"]), set()).add(e["category"])
     ready, untyped = [], 0
     for src, rel, kind, brand, model, rows, total in candidates(flipper, irdb, lirc, girr, known):
-        cmds, names, frames = [], set(), set()
+        guessed = False
         unknown = src in ("irdb", "lirc") and not kind
         if unknown:  # KEY_TUNER -> tuner; typed tables keep the names they were published with
             rows = [(plain_name(x[0]),) + x[1:] for x in rows]
-        for raw, p, a, c in rows:
-            name = (bc.light_name(raw) if kind == "LIGHT" else None) or bc.canon(raw) or ("key_" + bc.slug(raw).replace("-", "_"))
-            if name == "key_" or name in names or (p, a, c) in frames:
-                continue
-            names.add(name)
-            frames.add((p, a, c))
-            label = bc.LABEL.get(name) or (name.split(":", 1)[1].replace("_", " ").title() if ":" in name else None) or bc.clean_label(raw)
-            cmds.append({"name": name, "label": label, "kind": "parsed", "protocol": p, "address": a, "command": c})
+        cmds, names, frames = commands_of(rows, kind)
         if unknown:
             # Most of the same signals as another remote of the brand: the same type of device.
             share = {k: len(frames & v) / max(1, len(frames)) for (b, k), v in have0.items() if b == norm(brand)}
             best = [k for k, v in share.items() if v >= 0.4 and v == max(share.values())]
             kind = kind_of_unknown(brand, rel.split("/")[1].replace("Unknown_", "", 1) if src == "irdb" else model, {x[0] for x in rows}, names, brand_kinds.get(norm(brand), set()), best[0] if len(best) == 1 else None)
         kind = kind or kind_by_keys(names)
-        untyped += not kind
+        # Nothing tells the type, but the remote has a power key: listed under other devices rather than left out.
+        if not kind and {"power", "power_on"} & names:
+            kind, guessed = "OTHER", True
+            if {"Dish", "DirecTV"} & {x[1] for x in rows}:
+                kind = "TV_BOX"
+            if not unknown:  # not published before, so the names can be the clearer ones
+                cmds, names, frames = commands_of([(plain_name(x[0]),) + x[1:] for x in rows if x[0].lower() != "unknown"], kind)
+            untyped += 1
         if not kind or not total or len(rows) < 0.6 * total or len(cmds) < (3 if kind in SMALL or f"{brand}/{model}".lower() in REMOTE_KIND else 5):
             continue
         if not ({"power", "power_on"} & names or (kind == "OTHER" and len(cmds) >= 6)):
             continue
         if model.split(" ·")[0].lower() == "test":
             continue
-        ready.append((src, rel, kind, brand, model, cmds, frames, unknown))
+        ready.append((src, rel, kind, brand, model, cmds, frames, unknown, guessed))
     # Typed remotes first, so a guessed one never replaces a set people already use; then device folders before converted
     # files (better names), then the fullest remotes.
-    ready.sort(key=lambda r: ({"girr": 1, "lirc": 3}.get(r[0], 2 if r[7] else 0), "_Converted_" in r[1], -len(r[5]), r[1]))
+    ready.sort(key=lambda r: (r[8], {"girr": 1, "lirc": 3}.get(r[0], 2 if r[7] else 0), "_Converted_" in r[1], -len(r[5]), r[1]))
 
     gen = os.path.join(out, "generated", "more")
     os.makedirs(gen, exist_ok=True)
     for old in glob.glob(os.path.join(gen, "*.json")):
         os.remove(old)
     new, ids = [], set()
-    for src, rel, kind, brand, model, cmds, frames, _ in ready:
+    for src, rel, kind, brand, model, cmds, frames, _, guessed in ready:
         mine = have.setdefault((norm(brand), kind), set())
+        if guessed:  # must be new to the brand, whatever the type
+            mine = set().union(*(v for (b, _), v in have.items() if b == norm(brand)))
         fresh = len(frames - mine)
         if fresh < (3 if kind in SMALL or len(frames) < 5 else 5) or fresh < 0.25 * len(frames):
             continue
-        mine |= frames
+        have.setdefault((norm(brand), kind), set()).update(frames)
         brand = known.setdefault(norm(brand), brand)
         base = "more-" + ("" if src == "flipper" else src + "-") + bc.slug(f"{brand}-{model}")
         sid, n = base, 2
@@ -473,7 +521,7 @@ def main(flipper, irdb, lirc, girr, out):
     by = {}
     for e in new:
         by[e["category"]] = by.get(e["category"], 0) + 1
-    print(len(new), "remotes", dict(sorted(by.items())), "| new brands", len({norm(e["brand"]) for e in new} - before), "| type unknown, skipped:", untyped)
+    print(len(new), "remotes", dict(sorted(by.items())), "| new brands", len({norm(e["brand"]) for e in new} - before), "| type unknown but with a power key, candidates for OTHER:", untyped)
 
 
 if __name__ == "__main__":
