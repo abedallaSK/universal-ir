@@ -434,6 +434,9 @@
     <string name="bt_connected">מחובר אל %1$s</string>
     <string name="bt_disconnect">נתק</string>
     <string name="bt_failed">החיבור נכשל. אם כבר צומד בעבר, הסר את הטלפון בטלוויזיה וצמד שוב.</string>
+    <string name="bt_start_failed_title">שלט ה-Bluetooth לא הופעל</string>
+    <string name="bt_start_failed_body">סגור אפליקציות אחרות שהופכות את הטלפון לעכבר או למקלדת, או כבה והדלק את ה-Bluetooth, ונסה שוב.</string>
+    <string name="bt_retry">נסה שוב</string>
     <string name="bt_not_typed">לא נשלח: %1$s. מקלדת Bluetooth שולחת רק אותיות אנגליות.</string>
     <string name="ac_temperature">טמפרטורה</string>
     <string name="set_xlarge">גדול מאוד</string>

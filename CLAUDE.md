@@ -54,6 +54,7 @@ so never merge half-finished codes. If the codes need a new protocol, format or 
 - **Accessibility settings:** text size / bold scale the whole `Typography` in `Theme.kt` (reaches dialogs too); never hard-code `sp`. `CappedFontScale` caps phone + app
   size for fixed-size controls. `AppMotion` (Motion.kt) applies the animation setting to every Compose animation; check `AppMotion.moves` before moving things.
 - **Settings search:** add every new setting to `settingEntries` in `SettingsScreen.kt` with words people use for it.
+- **Never block the UI thread:** `viewModelScope` runs on it. KeyStore, `ConsumerIrManager`, sockets (closing too), Bluetooth calls and table lookups go to `Dispatchers.IO` / `Default`. Keys must not create audio objects.
 - **Navigation:** screens get a `ScreenNav`, which ignores taps on a screen that is already leaving. Never call `popBackStack` directly.
 - **Large / folding / dual screens:** use `TwoPane` (core/ui/Panes.kt); it splits at the hinge. `AppScreensTest` renders the main screens in several sizes.
 - **Motion:** page/tab transitions, `pressBounce`, `AppAlertDialog` and `AppBottomSheet` live in `core/ui/Motion.kt`; use those
@@ -103,8 +104,8 @@ so never merge half-finished codes. If the codes need a new protocol, format or 
 
 ## Bluetooth remote (data/bluetooth, feature/bluetooth)
 
-- `BluetoothRemote` registers the phone as a HID device (`BluetoothHidDevice`, API 28+; keep every reference behind the version check). Android allows it only
-  while the app is in front, so the screen starts/stops it with its lifecycle. `HidReports` = descriptor, reports, key and US-keyboard maps (pure, `MoreRemotesTest`).
+- `BluetoothRemote` registers the phone as a HID device (`BluetoothHidDevice`, API 28+; keep every reference behind the version check, in `AndroidHidPort`). Android allows it only
+  while the app is in front, so the screen starts/stops it with its lifecycle. All decisions (time limits, retries, auto-connect) are in `BtConnection`, plain Kotlin on one thread (`BtConnectionTest`). `HidReports` = descriptor, reports, key and US-keyboard maps (pure, `MoreRemotesTest`).
 - No scanning (so no location permission): the TV finds the phone, or the user picks an already paired device. 2.4 GHz USB-dongle remotes can't be supported by a phone.
 
 ## Status

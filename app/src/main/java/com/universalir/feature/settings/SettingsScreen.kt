@@ -148,7 +148,8 @@ class SettingsViewModel @Inject constructor(
     transmitter: com.universalir.core.ir.IrTransmitter,
 ) : ViewModel() {
     /** Checked once: whether this phone has a usable IR emitter. */
-    val hasEmitter: Boolean = transmitter.checkHardwareSupport() is com.universalir.core.ir.HardwareStatus.Available
+    val hasEmitter = MutableStateFlow(transmitter.knownStatus is com.universalir.core.ir.HardwareStatus.Available)
+    init { viewModelScope.launch { hasEmitter.value = transmitter.checkHardwareSupport() is com.universalir.core.ir.HardwareStatus.Available } }
     fun connection(m: com.universalir.data.repository.ConnectionMode) = viewModelScope.launch { repo.setConnectionMode(m) }
     val settings = repo.settings.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AppSettings(onboardingDone = true))
     val checking = MutableStateFlow(false)
@@ -355,7 +356,7 @@ fun SettingsScreen(
             // Remote type: infrared, Wi-Fi or both
             if (page == "connection") item {
                 Group(stringResource(R.string.set_remote_type), AppIcons.Remote) {
-                    val ok = vm.hasEmitter
+                    val ok by vm.hasEmitter.collectAsStateWithLifecycle()
                     Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                         val c = if (ok) LocalStatusColors.current.success else LocalStatusColors.current.warning
                         Box(Modifier.size(10.dp).clip(CircleShape).background(c))

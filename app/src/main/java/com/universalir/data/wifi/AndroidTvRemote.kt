@@ -77,6 +77,9 @@ internal object AtvTls {
     private const val HANDSHAKE_READ_MS = 10_000
 }
 
+/** Closing a TLS socket writes to the network, which Android refuses on the UI thread: the connection then stayed open. */
+private fun Socket.closeInBackground() = Dispatchers.IO.dispatch(kotlin.coroutines.EmptyCoroutineContext) { runCatching { close() } }
+
 /**
  * One pairing session on port 6467. [start] makes the TV show a 6-character code; [finish] checks it and sends the
  * secret. A code that fails the local check byte leaves the session open, so the user can retype it.
@@ -131,7 +134,7 @@ class AndroidTvPairing internal constructor(private val ip: String, private val 
     fun close() { closeLocked() }
 
     private fun closeLocked() {
-        runCatching { socket?.close() }
+        socket?.closeInBackground()
         socket = null; input = null; output = null
     }
 
@@ -185,9 +188,13 @@ class AndroidTvController(
         val k = try { keys() } catch (e: CancellationException) { throw e } catch (e: Exception) {
             return WifiResult.Err(WifiError.PROTOCOL, "client key: ${e.message}")
         }
+        var opened: SSLSocket? = null
         val s = try {
-            runInterruptible(Dispatchers.IO) { AtvTls.open(AtvTls.context(k), device.ip, port, IDLE_TIMEOUT_MS) }
-        } catch (e: CancellationException) { throw e } catch (e: SSLException) {
+            runInterruptible(Dispatchers.IO) { AtvTls.open(AtvTls.context(k), device.ip, port, IDLE_TIMEOUT_MS).also { opened = it } }
+        } catch (e: CancellationException) {
+            opened?.closeInBackground() // the screen was closed while the TV was still answering
+            throw e
+        } catch (e: SSLException) {
             // The TV rejects certificates it hasn't paired with (or that were reset on the TV side).
             return WifiResult.Err(WifiError.NOT_PAIRED, e.message)
         } catch (e: Exception) {
@@ -261,7 +268,7 @@ class AndroidTvController(
 
     private fun dropLocked() {
         reader?.cancel(); reader = null
-        runCatching { socket?.close() }; socket = null
+        socket?.closeInBackground(); socket = null
     }
 
     override fun close() { dropLocked(); scope.cancel() }

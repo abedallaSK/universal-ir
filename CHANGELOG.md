@@ -7,6 +7,10 @@
 - **77 more code tables, 68 of them air conditioners**, from the latest SmartIR release and the Linux kernel: Daikin, Fujitsu, Panasonic, Mitsubishi, Samsung, Gree, Hisense, Tadiran, Hitachi, Hyundai, Whirlpool and others. New brands include Winia, Trane, Olimpia Splendid, Kaysun, Elco, Hommer, ECA and Silvercrest.
 
 ### Fixed
+- **Freeze when leaving a remote** and stutter when opening one: saved Wi-Fi devices were decrypted and the infrared chip was asked on the screen's own thread, every key prepared its own click sound, and a remote opened through two page changes. All of that is gone or happens in the background.
+- **Bluetooth remote**: starting, pairing and connecting have time limits and one retry instead of waiting forever; it recovers when Bluetooth is switched off and on, connects by itself after pairing, survives rotation and system dialogs, and lists TVs and computers before headphones. A connection attempt can be cancelled.
+- **Wi-Fi remotes** reconnect when you come back to the app, and an Android TV connection is really closed when you leave.
+- A widget for another device now opens that device when a remote is already open.
 - 18 air conditioner tables updated with SmartIR's corrections: more modes for Philco, Zephir and Electra, and more model names for Daikin, Mitsubishi Electric and Cooper & Hunter.
 
 ## 0.2.11

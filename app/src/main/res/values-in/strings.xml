@@ -534,6 +534,9 @@
     <string name="upd_available">Versi %1$s tersedia</string>
     <string name="upd_download">Unduh pembaruan</string>
     <string name="upd_failed">Tidak bisa memeriksa pembaruan. Coba lagi nanti.</string>
+    <string name="bt_start_failed_title">Remote Bluetooth tidak dapat dimulai</string>
+    <string name="bt_start_failed_body">Tutup aplikasi lain yang memakai ponsel sebagai mouse atau keyboard, atau matikan lalu nyalakan Bluetooth. Lalu coba lagi.</string>
+    <string name="bt_retry">Coba lagi</string>
     <string name="set_update_codes">Perbarui kode</string>
     <string name="codes_updating">Mengunduh kode baru…</string>
     <string name="codes_latest">Kamu memakai kode terbaru</string>

@@ -534,6 +534,9 @@
     <string name="upd_available">संस्करण %1$s उपलब्ध है</string>
     <string name="upd_download">अपडेट डाउनलोड करें</string>
     <string name="upd_failed">अपडेट जाँच नहीं हो सकी। बाद में फिर कोशिश करें।</string>
+    <string name="bt_start_failed_title">ब्लूटूथ रिमोट शुरू नहीं हुआ</string>
+    <string name="bt_start_failed_body">फ़ोन को माउस या कीबोर्ड बनाने वाले दूसरे ऐप बंद करें, या ब्लूटूथ बंद करके फिर चालू करें। फिर दोबारा कोशिश करें।</string>
+    <string name="bt_retry">फिर कोशिश करें</string>
     <string name="set_update_codes">कोड अपडेट करें</string>
     <string name="codes_updating">नए कोड डाउनलोड हो रहे हैं…</string>
     <string name="codes_latest">आपके पास नवीनतम कोड हैं</string>

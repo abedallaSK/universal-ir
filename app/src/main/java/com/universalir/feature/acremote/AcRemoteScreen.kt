@@ -140,7 +140,9 @@ import com.universalir.ir.protocol.ac.FanSpeed
 import com.universalir.ir.protocol.ac.PowerControl
 import com.universalir.ir.protocol.ac.SwingMode
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -204,7 +206,7 @@ class AcRemoteViewModel @Inject constructor(
             is LoadResult.Error -> _ui.update { it.copy(loading = false, error = r.reason, device = d) }
             is LoadResult.Ok -> {
                 val set = r.set
-                val (caps, temps) = capabilitiesOf(set) ?: return _ui.update { it.copy(loading = false, error = "not_ac", device = d) }
+                val (caps, temps) = withContext(Dispatchers.Default) { capabilitiesOf(set) } ?: return _ui.update { it.copy(loading = false, error = "not_ac", device = d) }
                 val defaults = settings.current()
                 val initial = ds.acState ?: AcState(power = false, mode = defaults.defaultAcMode, temperatureCelsius = defaults.defaultAcTemp)
                 val entity = codes.codeSetEntity(d.codeSetId)

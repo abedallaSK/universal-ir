@@ -534,6 +534,9 @@
     <string name="upd_available">نسخه %1$s در دسترس است</string>
     <string name="upd_download">بارگیری به‌روزرسانی</string>
     <string name="upd_failed">بررسی به‌روزرسانی ممکن نشد. بعداً دوباره امتحان کنید.</string>
+    <string name="bt_start_failed_title">کنترل بلوتوث شروع نشد</string>
+    <string name="bt_start_failed_body">برنامه‌های دیگری را که گوشی را ماوس یا صفحه‌کلید می‌کنند ببندید، یا بلوتوث را خاموش و روشن کنید و دوباره امتحان کنید.</string>
+    <string name="bt_retry">تلاش دوباره</string>
     <string name="set_update_codes">به‌روزرسانی کدها</string>
     <string name="codes_updating">در حال بارگیری کدهای جدید…</string>
     <string name="codes_latest">آخرین کدها را دارید</string>

@@ -29,9 +29,8 @@ class AppLogicTest {
     /** Fake hardware: records what would reach ConsumerIrManager. */
     private class FakeTransmitter(private val status: HardwareStatus) : IrTransmitter {
         val sent = mutableListOf<IrTransmission>()
-        override fun checkHardwareSupport() = status
-        override fun getSupportedCarrierRanges() = (status as? HardwareStatus.Available)?.carrierRanges ?: emptyList()
-        override fun validatePattern(pattern: IrPattern): List<PatternIssue> = PatternValidator.validate(pattern)
+        override suspend fun checkHardwareSupport() = status
+        override val knownStatus get() = status
         override suspend fun transmit(transmission: IrTransmission): TransmitResult {
             if (status !is HardwareStatus.Available) return TransmitResult.HardwareUnavailable(status)
             val issues = PatternValidator.validate(transmission, status.carrierRanges.ifEmpty { null })

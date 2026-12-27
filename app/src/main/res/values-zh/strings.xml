@@ -534,6 +534,9 @@
     <string name="upd_available">有新版本 %1$s 可用</string>
     <string name="upd_download">下载更新</string>
     <string name="upd_failed">无法检查更新，请稍后再试。</string>
+    <string name="bt_start_failed_title">蓝牙遥控器未能启动</string>
+    <string name="bt_start_failed_body">请关闭其他把手机当作鼠标或键盘的应用，或关闭再打开蓝牙，然后重试。</string>
+    <string name="bt_retry">重试</string>
     <string name="set_update_codes">更新代码</string>
     <string name="codes_updating">正在下载新代码…</string>
     <string name="codes_latest">代码已是最新</string>

@@ -434,6 +434,9 @@
     <string name="bt_connected">Connected to %1$s</string>
     <string name="bt_disconnect">Disconnect</string>
     <string name="bt_failed">Couldn\'t connect. If it was paired before, remove this phone on the TV and pair again.</string>
+    <string name="bt_start_failed_title">Bluetooth remote didn\'t start</string>
+    <string name="bt_start_failed_body">Close other apps that use the phone as a mouse or keyboard, or turn Bluetooth off and on. Then try again.</string>
+    <string name="bt_retry">Try again</string>
     <string name="bt_not_typed">Not sent: %1$s. Bluetooth keyboards can send only English letters.</string>
     <string name="ac_temperature">Temperature</string>
     <string name="set_xlarge">Extra large</string>

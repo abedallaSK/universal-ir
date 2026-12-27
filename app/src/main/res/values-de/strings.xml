@@ -534,6 +534,9 @@
     <string name="upd_available">Version %1$s ist verfügbar</string>
     <string name="upd_download">Update herunterladen</string>
     <string name="upd_failed">Suche nach Updates fehlgeschlagen. Versuche es später erneut.</string>
+    <string name="bt_start_failed_title">Bluetooth-Fernbedienung nicht gestartet</string>
+    <string name="bt_start_failed_body">Schließe andere Apps, die das Telefon als Maus oder Tastatur nutzen, oder schalte Bluetooth aus und wieder ein. Versuche es dann erneut.</string>
+    <string name="bt_retry">Erneut versuchen</string>
     <string name="set_update_codes">Codes aktualisieren</string>
     <string name="codes_updating">Neue Codes werden heruntergeladen…</string>
     <string name="codes_latest">Du hast die neuesten Codes</string>
