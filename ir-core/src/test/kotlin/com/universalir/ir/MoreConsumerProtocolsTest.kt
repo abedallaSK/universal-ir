@@ -88,6 +88,32 @@ class MoreConsumerProtocolsTest {
         assertTrue(pattern("RC5", 19, 0x10) != pattern("RC5X", 19, 0x10))
     }
 
+    /** The Kotlin encoders must equal the Python ones, which were compared with recordings of real remotes. */
+    @Test
+    fun encodersMatchTheReferenceVectors() {
+        val seen = HashSet<String>()
+        javaClass.getResourceAsStream("/protocol-vectors.txt")!!.bufferedReader().readLines().filter { it.isNotBlank() && !it.startsWith("#") }.forEach { line ->
+            val (id, a, c, carrier, timings) = line.split(" ")
+            val p = pattern(id, a.toLong(), c.toLong())
+            assertEquals(line.take(40), carrier.toInt(), p.carrierHz)
+            assertEquals(line.take(40), timings, p.timings().joinToString(","))
+            seen += id
+        }
+        assertEquals(25, seen.size)
+    }
+
+    @Test
+    fun irdbNamesMapToTheEuropeanAndCableProtocols() {
+        fun map(p: String, d: Long, s: Long, f: Long) = IrdbCsvImporter.mapIrdb(p, d, s, f)
+        assertEquals(Triple("Dish", 64L, 5L), map("Dish_Network", 0, 2, 5))
+        assertEquals(Triple("Thomson", 2L, 9L), map("Thomson", 2, -1, 9))
+        assertEquals(Triple("MCE", 4L or (15L shl 7), 26L), map("MCE", 4, 15, 26))
+        assertEquals(Triple("Symphony", 13L, 32L), map("F12", 3, 1, 4))
+        assertEquals(Triple("NECext", 0x3085L, 0xF001L), map("Tivo unit=0", 133, 48, 1))
+        assertEquals(Triple("Zenith", 4L, 10L), map("Zenith", 5, 1, 10))
+        assertNull(map("Zenith", 5, 1, 40)); assertNull(map("Unknown", 1, 1, 1))
+    }
+
     @Test
     fun everyProtocolEncodesItsWholeRangeWithinAndroidLimits() {
         for (p in ConsumerProtocols.all) {

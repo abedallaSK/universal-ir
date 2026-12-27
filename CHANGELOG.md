@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.11
+
+### New
+- **1,225 more remotes and 293 new brands**, now also from the LIRC remotes database and GirrLib. Among them Schneider, Nokia, Siemens, Konka, Goodmans, Fagor, Technotrend, Starsat, Foxtel, Multichoice, SABA, Dish Network and Bell. Remotes whose device type is not known are under "Other".
+- **25 more IR protocols**: RECS-80, Thomson, Dish Network, DirecTV, Media Center (RC6), Proton, old Panasonic, Nokia (Freebox), Emerson, Scientific Atlanta, XMP, Zenith, Blaupunkt, Akai, Fujitsu 56-bit, CanalSat, Kathrein, Konka and others. IRDB files with them can be imported too.
+- **Schneider**: 11 remotes (RC202, RC206, FB2000, RC901, RC902, RC-193, RC-114, RC-116, Festival 2000, Music Center, SVC568RC). The full Vestel remote is also offered for newer Schneider LED TVs.
+
 ## 0.2.10
 
 ### New

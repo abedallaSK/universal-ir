@@ -159,7 +159,7 @@ object IrdbCsvImporter {
             "NEC", "NEC1", "NEC2" ->
                 if (subdevice < 0 || subdevice == (device xor 0xFF)) Triple("NEC", device, function)
                 else Triple("NECext", device or (subdevice shl 8), function or ((function xor 0xFF) shl 8))
-            "NECX1", "NECX2" ->
+            "NECX", "NECX1", "NECX2" ->
                 if (subdevice < 0 || subdevice == device) Triple("Samsung32", device, function)
                 else Triple("SamsungExt", device or (subdevice shl 8), function)
             "SONY12" -> Triple("SIRC", device, function)
@@ -171,8 +171,8 @@ object IrdbCsvImporter {
             "PIONEER" -> if (subdevice < 0 || subdevice == (device xor 0xFF)) Triple("Pioneer", device, function) else null
             "AIWA" -> if (subdevice in 0..31) Triple("NEC42", device or (subdevice shl 8), function) else null
             "MITSUBISHI" -> Triple("Mitsubishi", device, function)
-            "SHARP", "SHARP{1}" -> Triple("Sharp", device, function)
-            "DENON", "DENON{1}" -> Triple("Denon", device, function)
+            "SHARP", "SHARP{1}", "SHARP{2}" -> Triple("Sharp", device, function)
+            "DENON", "DENON{1}", "DENON{2}" -> Triple("Denon", device, function)
             "G.I.CABLE" -> Triple("GICable", device, function)
             "RCA" -> rca("RCA", device, function)
             "RCA-38" -> rca("RCA38", device, function)
@@ -182,8 +182,43 @@ object IrdbCsvImporter {
             "DENON-K" -> if (device in 0..15 && subdevice in 0..15 && function in 0..4095) {
                 kaseikyo(84, 50, device shl 4, subdevice or ((function and 0xF) shl 4), function shr 4)
             } else null
-            else -> null
+            "DISH_NETWORK" -> if (device in 0..31 && subdevice < 32) Triple("Dish", device or (subdevice.coerceAtLeast(0) shl 5), function) else null
+            "FUJITSU" -> Triple("Fujitsu56", device or ((if (subdevice < 0) device else subdevice) shl 8), function)
+            "ZENITH" -> if (device in 5..8 && subdevice in 0..1 && function < (1L shl device.toInt())) Triple("Zenith", (device - 5) or (subdevice shl 2), function) else null
+            "MCE" -> if (device in 0..127 && subdevice >= 0) Triple("MCE", device or (subdevice shl 7), function) else null
+            "RC6-6-20" -> wide("RC6-6-20", device, subdevice, function)
+            "REPLAY" -> wide("Replay", device, subdevice, function)
+            "NOKIA" -> wide("Nokia24", device, subdevice, function)
+            "XMP-1", "XMP" -> wide("XMP", device, subdevice, function)
+            "SAMSUNG20" -> if (device in 0..63 && subdevice >= 0) Triple("Samsung20", device or (subdevice shl 6), function) else null
+            "CANALSAT" -> if (device in 0..127 && subdevice >= 0) Triple("CanalSat", device or (subdevice shl 7), function) else null
+            "THOMSON7" -> if (device in 0..15 && function in 0..127) Triple("Thomson", device or ((function and 1) shl 4), function shr 1) else null
+            // The 12-bit fan code with its bits named in another order.
+            "F12" -> if (device in 0..7 && subdevice in 0..1 && function in 0..255) {
+                Triple("Symphony", ((java.lang.Long.reverse(device) ushr 61) shl 1) or subdevice, java.lang.Long.reverse(function) ushr 56)
+            } else null
+            else -> {
+                val name = proto.trim().uppercase()
+                SAME_VALUES[name]?.let { Triple(it, device, function) } ?: tivo(name, device, subdevice, function)
+            }
         }
+
+    /** IRDB protocols whose device and function are stored unchanged. */
+    private val SAME_VALUES = mapOf(
+        "RECS80" to "RECS80", "VELLEMAN" to "Velleman", "THOMSON" to "Thomson", "PROTON" to "Proton", "PANASONIC_OLD" to "PanasonicOld", "EMERSON" to "Emerson",
+        "SCATL-6" to "ScAtl6", "AKAI" to "Akai", "DIRECTV" to "DirecTV", "NOKIA12" to "Nokia12", "BLAUPUNKT" to "Blaupunkt", "BLAUPUNKT{BODY}" to "Blaupunkt",
+        "KONKA" to "Konka", "KATHREIN" to "Kathrein", "DGTEC" to "Dgtec",
+    )
+
+    private fun wide(id: String, device: Long, subdevice: Long, function: Long): Triple<String, Long, Long>? =
+        if (device in 0..255 && subdevice >= 0) Triple(id, device or (subdevice shl 8), function) else null
+
+    /** "Tivo unit=N": NEC timing; the last byte holds the unit and half of the inverted command. */
+    private fun tivo(name: String, device: Long, subdevice: Long, function: Long): Triple<String, Long, Long>? {
+        val unit = name.removePrefix("TIVO UNIT=").toLongOrNull()?.takeIf { name.startsWith("TIVO UNIT=") } ?: return null
+        if (subdevice < 0 || function !in 0..255) return null
+        return Triple("NECext", device or (subdevice shl 8), function or ((unit or (((function xor 0xFF) shr 4) shl 4)) shl 8))
+    }
 
     private fun kaseikyo(v1: Long, v2: Long, b2: Long, b3: Long, b4: Long): Triple<String, Long, Long>? =
         Kaseikyo.fromBytes(v1, v2, b2, b3, b4)?.let { Triple("Kaseikyo", it.first, it.second) }
