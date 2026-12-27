@@ -964,7 +964,8 @@ def usable_codes(d):
 
 def smartir_supported(d):
     controller, enc = d.get("supportedController"), d.get("commandsEncoding", "")
-    return (controller == "Broadlink" and enc in ("Base64", "Pronto")) or (controller == "ESPHome" and enc == "Raw")
+    # LOOKin "Raw" is the same signed microsecond list as ESPHome's; the other controllers' "Raw" is not timings.
+    return (controller == "Broadlink" and enc in ("Base64", "Pronto")) or (controller in ("ESPHome", "LOOKin") and enc == "Raw")
 
 
 def git_rev(repo):

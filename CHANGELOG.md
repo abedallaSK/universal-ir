@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.12
+
+### New
+- **77 more code tables, 68 of them air conditioners**, from the latest SmartIR release and the Linux kernel: Daikin, Fujitsu, Panasonic, Mitsubishi, Samsung, Gree, Hisense, Tadiran, Hitachi, Hyundai, Whirlpool and others. New brands include Winia, Trane, Olimpia Splendid, Kaysun, Elco, Hommer, ECA and Silvercrest.
+
+### Fixed
+- 18 air conditioner tables updated with SmartIR's corrections: more modes for Philco, Zephir and Electra, and more model names for Daikin, Mitsubishi Electric and Cooper & Hunter.
+
 ## 0.2.11
 
 ### New

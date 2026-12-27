@@ -40,7 +40,7 @@
 - **Wi‑Fi‑only mode**: on phones without an infrared emitter the app automatically shows only Wi‑Fi devices (Settings → Remote type).
 
 ### Everything else
-- 4,363 bundled code sets, full remotes for 13 TV brands, about 120 AC brands, and a **code wizard** that tries codes one by one until your device responds.
+- 4,440 bundled code sets, full remotes for 13 TV brands, about 170 AC brands, and a **code wizard** that tries codes one by one until your device responds.
 - Import Flipper Zero `.ir`, IRDB CSV and SmartIR JSON files, or build a remote from raw / Pronto / Broadlink codes.
 - Works **offline**. No account, no analytics, no ads.
 - **15 languages**: English, العربية, עברית, Français, Español, Deutsch, Português, Italiano, Русский, Türkçe, فارسی, हिन्दी, 简体中文, Bahasa Indonesia, اردو, with full right‑to‑left support.
