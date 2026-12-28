@@ -143,6 +143,9 @@
     <string name="codes_wizard">צעד אחר צעד</string>
     <string name="codes_recommended">מומלץ</string>
     <string name="codes_more">קודים נוספים (%1$d)</string>
+    <string name="auto_this_brand">אוטומטי: רק %1$s</string>
+    <string name="auto_all_brands">אוטומטי: כל המותגים</string>
+    <string name="auto_try_all">חיפוש בכל המותגים</string>
     <string name="auto_title">חיפוש אוטומטי</string>
     <string name="auto_cta_title">לא יודעים איזה קוד? חיפוש אוטומטי</string>
     <string name="auto_cta_body">שולח הפעלה בכל הקודים עד שהמכשיר מגיב</string>

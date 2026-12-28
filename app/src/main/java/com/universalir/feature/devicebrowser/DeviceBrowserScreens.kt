@@ -346,7 +346,7 @@ data class TrialState(
 fun ModelSelectionScreen(
     onSaved: (Long) -> Unit,
     onWizard: (category: String, brandId: String, modelId: String?) -> Unit,
-    onAutoSearch: ((String) -> Unit)? = null,
+    onAutoSearch: (category: String, brandId: String?) -> Unit = { _, _ -> },
     onCodeSet: (String) -> Unit,
     onBack: () -> Unit,
     vm: ModelSelectionViewModel = hiltViewModel(),
@@ -374,9 +374,12 @@ fun ModelSelectionScreen(
                 )
             }
             item {
+                val auto = vm.category != DeviceCategory.AIR_CONDITIONER
                 HelpChoices(
+                    brandName,
                     onWizard = { onWizard(vm.category.name, vm.brandId, selected) },
-                    onAutoSearch = if (onAutoSearch != null && vm.category != DeviceCategory.AIR_CONDITIONER) ({ onAutoSearch(vm.category.name) }) else null,
+                    onAutoBrand = if (auto && brandName.isNotBlank()) ({ onAutoSearch(vm.category.name, vm.brandId) }) else null,
+                    onAutoAll = if (auto) ({ onAutoSearch(vm.category.name, null) }) else null,
                 )
             }
             if (manyModels) item { SectionHeader(stringResource(R.string.model_models)) }
@@ -633,24 +636,24 @@ private fun AutoSearchCard(modifier: Modifier = Modifier, onClick: () -> Unit) {
     }
 }
 
-/** "Not sure which code?" with the two ways to find it, side by side, in one compact card. */
+/** "Not sure which code?": step by step, or automatically through this brand's codes or every brand's. One per line, so long names fit. */
 @Composable
-private fun HelpChoices(onWizard: () -> Unit, onAutoSearch: (() -> Unit)?) {
+private fun HelpChoices(brandName: String, onWizard: () -> Unit, onAutoBrand: (() -> Unit)?, onAutoAll: (() -> Unit)?) {
     Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.secondaryContainer,
         modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp)) {
-        Column(Modifier.padding(14.dp)) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.codes_not_sure), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
-            Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilledTonalButton(onClick = onWizard, Modifier.weight(1f).heightIn(min = 44.dp),
-                    colors = androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(containerColor = MaterialTheme.colorScheme.surface)) {
-                    Icon(Icons.Filled.AutoFixHigh, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.codes_wizard), maxLines = 1)
-                }
-                if (onAutoSearch != null) FilledTonalButton(onClick = onAutoSearch, Modifier.weight(1f).heightIn(min = 44.dp),
-                    colors = androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(containerColor = MaterialTheme.colorScheme.surface)) {
-                    Icon(com.universalir.core.ui.AppIcons.Power, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.auto_title), maxLines = 1)
-                }
-            }
+            HelpButton(Icons.Filled.AutoFixHigh, stringResource(R.string.codes_wizard), onWizard)
+            if (onAutoBrand != null) HelpButton(com.universalir.core.ui.AppIcons.Power, stringResource(R.string.auto_this_brand, brandName), onAutoBrand)
+            if (onAutoAll != null) HelpButton(com.universalir.core.ui.AppIcons.Power, stringResource(R.string.auto_all_brands), onAutoAll)
         }
+    }
+}
+
+@Composable
+private fun HelpButton(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String, onClick: () -> Unit) {
+    FilledTonalButton(onClick = onClick, Modifier.fillMaxWidth().heightIn(min = 48.dp),
+        colors = androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(containerColor = MaterialTheme.colorScheme.surface)) {
+        Icon(icon, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(text)
     }
 }

@@ -143,6 +143,9 @@
     <string name="codes_wizard">خطوة بخطوة</string>
     <string name="codes_recommended">موصى به</string>
     <string name="codes_more">أكواد أخرى (%1$d)</string>
+    <string name="auto_this_brand">تلقائي: %1$s فقط</string>
+    <string name="auto_all_brands">تلقائي: كل الماركات</string>
+    <string name="auto_try_all">ابحث في كل الماركات</string>
     <string name="auto_title">بحث تلقائي</string>
     <string name="auto_cta_title">لا تعرف الكود؟ ابحث تلقائيًا</string>
     <string name="auto_cta_body">يرسل زر التشغيل بكل الأكواد حتى يستجيب جهازك</string>

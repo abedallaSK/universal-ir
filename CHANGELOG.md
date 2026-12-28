@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.13
+
+- **Auto search has two buttons** on a brand's page: only this brand's codes, or all brands. When a brand's codes run out, it offers to go on with all brands.
+- The "Step by step" button is no longer cut off.
+
 ## Codes 17 (Settings › Update codes, no new app version needed)
 
 - Schneider RC902: listed under televisions, with volume and channel keys.

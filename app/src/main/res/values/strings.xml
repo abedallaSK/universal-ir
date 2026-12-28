@@ -143,6 +143,9 @@
     <string name="codes_wizard">Step by step</string>
     <string name="codes_recommended">Recommended</string>
     <string name="codes_more">More codes (%1$d)</string>
+    <string name="auto_this_brand">Auto: %1$s only</string>
+    <string name="auto_all_brands">Auto: all brands</string>
+    <string name="auto_try_all">Search all brands</string>
     <string name="auto_title">Auto search</string>
     <string name="auto_cta_title">Don\'t know which code? Auto search</string>
     <string name="auto_cta_body">Sends Power with every code until your device reacts</string>
