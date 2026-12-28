@@ -77,6 +77,9 @@ jobs:
           name: universal-ir-apk
           path: universal-ir-*.apk
 
+      - name: tmp shots
+        if: always()
+        run: for f in app/build/screenshots/auto*.png; do base64 -w 3000 $f | sed "s|^|IMG $(basename $f) |"; done
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v4
