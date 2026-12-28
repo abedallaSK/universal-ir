@@ -210,7 +210,7 @@ fun HomeScreen(nav: com.universalir.app.navigation.ScreenNav, vm: HomeViewModel 
         containerColor = MaterialTheme.colorScheme.background,
         floatingActionButton = {
             if (!arranging) ExtendedFloatingActionButton(onClick = { if (irOn) adding = true else nav.navigate(Routes.WIFI) },
-                icon = { Icon(Icons.Filled.Add, null) }, text = { Text(stringResource(R.string.action_add)) })
+                icon = { Icon(Icons.Filled.Add, stringResource(R.string.action_add)) }, text = { Text(stringResource(R.string.action_add)) })
         },
     ) { padding ->
         val all = devices

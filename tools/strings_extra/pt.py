@@ -543,6 +543,8 @@ K = {
     "codes_updating": "Baixando novos códigos…",
     "codes_latest": "Você tem os códigos mais recentes",
     "codes_done": "Códigos atualizados. Novos controles: %1$s",
+    "codes_improved": "Controles melhorados: %1$s",
+    "codes_in_app": "%1$s controles no app · versão dos códigos %2$s",
     "codes_need_app": "Atualize primeiro o app e depois os códigos.",
     "codes_failed": "Não foi possível atualizar os códigos. Tente mais tarde.",
     "set_help": "Ajuda",

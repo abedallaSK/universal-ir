@@ -670,6 +670,8 @@
     <string name="codes_updating">جارٍ تنزيل الأكواد الجديدة…</string>
     <string name="codes_latest">لديك أحدث الأكواد</string>
     <string name="codes_done">تم تحديث الأكواد. أجهزة تحكم جديدة: %1$s</string>
+    <string name="codes_improved">أجهزة تحكم محسّنة: %1$s</string>
+    <string name="codes_in_app">%1$s جهاز تحكم في التطبيق · نسخة الأكواد %2$s</string>
     <string name="codes_need_app">حدّث التطبيق أولًا، ثم حدّث الأكواد.</string>
     <string name="codes_failed">تعذّر تحديث الأكواد. حاول لاحقًا.</string>
     <string name="set_help">مساعدة</string>

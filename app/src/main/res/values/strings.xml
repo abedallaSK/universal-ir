@@ -670,6 +670,8 @@
     <string name="codes_updating">Downloading new codes…</string>
     <string name="codes_latest">You have the latest codes</string>
     <string name="codes_done">Codes updated. New remotes: %1$s</string>
+    <string name="codes_improved">Improved remotes: %1$s</string>
+    <string name="codes_in_app">%1$s remotes in the app · codes version %2$s</string>
     <string name="codes_need_app">Update the app first, then update the codes.</string>
     <string name="codes_failed">Couldn\'t update the codes. Try again later.</string>
     <string name="set_help">Help</string>

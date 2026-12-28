@@ -101,7 +101,7 @@ fun SavedDevicesScreen(onOpen: (Long) -> Unit, onAdd: () -> Unit, onBack: () -> 
             }
         },
         floatingActionButton = {
-            if (!arranging) ExtendedFloatingActionButton(onClick = onAdd, icon = { Icon(Icons.Filled.Add, null) }, text = { Text(stringResource(R.string.home_add_device)) })
+            if (!arranging) ExtendedFloatingActionButton(onClick = onAdd, icon = { Icon(Icons.Filled.Add, stringResource(R.string.home_add_device)) }, text = { Text(stringResource(R.string.home_add_device)) })
         },
     ) { padding ->
         val list = devices ?: return@AppScaffold

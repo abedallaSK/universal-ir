@@ -541,6 +541,8 @@
     <string name="codes_updating">Neue Codes werden heruntergeladen…</string>
     <string name="codes_latest">Du hast die neuesten Codes</string>
     <string name="codes_done">Codes aktualisiert. Neue Fernbedienungen: %1$s</string>
+    <string name="codes_improved">Verbesserte Fernbedienungen: %1$s</string>
+    <string name="codes_in_app">%1$s Fernbedienungen in der App · Code-Version %2$s</string>
     <string name="codes_need_app">Aktualisiere zuerst die App, dann die Codes.</string>
     <string name="codes_failed">Codes konnten nicht aktualisiert werden. Versuche es später erneut.</string>
     <string name="set_help">Hilfe</string>

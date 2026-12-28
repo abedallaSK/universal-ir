@@ -79,7 +79,7 @@ jobs:
 
       - name: tmp shots
         if: always()
-        run: for f in app/build/screenshots/auto*.png; do base64 -w 3000 $f | sed "s|^|IMG $(basename $f) |"; done
+        run: for f in app/build/screenshots/auto*.png app/build/screenshots/phone-settings.png; do base64 -w 3000 $f | sed "s|^|IMG $(basename $f) |"; done
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v4

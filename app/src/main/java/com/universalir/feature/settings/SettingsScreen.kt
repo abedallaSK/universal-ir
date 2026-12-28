@@ -184,11 +184,16 @@ class SettingsViewModel @Inject constructor(
     val codeProgress = MutableStateFlow<Float?>(null)
     val codeUpdate = MutableStateFlow<CodeUpdateResult?>(null)
 
+    /** Number of remotes and version of the codes in the app. */
+    val codesInstalled = MutableStateFlow<Pair<Int, Int>?>(null)
+    init { viewModelScope.launch { codesInstalled.value = runCatching { codeUpdater.installed() }.getOrNull() } }
+
     fun updateCodes() {
         if (codeProgress.value != null) return
         codeProgress.value = 0f
         viewModelScope.launch {
             codeUpdate.value = codeUpdater.update { codeProgress.value = it }
+            codesInstalled.value = runCatching { codeUpdater.installed() }.getOrNull()
             codeProgress.value = null
         }
     }
@@ -203,6 +208,7 @@ fun SettingsScreen(
     val checking by vm.checking.collectAsStateWithLifecycle()
     val update by vm.update.collectAsStateWithLifecycle()
     val codeProgress by vm.codeProgress.collectAsStateWithLifecycle()
+    val codesInstalled by vm.codesInstalled.collectAsStateWithLifecycle()
     val codeUpdate by vm.codeUpdate.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val openUrl: (String) -> Unit = { url -> runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } }
@@ -273,7 +279,7 @@ fun SettingsScreen(
                         Spacer(Modifier.height(14.dp))
                         Box(Modifier.animateContentSize()) { UpdateRow(checking, update, onCheck = vm::checkUpdates, onDownload = openUrl) }
                         Spacer(Modifier.height(10.dp))
-                        Box(Modifier.animateContentSize()) { CodesRow(codeProgress, codeUpdate, onUpdate = vm::updateCodes) }
+                        Box(Modifier.animateContentSize()) { CodesRow(codeProgress, codeUpdate, codesInstalled, onUpdate = vm::updateCodes) }
                     }
                 }
             }
@@ -592,9 +598,11 @@ private fun UpdateRow(checking: Boolean, update: AppUpdateResult?, onCheck: () -
     }
 }
 
-/** Downloads new remotes without a new app version. */
+private const val SHOWN_REMOTES = 10
+
+/** Downloads new remotes without a new app version, and says how many came and which. */
 @Composable
-private fun CodesRow(progress: Float?, result: CodeUpdateResult?, onUpdate: () -> Unit) {
+private fun CodesRow(progress: Float?, result: CodeUpdateResult?, installed: Pair<Int, Int>?, onUpdate: () -> Unit) {
     if (progress != null) return Column(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) {
         Text(stringResource(R.string.codes_updating), style = MaterialTheme.typography.bodyMedium)
         Spacer(Modifier.height(8.dp))
@@ -604,7 +612,8 @@ private fun CodesRow(progress: Float?, result: CodeUpdateResult?, onUpdate: () -
         val text = when (result) {
             null -> null
             CodeUpdateResult.UpToDate -> stringResource(R.string.codes_latest)
-            is CodeUpdateResult.Updated -> stringResource(R.string.codes_done, result.newRemotes.toString())
+            is CodeUpdateResult.Updated -> stringResource(R.string.codes_done, result.added.size.toString()) +
+                (if (result.improved.isEmpty()) "" else "\n" + stringResource(R.string.codes_improved, result.improved.size.toString()))
             CodeUpdateResult.NeedsApp -> stringResource(R.string.codes_need_app)
             is CodeUpdateResult.Failed -> stringResource(R.string.codes_failed)
         }
@@ -614,6 +623,14 @@ private fun CodesRow(progress: Float?, result: CodeUpdateResult?, onUpdate: () -
             if (good) { Icon(Icons.Filled.Check, null, tint = color, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(8.dp)) }
             Text(text, style = MaterialTheme.typography.bodyMedium, color = color)
         }
+        // Which ones: new first, then the improved ones.
+        if (result is CodeUpdateResult.Updated) (result.added + result.improved).let { names ->
+            names.take(SHOWN_REMOTES).forEach { com.universalir.core.ui.LtrText("• $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1) }
+            if (names.size > SHOWN_REMOTES) com.universalir.core.ui.LtrText("+${names.size - SHOWN_REMOTES}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (names.isNotEmpty()) Spacer(Modifier.height(10.dp))
+        }
+        if (installed != null) Text(stringResource(R.string.codes_in_app, installed.first.toString(), installed.second.toString()), Modifier.padding(bottom = 10.dp),
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         OutlinedButton(onClick = onUpdate, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
             Icon(Icons.Filled.CloudDownload, null, Modifier.size(20.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.set_update_codes))
         }

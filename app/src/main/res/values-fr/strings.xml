@@ -541,6 +541,8 @@
     <string name="codes_updating">Téléchargement des nouveaux codes…</string>
     <string name="codes_latest">Tu as les derniers codes</string>
     <string name="codes_done">Codes mis à jour. Nouvelles télécommandes : %1$s</string>
+    <string name="codes_improved">Télécommandes améliorées : %1$s</string>
+    <string name="codes_in_app">%1$s télécommandes dans l\'application · version des codes %2$s</string>
     <string name="codes_need_app">Mets d\'abord l\'application à jour, puis les codes.</string>
     <string name="codes_failed">Impossible de mettre à jour les codes. Réessaie plus tard.</string>
     <string name="set_help">Aide</string>

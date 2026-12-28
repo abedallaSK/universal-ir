@@ -545,6 +545,8 @@ K = {
     "codes_updating": "Mengunduh kode baru…",
     "codes_latest": "Kamu memakai kode terbaru",
     "codes_done": "Kode diperbarui. Remote baru: %1$s",
+    "codes_improved": "Remote yang diperbaiki: %1$s",
+    "codes_in_app": "%1$s remote di aplikasi · versi kode %2$s",
     "codes_need_app": "Perbarui aplikasi dulu, lalu kodenya.",
     "codes_failed": "Tidak dapat memperbarui kode. Coba lagi nanti.",
     "set_help": "Bantuan",

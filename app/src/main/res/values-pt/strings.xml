@@ -541,6 +541,8 @@
     <string name="codes_updating">Baixando novos códigos…</string>
     <string name="codes_latest">Você tem os códigos mais recentes</string>
     <string name="codes_done">Códigos atualizados. Novos controles: %1$s</string>
+    <string name="codes_improved">Controles melhorados: %1$s</string>
+    <string name="codes_in_app">%1$s controles no app · versão dos códigos %2$s</string>
     <string name="codes_need_app">Atualize primeiro o app e depois os códigos.</string>
     <string name="codes_failed">Não foi possível atualizar os códigos. Tente mais tarde.</string>
     <string name="set_help">Ajuda</string>

@@ -670,6 +670,8 @@
     <string name="codes_updating">מוריד קודים חדשים…</string>
     <string name="codes_latest">הקודים שלך מעודכנים</string>
     <string name="codes_done">הקודים עודכנו. שלטים חדשים: %1$s</string>
+    <string name="codes_improved">שלטים ששופרו: %1$s</string>
+    <string name="codes_in_app">%1$s שלטים באפליקציה · גרסת קודים %2$s</string>
     <string name="codes_need_app">עדכנו קודם את האפליקציה ואז את הקודים.</string>
     <string name="codes_failed">לא ניתן לעדכן את הקודים. נסו שוב מאוחר יותר.</string>
     <string name="set_help">עזרה</string>

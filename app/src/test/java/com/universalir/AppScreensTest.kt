@@ -136,7 +136,8 @@ class AppScreensTest {
             await(text)
             return rule.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().first().config[SemanticsProperties.Text].joinToString("").filter { it.isDigit() }.toInt()
         }
-        tap(str(R.string.action_add)); tap(str(R.string.add_ir_title)); tap(str(R.string.cat_tv))
+        rule.onAllNodesWithContentDescription(str(R.string.action_add)).onFirst().performClick(); rule.waitForIdle()
+        tap(str(R.string.add_ir_title)); tap(str(R.string.cat_tv))
         await(str(R.string.brand_search_hint))
         rule.onAllNodes(hasSetTextAction()).onFirst().performTextInput("Schneider")
         rule.waitUntil(60_000) { rule.onAllNodesWithText("Schneider").fetchSemanticsNodes().size > 1 }

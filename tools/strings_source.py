@@ -820,6 +820,8 @@ S = {
     "codes_updating": ("Downloading new codes…", "جارٍ تنزيل الأكواد الجديدة…", "מוריד קודים חדשים…"),
     "codes_latest": ("You have the latest codes", "لديك أحدث الأكواد", "הקודים שלך מעודכנים"),
     "codes_done": ("Codes updated. New remotes: %1$s", "تم تحديث الأكواد. أجهزة تحكم جديدة: %1$s", "הקודים עודכנו. שלטים חדשים: %1$s"),
+    "codes_improved": ("Improved remotes: %1$s", "أجهزة تحكم محسّنة: %1$s", "שלטים ששופרו: %1$s"),
+    "codes_in_app": ("%1$s remotes in the app · codes version %2$s", "%1$s جهاز تحكم في التطبيق · نسخة الأكواد %2$s", "%1$s שלטים באפליקציה · גרסת קודים %2$s"),
     "codes_need_app": ("Update the app first, then update the codes.", "حدّث التطبيق أولًا، ثم حدّث الأكواد.", "עדכנו קודם את האפליקציה ואז את הקודים."),
     "codes_failed": ("Couldn't update the codes. Try again later.", "تعذّر تحديث الأكواد. حاول لاحقًا.", "לא ניתן לעדכן את הקודים. נסו שוב מאוחר יותר."),
     "set_help": ('Help', 'مساعدة', 'עזרה'),
