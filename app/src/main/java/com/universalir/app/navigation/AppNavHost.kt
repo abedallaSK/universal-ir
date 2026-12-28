@@ -56,7 +56,7 @@ object Routes {
     const val BRANDS = "brands/{category}"
     const val MODELS = "models/{category}/{brandId}"
     const val WIZARD = "wizard/{category}/{brandId}?modelId={modelId}"
-    const val AUTO_SEARCH = "autosearch/{category}"
+    const val AUTO_SEARCH = "autosearch/{category}?brandId={brandId}"
     const val REMOTE = "remote/{deviceId}"
     const val DEVICES = "devices"
     const val ROOMS = "rooms"
@@ -78,7 +78,8 @@ object Routes {
     fun models(category: String, brandId: String) = "models/$category/${Uri.encode(brandId)}"
     fun wizard(category: String, brandId: String, modelId: String? = null) =
         "wizard/$category/${Uri.encode(brandId)}" + (modelId?.let { "?modelId=${Uri.encode(it)}" } ?: "")
-    fun autoSearch(category: String) = "autosearch/$category"
+    /** [brandId] null = every brand of the category. */
+    fun autoSearch(category: String, brandId: String? = null) = "autosearch/$category" + (brandId?.let { "?brandId=${android.net.Uri.encode(it)}" } ?: "")
     fun remote(deviceId: Long) = "remote/$deviceId"
     fun room(roomId: Long) = "room/$roomId"
     fun layout(deviceId: Long) = "layout/$deviceId"
@@ -160,7 +161,7 @@ fun AppNavHost(controller: NavHostController = rememberNavController(), openDevi
             ModelSelectionScreen(
                 onSaved = { id -> nav.navigate(Routes.remote(id)) { popUpTo(Routes.HOME) } },
                 onWizard = { cat, brand, model -> nav.navigate(Routes.wizard(cat, brand, model)) },
-                onAutoSearch = { nav.navigate(Routes.autoSearch(it)) },
+                onAutoSearch = { cat, brand -> nav.navigate(Routes.autoSearch(cat, brand)) },
                 onCodeSet = { nav.navigate(Routes.codeSet(it)) },
                 onBack = back,
             )
@@ -175,8 +176,10 @@ fun AppNavHost(controller: NavHostController = rememberNavController(), openDevi
         ) {
             CodeWizardScreen(onSaved = { id -> nav.navigate(Routes.remote(id)) { popUpTo(Routes.HOME) } }, onBack = back)
         }
-        screen(controller, Routes.AUTO_SEARCH, listOf(navArgument("category") { type = NavType.StringType })) {
-            com.universalir.feature.codewizard.AutoSearchScreen(onSaved = { id -> nav.navigate(Routes.remote(id)) { popUpTo(Routes.HOME) } }, onBack = back)
+        screen(controller, Routes.AUTO_SEARCH, listOf(navArgument("category") { type = NavType.StringType },
+            navArgument("brandId") { type = NavType.StringType; nullable = true; defaultValue = null })) {
+            com.universalir.feature.codewizard.AutoSearchScreen(onSaved = { id -> nav.navigate(Routes.remote(id)) { popUpTo(Routes.HOME) } }, onBack = back,
+                onAllBrands = { nav.navigate(Routes.autoSearch(it)) { popUpTo(Routes.AUTO_SEARCH) { inclusive = true } } })
         }
         screen(controller, Routes.REMOTE, listOf(navArgument("deviceId") { type = NavType.LongType })) {
             RemoteRouterScreen(

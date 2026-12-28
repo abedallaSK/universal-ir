@@ -545,6 +545,8 @@ K = {
     "codes_updating": "Download dei nuovi codici…",
     "codes_latest": "Hai i codici più recenti",
     "codes_done": "Codici aggiornati. Nuovi telecomandi: %1$s",
+    "codes_improved": "Telecomandi migliorati: %1$s",
+    "codes_in_app": "%1$s telecomandi nell'app · versione codici %2$s",
     "codes_need_app": "Aggiorna prima l'app, poi i codici.",
     "codes_failed": "Impossibile aggiornare i codici. Riprova più tardi.",
     "set_help": "Aiuto",

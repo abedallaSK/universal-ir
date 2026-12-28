@@ -69,7 +69,7 @@ class CodeUpdaterTest {
     fun newRemoteArrivesAndSurvivesARestart() {
         val phone = Phone()
         phone.serve(server(phone))
-        assertEquals(CodeUpdateResult.Updated(1), phone.update())
+        assertEquals(CodeUpdateResult.Updated(listOf("Testbrand T1"), emptyList()), phone.update())
         // Only what the phone did not have.
         assertEquals(setOf(CatalogFiles.INDEX, CatalogFiles.CATALOG, newPath), phone.asked.toSet())
         val restarted = Phone()
@@ -85,6 +85,21 @@ class CodeUpdaterTest {
     }
 
     @Test
+    fun changedRemotesAreNamed() {
+        val phone = Phone()
+        val better = context.assets.open("catalog/generated/kernel-x96max.json").use { it.readBytes() } + "\n".toByteArray()
+        val served = server(phone)
+        val index = phone.files.parse(served.getValue(CatalogFiles.INDEX).decodeToString())
+        val changed = index.copy(files = index.files + ("catalog/generated/kernel-x96max.json" to CatalogFiles.hashOf(better)))
+        phone.serve(served + (CatalogFiles.INDEX to json.encodeToString(CatalogIndex.serializer(), changed).toByteArray()) + ("catalog/generated/kernel-x96max.json" to better))
+        val before = runBlocking { phone.updater.installed() }
+        val r = phone.update() as CodeUpdateResult.Updated
+        assertEquals(listOf("Testbrand T1"), r.added)
+        assertEquals(1, r.improved.size)
+        assertEquals(before.first + 1 to before.second + 1, runBlocking { phone.updater.installed() })
+    }
+
+    @Test
     fun damagedDownloadChangesNothingAndCanBeRetried() {
         val phone = Phone()
         val before = phone.files.version()
@@ -93,7 +108,7 @@ class CodeUpdaterTest {
         assertEquals(before, phone.files.version())
         assertFalse(File(dir, "updates.json").exists())
         phone.serve(server(phone))
-        assertEquals(CodeUpdateResult.Updated(1), phone.update())
+        assertEquals(CodeUpdateResult.Updated(listOf("Testbrand T1"), emptyList()), phone.update())
     }
 
     @Test

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.13
+
+- **Auto search has two buttons** on a brand's page: only this brand's codes, or all brands. When a brand's codes run out, it offers to go on with all brands.
+- **Update codes** now says how many remotes are new and how many were improved, lists them, and shows how many remotes the app has and which version of the codes.
+- TalkBack reads the Add button.
+- The "Step by step" button is no longer cut off.
+
+## Codes 17 (Settings › Update codes, no new app version needed)
+
+- Schneider RC902: listed under televisions, with volume and channel keys.
+
 ## 0.2.12
 
 ### New

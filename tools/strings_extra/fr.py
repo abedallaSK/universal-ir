@@ -543,6 +543,8 @@ K = {
     "codes_updating": "Téléchargement des nouveaux codes…",
     "codes_latest": "Tu as les derniers codes",
     "codes_done": "Codes mis à jour. Nouvelles télécommandes : %1$s",
+    "codes_improved": "Télécommandes améliorées : %1$s",
+    "codes_in_app": "%1$s télécommandes dans l'application · version des codes %2$s",
     "codes_need_app": "Mets d'abord l'application à jour, puis les codes.",
     "codes_failed": "Impossible de mettre à jour les codes. Réessaie plus tard.",
     "set_help": "Aide",

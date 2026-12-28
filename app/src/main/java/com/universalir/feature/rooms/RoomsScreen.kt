@@ -420,7 +420,7 @@ fun RoomDetailScreen(onOpenDevice: (Long) -> Unit, onBack: () -> Unit, vm: RoomD
     AppScaffold(r?.name ?: "", onBack = onBack, actions = {
         if (r != null) androidx.compose.material3.IconButton(onClick = { editing = true }) { Icon(Icons.Filled.Edit, stringResource(R.string.rooms_edit)) }
     }, floatingActionButton = {
-        if (!devices.isNullOrEmpty()) ExtendedFloatingActionButton(onClick = { choosing = true }, icon = { Icon(Icons.Filled.Add, null) },
+        if (!devices.isNullOrEmpty()) ExtendedFloatingActionButton(onClick = { choosing = true }, icon = { Icon(Icons.Filled.Add, stringResource(R.string.rooms_add_devices)) },
             text = { Text(stringResource(R.string.rooms_add_devices)) })
     }) { padding ->
         val all = devices ?: return@AppScaffold

@@ -1,8 +1,8 @@
 {
-"version": 16,
+"version": 17,
 "minApp": 13,
 "files": {
-"catalog/catalog.json": "a7e0092c252bb392671774977107272c",
+"catalog/catalog.json": "4533eb4b6955b75c7e573011d07bf103",
 "catalog/flipper/ACs_Daikin_Daikin_ARC480A41.ir": "124ddb77cfe81922ac6fdff6d98f26c6",
 "catalog/flipper/ACs_Panasonic_Panasonic_CS-UE12RKE.ir": "4d633fe720288cc11c6be25fe3201f28",
 "catalog/flipper/Air_Purifiers_Dyson_Dyson_PurifiyHumidify_PH04.ir": "f57ed717dd6f4289cb6b2e7a4e0d223b",
@@ -2550,7 +2550,7 @@
 "catalog/generated/more/more-irdb-schneider-rc-193-code-154.json": "46efd73a1980f4818e6d49cbee709cff",
 "catalog/generated/more/more-irdb-schneider-rc202-code-11-11.json": "3fa0599148ef4625db6eebf351f231d5",
 "catalog/generated/more/more-irdb-schneider-rc901-code-28.json": "11ca1aefc73341bca5292469e53e5602",
-"catalog/generated/more/more-irdb-schneider-rc902-code-0.json": "d05c1ea8bcfc9d2f1810a9d443bfeb12",
+"catalog/generated/more/more-irdb-schneider-rc902-code-0.json": "6741efd13aa90f0c679f44a6f78bba78",
 "catalog/generated/more/more-irdb-scientific-atlanta-cable-box-code-27.json": "1322da9fb65fa04ca13431b31cd075df",
 "catalog/generated/more/more-irdb-scientific-atlanta-sae8000-code-27.json": "2f8014bb0e21a9c9789b04cc31c190d3",
 "catalog/generated/more/more-irdb-scott-scott-dvd-code-4.json": "7c1680715f6e84b12125ef44c6b1f404",

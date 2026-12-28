@@ -12,6 +12,7 @@ import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
@@ -124,6 +125,30 @@ class AppScreensTest {
         rule.mainClock.autoAdvance = true
         await("Samsung Air conditioner")
         assertTrue(seen(str(R.string.app_name)))
+    }
+
+    /** Automatic search from a brand's page: in this brand only, or in every brand. */
+    @Test @Config(qualifiers = "w400dp-h860dp-xhdpi")
+    fun autoSearchInOneBrandOrAll() = launch { s ->
+        fun codesToTry(title: String): Int {
+            await(title)
+            val text = str(R.string.auto_codes).substringAfter("%1\$d")
+            await(text)
+            return rule.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().first().config[SemanticsProperties.Text].joinToString("").filter { it.isDigit() }.toInt()
+        }
+        rule.onAllNodesWithContentDescription(str(R.string.action_add)).onFirst().performClick(); rule.waitForIdle()
+        tap(str(R.string.add_ir_title)); tap(str(R.string.cat_tv))
+        await(str(R.string.brand_search_hint))
+        rule.onAllNodes(hasSetTextAction()).onFirst().performTextInput("Schneider")
+        rule.waitUntil(60_000) { rule.onAllNodesWithText("Schneider").fetchSemanticsNodes().size > 1 }
+        rule.onAllNodesWithText("Schneider").onLast().performClick()
+        val thisBrand = app.getString(R.string.auto_this_brand, "Schneider")
+        await(thisBrand); shot(s, "auto-brand")
+        tap(thisBrand)
+        val brand = codesToTry(app.getString(R.string.auto_intro_title, "Schneider " + str(R.string.cat_tv)))
+        back(s); tap(str(R.string.auto_all_brands))
+        val all = codesToTry(app.getString(R.string.auto_intro_title, str(R.string.cat_tv)))
+        assertTrue("$brand of $all", brand in 2..30 && all > 500)
     }
 
     /** The Wi-Fi remote opens without its TV (nothing listens on this address), and the Bluetooth page without Bluetooth. */

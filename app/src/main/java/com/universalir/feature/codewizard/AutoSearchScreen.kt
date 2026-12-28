@@ -85,7 +85,7 @@ data class AutoSearchState(
 )
 
 /**
- * Auto search, like on a physical universal remote: sends the power (test) code of every code set of a category,
+ * Auto search, like on a physical universal remote: sends the power (test) code of every code set of a category (or of one brand in it),
  * one after another, until the user says the device reacted. Sets whose test signal was already sent are skipped.
  */
 @HiltViewModel
@@ -96,6 +96,9 @@ class AutoSearchViewModel @Inject constructor(
     private val tester: CodeTester,
 ) : ViewModel() {
     val category: DeviceCategory = categoryOf(handle["category"])
+    private val brandId: String? = handle["brandId"]
+    /** The brand searched in; null = all brands. */
+    val brandName = MutableStateFlow<String?>(null)
     private val _state = MutableStateFlow(AutoSearchState())
     val state = _state.asStateFlow()
     val rooms = devices.rooms()
@@ -105,7 +108,8 @@ class AutoSearchViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            candidates = codes.getCodeSets(null, null, category).first().distinctBy { it.codeSetId }
+            brandName.value = brandId?.let { codes.brand(it)?.name }
+            candidates = codes.getCodeSets(null, brandId, category).first().distinctBy { it.codeSetId }
             _state.value = AutoSearchState(loading = false, total = candidates.size, finished = candidates.isEmpty())
         }
     }
@@ -166,8 +170,9 @@ class AutoSearchViewModel @Inject constructor(
 }
 
 @Composable
-fun AutoSearchScreen(onSaved: (Long) -> Unit, onBack: () -> Unit, vm: AutoSearchViewModel = hiltViewModel()) {
+fun AutoSearchScreen(onSaved: (Long) -> Unit, onBack: () -> Unit, onAllBrands: (category: String) -> Unit, vm: AutoSearchViewModel = hiltViewModel()) {
     val s by vm.state.collectAsStateWithLifecycle()
+    val brand by vm.brandName.collectAsStateWithLifecycle()
     val rooms by vm.rooms.collectAsStateWithLifecycle(emptyList())
     var saving by remember { mutableStateOf<SentCode?>(null) }
     val view = LocalView.current
@@ -181,9 +186,10 @@ fun AutoSearchScreen(onSaved: (Long) -> Unit, onBack: () -> Unit, vm: AutoSearch
             horizontalAlignment = Alignment.CenterHorizontally) {
             when {
                 s.loading -> Unit
-                !s.started -> Intro(vm.category, s.total, vm::start)
+                !s.started -> Intro(vm.category, brand, s.total, vm::start)
                 s.running -> Running(s, vm::stop)
-                else -> Pick(s, onResend = vm::resend, onUse = { saving = it }, onResume = vm::start, onRestart = vm::restart)
+                else -> Pick(s, onResend = vm::resend, onUse = { saving = it }, onResume = vm::start, onRestart = vm::restart,
+                    onAllBrands = if (brand != null) ({ vm.stop(); onAllBrands(vm.category.name) }) else null)
             }
         }
     }
@@ -194,13 +200,13 @@ fun AutoSearchScreen(onSaved: (Long) -> Unit, onBack: () -> Unit, vm: AutoSearch
 }
 
 @Composable
-private fun Intro(category: DeviceCategory, total: Int, onStart: () -> Unit) {
+private fun Intro(category: DeviceCategory, brand: String?, total: Int, onStart: () -> Unit) {
     Spacer(Modifier.height(24.dp))
     Surface(shape = RoundedCornerShape(32.dp), color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.size(112.dp)) {
         Icon(AppIcons.Power, null, Modifier.padding(30.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
     }
     Spacer(Modifier.height(20.dp))
-    Text(stringResource(R.string.auto_intro_title, stringResource(categoryName(category))), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+    Text(stringResource(R.string.auto_intro_title, listOfNotNull(brand, stringResource(categoryName(category))).joinToString(" ")), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
     Spacer(Modifier.height(8.dp))
     Text(stringResource(R.string.auto_intro_body), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
     Spacer(Modifier.height(8.dp))
@@ -233,7 +239,7 @@ private fun Running(s: AutoSearchState, onReacted: () -> Unit) {
 }
 
 @Composable
-private fun Pick(s: AutoSearchState, onResend: (SentCode) -> Unit, onUse: (SentCode) -> Unit, onResume: () -> Unit, onRestart: () -> Unit) {
+private fun Pick(s: AutoSearchState, onResend: (SentCode) -> Unit, onUse: (SentCode) -> Unit, onResume: () -> Unit, onRestart: () -> Unit, onAllBrands: (() -> Unit)?) {
     if (s.recent.isNotEmpty()) {
         Text(stringResource(R.string.auto_pick_title), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
         Spacer(Modifier.height(6.dp))
@@ -256,6 +262,8 @@ private fun Pick(s: AutoSearchState, onResend: (SentCode) -> Unit, onUse: (SentC
     }
     if (s.finished) Text(stringResource(R.string.auto_done), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center,
         modifier = Modifier.padding(bottom = 12.dp))
+    // Nothing in this brand worked: many brands sell sets made by others.
+    if (s.finished && onAllBrands != null) Button(onClick = onAllBrands, modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp).heightIn(min = 52.dp)) { Text(stringResource(R.string.auto_try_all)) }
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
         if (!s.finished) OutlinedButton(onClick = onResume, Modifier.weight(1f).heightIn(min = 52.dp)) { Text(stringResource(R.string.auto_resume)) }
         OutlinedButton(onClick = onRestart, Modifier.weight(1f).heightIn(min = 52.dp)) { Text(stringResource(R.string.auto_restart)) }

@@ -543,6 +543,8 @@ K = {
     "codes_updating": "正在下载新代码…",
     "codes_latest": "代码已是最新",
     "codes_done": "代码已更新。新遥控器：%1$s",
+    "codes_improved": "已改进的遥控器：%1$s",
+    "codes_in_app": "应用内有 %1$s 个遥控器 · 代码版本 %2$s",
     "codes_need_app": "请先更新应用，再更新代码。",
     "codes_failed": "无法更新代码，请稍后再试。",
     "set_help": "帮助",

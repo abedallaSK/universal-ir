@@ -541,6 +541,8 @@
     <string name="codes_updating">Mengunduh kode baru…</string>
     <string name="codes_latest">Kamu memakai kode terbaru</string>
     <string name="codes_done">Kode diperbarui. Remote baru: %1$s</string>
+    <string name="codes_improved">Remote yang diperbaiki: %1$s</string>
+    <string name="codes_in_app">%1$s remote di aplikasi · versi kode %2$s</string>
     <string name="codes_need_app">Perbarui aplikasi dulu, lalu kodenya.</string>
     <string name="codes_failed">Tidak dapat memperbarui kode. Coba lagi nanti.</string>
     <string name="set_help">Bantuan</string>

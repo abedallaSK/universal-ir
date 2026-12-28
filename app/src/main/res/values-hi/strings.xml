@@ -541,6 +541,8 @@
     <string name="codes_updating">नए कोड डाउनलोड हो रहे हैं…</string>
     <string name="codes_latest">आपके पास नवीनतम कोड हैं</string>
     <string name="codes_done">कोड अपडेट हो गए। नए रिमोट: %1$s</string>
+    <string name="codes_improved">बेहतर किए गए रिमोट: %1$s</string>
+    <string name="codes_in_app">ऐप में %1$s रिमोट · कोड संस्करण %2$s</string>
     <string name="codes_need_app">पहले ऐप अपडेट करें, फिर कोड।</string>
     <string name="codes_failed">कोड अपडेट नहीं हो सके। बाद में फिर कोशिश करें।</string>
     <string name="set_help">सहायता</string>

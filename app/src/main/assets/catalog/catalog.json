@@ -1,5 +1,5 @@
 {
-  "version": 16,
+  "version": 17,
   "source": "SmartIR (zephyrx47 fork)",
   "license": "MIT",
   "entries": [
@@ -56529,19 +56529,19 @@
     },
     {
       "id": "more-irdb-schneider-rc902-code-0",
-      "category": "TV_BOX",
+      "category": "TELEVISION",
       "brand": "Schneider",
       "models": [
-        "RC902 · code 0"
+        "RC902 (Scenaro, Screenland, Scinema)"
       ],
       "asset": "catalog/generated/more/more-irdb-schneider-rc902-code-0.json",
       "format": "canonical",
       "fingerprintProtocol": "mixed",
       "sourceUrl": "https://github.com/probonopd/irdb/blob/3d8325f/codes/Schneider/Unknown_RC902/0,-1.csv",
-      "title": "RC902 · code 0 (36 keys)",
+      "title": "Schneider RC902 (40 keys)",
       "repository": "probonopd/irdb 3d8325f (values only, file not bundled)",
       "license": "Factual protocol values",
-      "evidence": "One remote table from probonopd/irdb 3d8325f (codes/Schneider/Unknown_RC902/0,-1.csv). Only its protocol values are used; it is not cross-checked by a second source.",
+      "evidence": "One remote table from probonopd/irdb 3d8325f; probonopd/lirc-remotes e4a7580 has the same codes. Volume and channel are the arrow keys' codes, by the RC5 standard for televisions. The LIRC recording of this remote has the same codes. The TV series are the ones sellers of replacement remotes name for it. Not tested by this app.",
       "extraBrands": []
     },
     {

@@ -541,6 +541,8 @@
     <string name="codes_updating">Загрузка новых кодов…</string>
     <string name="codes_latest">У тебя последние коды</string>
     <string name="codes_done">Коды обновлены. Новых пультов: %1$s</string>
+    <string name="codes_improved">Улучшено пультов: %1$s</string>
+    <string name="codes_in_app">Пультов в приложении: %1$s · версия кодов %2$s</string>
     <string name="codes_need_app">Сначала обнови приложение, затем коды.</string>
     <string name="codes_failed">Не удалось обновить коды. Попробуй позже.</string>
     <string name="set_help">Справка</string>

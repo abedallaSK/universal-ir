@@ -543,6 +543,8 @@ K = {
     "codes_updating": "Neue Codes werden heruntergeladen…",
     "codes_latest": "Du hast die neuesten Codes",
     "codes_done": "Codes aktualisiert. Neue Fernbedienungen: %1$s",
+    "codes_improved": "Verbesserte Fernbedienungen: %1$s",
+    "codes_in_app": "%1$s Fernbedienungen in der App · Code-Version %2$s",
     "codes_need_app": "Aktualisiere zuerst die App, dann die Codes.",
     "codes_failed": "Codes konnten nicht aktualisiert werden. Versuche es später erneut.",
     "set_help": "Hilfe",

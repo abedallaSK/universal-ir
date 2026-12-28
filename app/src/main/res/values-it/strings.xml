@@ -541,6 +541,8 @@
     <string name="codes_updating">Download dei nuovi codici…</string>
     <string name="codes_latest">Hai i codici più recenti</string>
     <string name="codes_done">Codici aggiornati. Nuovi telecomandi: %1$s</string>
+    <string name="codes_improved">Telecomandi migliorati: %1$s</string>
+    <string name="codes_in_app">%1$s telecomandi nell\'app · versione codici %2$s</string>
     <string name="codes_need_app">Aggiorna prima l\'app, poi i codici.</string>
     <string name="codes_failed">Impossibile aggiornare i codici. Riprova più tardi.</string>
     <string name="set_help">Aiuto</string>

@@ -541,6 +541,8 @@
     <string name="codes_updating">نئے کوڈز ڈاؤن لوڈ ہو رہے ہیں…</string>
     <string name="codes_latest">آپ کے پاس تازہ ترین کوڈز ہیں</string>
     <string name="codes_done">کوڈز اپ ڈیٹ ہو گئے۔ نئے ریموٹس: %1$s</string>
+    <string name="codes_improved">بہتر کیے گئے ریموٹس: %1$s</string>
+    <string name="codes_in_app">ایپ میں %1$s ریموٹس · کوڈز ورژن %2$s</string>
     <string name="codes_need_app">پہلے ایپ اپ ڈیٹ کریں، پھر کوڈز۔</string>
     <string name="codes_failed">کوڈز اپ ڈیٹ نہیں ہو سکے۔ بعد میں دوبارہ کوشش کریں۔</string>
     <string name="set_help">مدد</string>

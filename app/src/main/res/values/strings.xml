@@ -143,6 +143,9 @@
     <string name="codes_wizard">Step by step</string>
     <string name="codes_recommended">Recommended</string>
     <string name="codes_more">More codes (%1$d)</string>
+    <string name="auto_this_brand">Auto: %1$s only</string>
+    <string name="auto_all_brands">Auto: all brands</string>
+    <string name="auto_try_all">Search all brands</string>
     <string name="auto_title">Auto search</string>
     <string name="auto_cta_title">Don\'t know which code? Auto search</string>
     <string name="auto_cta_body">Sends Power with every code until your device reacts</string>
@@ -667,6 +670,8 @@
     <string name="codes_updating">Downloading new codes…</string>
     <string name="codes_latest">You have the latest codes</string>
     <string name="codes_done">Codes updated. New remotes: %1$s</string>
+    <string name="codes_improved">Improved remotes: %1$s</string>
+    <string name="codes_in_app">%1$s remotes in the app · codes version %2$s</string>
     <string name="codes_need_app">Update the app first, then update the codes.</string>
     <string name="codes_failed">Couldn\'t update the codes. Try again later.</string>
     <string name="set_help">Help</string>

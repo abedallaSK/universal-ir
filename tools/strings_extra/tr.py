@@ -545,6 +545,8 @@ K = {
     "codes_updating": "Yeni kodlar indiriliyor…",
     "codes_latest": "En son kodlara sahipsin",
     "codes_done": "Kodlar güncellendi. Yeni kumandalar: %1$s",
+    "codes_improved": "İyileştirilen kumandalar: %1$s",
+    "codes_in_app": "Uygulamada %1$s kumanda · kod sürümü %2$s",
     "codes_need_app": "Önce uygulamayı, sonra kodları güncelle.",
     "codes_failed": "Kodlar güncellenemedi. Daha sonra tekrar dene.",
     "set_help": "Yardım",
