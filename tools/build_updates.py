@@ -6,6 +6,7 @@ Usage: python -I tools/build_updates.py <zephyrx47/SmartIR at 282d4b1> <smartHom
 Run after build_catalog.py, build_captures.py and build_more_captures.py. SmartIR goes through build_catalog.add_smartir, then:
 - a set that is already bundled gets the newer file (corrections, more models);
 - a set whose codes are bundled under another id for the same brand is left out, and the published id stays;
+- Schneider RC902 gets its volume and channel keys (name_rc902);
 - where build_catalog keeps the zephyrx47 file and upstream's later file has at least 10 % more usable codes (more modes or
   blade positions), upstream's file is added next to it, so a saved remote keeps the table it was set up with.
 Running it again changes nothing.
@@ -20,7 +21,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_catalog as b  # noqa: E402
 import build_index  # noqa: E402
 
-CATALOG_VERSION = 16
+CATALOG_VERSION = 17
 # Keymaps whose signals no bundled set has. The others with a complete address repeat remotes that are already here under
 # another maker's name, are GPL-2.0-only, or mix several remotes in one table. Left out on purpose: rc-khamsin.c (these are
 # Samsung TV codes: the kernel's NECX also covers Samsung's 4.5 ms header) and rc-imon-rsc.c (its header length is not stated).
@@ -64,6 +65,29 @@ def add_keymaps(linux, out, entries):
             "evidence": "Scancode table from the Linux kernel keymap for this remote. Not tested by this app.", "extraBrands": extra,
         })
     return [e for e in entries if e["id"] not in {d["id"] for d in done}] + done
+
+
+def name_rc902(out, entries):
+    """Schneider RC902: irdb and LIRC list only what is printed on its arrow keys. On RC5 device 0 (television) commands 16/17 and
+    32/33 are volume and channel, so those keys are offered under both names, and the set is filed under televisions."""
+    e = next(x for x in entries if x["id"] == "more-irdb-schneider-rc902-code-0")
+    path = os.path.join(os.path.dirname(os.path.abspath(out)), e["asset"])
+    d = json.load(open(path, encoding="utf-8"))
+    by_name = {c["name"]: c for c in d["commands"]}
+    for name, label, arrow, code in (("vol_up", "Volume up", "right", 16), ("vol_down", "Volume down", "left", 17),
+                                     ("ch_up", "Channel up", "up", 32), ("ch_down", "Channel down", "down", 33)):
+        src = by_name[arrow]
+        assert (src["protocol"], src["address"], src["command"]) == ("RC5", 0, code), src
+        if name not in by_name:
+            d["commands"].append({**src, "name": name, "label": label})
+    note = ("Volume and channel are the arrow keys' codes, by the RC5 standard for televisions. The LIRC recording of this remote has the "
+            "same codes. The TV series are the ones sellers of replacement remotes name for it. Not tested by this app.")
+    models = ["RC902 (Scenaro, Screenland, Scinema)"]
+    d.update(category="TELEVISION", models=models, notes=[n for n in d.get("notes", []) if n != note] + [note])
+    e.update(category="TELEVISION", models=models, title=f"Schneider RC902 ({len(d['commands'])} keys)",
+             evidence="One remote table from probonopd/irdb 3d8325f; probonopd/lirc-remotes e4a7580 has the same codes. " + note)
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(d, f, ensure_ascii=False, indent=1)
 
 
 def main(zephyr, upstream, litino, linux, out):
@@ -116,6 +140,7 @@ def main(zephyr, upstream, litino, linux, out):
             os.makedirs(os.path.dirname(dest), exist_ok=True)
             shutil.copyfile(src, dest)
     cat["entries"] = add_keymaps(linux, out, entries)
+    name_rc902(out, cat["entries"])
     cat["version"] = CATALOG_VERSION
     assert len({e["id"] for e in cat["entries"]}) == len(cat["entries"]), "duplicate ids"
     with open(cat_path, "w", encoding="utf-8", newline="\n") as f:

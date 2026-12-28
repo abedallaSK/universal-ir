@@ -1,5 +1,9 @@
 # Changelog
 
+## Codes 17 (Settings › Update codes, no new app version needed)
+
+- Schneider RC902: listed under televisions, with volume and channel keys.
+
 ## 0.2.12
 
 ### New
